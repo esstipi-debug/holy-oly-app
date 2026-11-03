@@ -12,6 +12,10 @@
 >
 > ⚠️ Todo lo de configuración acá es **acción del owner**: las claves/secretos viven en tu cuenta, no
 > en el repo. Yo no puedo setearlas ni pushear (ver §4).
+>
+> **Actualizado 2026-11-03:** §0 y §2 sincronizados con el código de billing: los ids de MP son
+> `MERCADOPAGO_PLAN_<TIER>_MONTHLY` / `_SEMIANNUAL` (no hay período anual), el guard de prod exige sólo
+> los 2 de COACH y los montos son precios finales con IVA incluido (`packages/core/src/billing/plans.ts`).
 
 ---
 
@@ -20,7 +24,7 @@
 | Antes (handoffs previos) | Ahora (esta sesión) |
 |---|---|
 | Email real "pendiente" — sólo `console` (stdout) | **Adapter Google SMTP implementado** (`apps/api/src/email/google.ts`). Se activa con `EMAIL_PROVIDER=google` + 2 vars. |
-| Billing podía arrancar en `mock` en cualquier lado | **Guard fail-fast en prod** (`assertBillingProdConfig`): en `NODE_ENV=production` la app **NO levanta en modo mock** — exige MercadoPago + token + webhook secret + los 8 planes, o tira un error que lista exactamente qué falta. **Nunca cobra $0 en prod.** |
+| Billing podía arrancar en `mock` en cualquier lado | **Guard fail-fast en prod** (`assertBillingProdConfig`): en `NODE_ENV=production` la app **NO levanta en modo mock** — exige MercadoPago + token + webhook secret + los 2 planes de COACH (`MERCADOPAGO_PLAN_COACH_MONTHLY` + `_SEMIANNUAL`), o tira un error que lista exactamente qué falta. **Nunca cobra $0 en prod.** |
 
 Consecuencia práctica: en producción, **arrancar en mock ya no es una opción**. O configurás MercadoPago
 completo (§2), o el servicio no bootea. (En dev/local/CI el default sigue siendo `mock` y todo funciona igual.)
@@ -67,16 +71,21 @@ EMAIL_FROM="Holy Oly <no-reply@tu-dominio.com>"   # opcional; default = GOOGLE_S
 BILLING_PROVIDER=mercadopago
 MERCADOPAGO_ACCESS_TOKEN=APP_USR-...           # token de tu app MP (sandbox o prod)
 MERCADOPAGO_WEBHOOK_SECRET=...                 # secret del webhook (panel MP)
-# Los 8 planes (4 tiers × 2 períodos) — generados por el script (§ abajo):
+# Los 8 planes (4 tiers × 2 períodos: monthly | semiannual) — generados por el script (§ abajo).
+# El guard sólo exige los 2 de COACH; el resto es opcional (sin id → ese combo se coordina por interno):
 MERCADOPAGO_PLAN_COACH_MONTHLY=...
-MERCADOPAGO_PLAN_COACH_ANNUAL=...
+MERCADOPAGO_PLAN_COACH_SEMIANNUAL=...
 MERCADOPAGO_PLAN_PRO_MONTHLY=...
-MERCADOPAGO_PLAN_PRO_ANNUAL=...
+MERCADOPAGO_PLAN_PRO_SEMIANNUAL=...
 MERCADOPAGO_PLAN_ELITE_MONTHLY=...
-MERCADOPAGO_PLAN_ELITE_ANNUAL=...
+MERCADOPAGO_PLAN_ELITE_SEMIANNUAL=...
 MERCADOPAGO_PLAN_BOX_MONTHLY=...
-MERCADOPAGO_PLAN_BOX_ANNUAL=...
+MERCADOPAGO_PLAN_BOX_SEMIANNUAL=...
 ```
+
+> ⚠️ **No hay período anual.** Si ya cargaste variables `MERCADOPAGO_PLAN_*_ANNUAL` siguiendo una versión
+> vieja de este doc, renombralas a `*_SEMIANNUAL`: el API no lee `*_ANNUAL` (en prod el guard no arranca sin
+> `MERCADOPAGO_PLAN_COACH_SEMIANNUAL`, y el semestral de PRO/ELITE/BOX quedaría "por interno").
 
 ### El guard `assertBillingProdConfig` (qué exige, fail-fast)
 Se corre al registrar el plugin de billing. **Sólo actúa en `NODE_ENV=production`** (no-op fuera de prod).
@@ -84,14 +93,16 @@ Si falta algo, **tira un error que lista exactamente qué** y la app **no arranc
 - `BILLING_PROVIDER` debe ser `mercadopago` (no `mock`).
 - `MERCADOPAGO_ACCESS_TOKEN` presente.
 - `MERCADOPAGO_WEBHOOK_SECRET` presente.
-- los **8** `MERCADOPAGO_PLAN_*` presentes.
+- `MERCADOPAGO_PLAN_COACH_MONTHLY` y `MERCADOPAGO_PLAN_COACH_SEMIANNUAL` presentes. Los de PRO/ELITE/BOX
+  **no** los exige (`config.ts`: se venden por contacto directo): sin id, ese tier × período se ofrece como
+  "Coordinar pago por interno" en vez de checkout MP.
 
 Invariante (D2): en prod la app **nunca** cae al checkout mock de $0. `mockCheckoutAllowed()` es `false`
 cuando `NODE_ENV=production`. (Detalle en `apps/api/src/billing/config.ts`.)
 
 ### Generar los 8 planes
-Crea los `preapproval_plan` en MercadoPago desde la grilla de pricing de core (montos GROSS = net + IVA)
-e imprime las 8 líneas `MERCADOPAGO_PLAN_*` listas para pegar en el env:
+Crea los `preapproval_plan` en MercadoPago desde la grilla de pricing de core (precios finales con IVA
+incluido, cargados tal cual) e imprime las 8 líneas `MERCADOPAGO_PLAN_*` listas para pegar en el env:
 
 ```
 # Previsualizar montos (NO toca MP, no necesita token):

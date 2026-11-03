@@ -12,18 +12,18 @@
 ## 1. Qué está hecho y en prod
 - **Seguridad (Oleadas A–D):** rate-limit + lockout, seed-guard, CI (audit+gitleaks), invite 60-bit, body/timeout, audit log, anti-enumeración + password policy, revocación de sesiones, helmet CSP/HSTS, logs sin PII, **cifrado de ciclo en reposo (AES-256-GCM)**, export + borrado de cuenta, índice/purga de sesiones, validación movementId.
 - **Lanzamiento:** email + reset + verify (B6), **billing** (adapter MP + mock, gating **402** sin suscripción / **403** sin email verificado), **Google OAuth**, signup **honeypot** (E1), páginas legales borrador (`/privacidad`, `/terminos`), `SuscripcionScreen`, **onboarding** (guía primera vez). Migraciones 0→14.
-- **Pricing real (5 tiers)** en `packages/core/src/billing/plans.ts` — net + IVA, **anual = 2 meses gratis**:
+- **Pricing real (5 tiers)** en `packages/core/src/billing/plans.ts` (fuente de verdad; grilla completa + runbook MP en `docs/pricing.md`) — **precios finales con IVA incluido**, **semestral = 5× mensual** (cobro cada 6 meses, "1 mes gratis"). Tabla sincronizada con el código el 2026-11-03:
 
-  | id | Plan | Atletas | Coaches | Mensual | Anual |
-  |----|------|---------|---------|---------|-------|
-  | `coach` | Coach | 1–15 | 1 | $19.900 | $199.000 |
-  | `pro` | Pro | 16–40 | 1–2 | $39.900 | $399.000 |
-  | `elite` | Elite | 41–80 | 3 | $69.900 | $699.000 |
-  | `box` | Box/Club | 81–250 | ilimitado | $129.900 | $1.299.000 |
-  | — | Multi-sede | 250+ | ilimitado | contacto (desde $199.900) | — |
+  | id | Plan | Atletas | Coaches | Mensual | Semestral |
+  |----|------|---------|---------|---------|-----------|
+  | `coach` | Coach | 1–15 | 1 | $39.900 | $199.500 |
+  | `pro` | Pro | 16–40 | 1–2 | $79.900 | $399.500 |
+  | `elite` | Elite | 41–80 | 3 | $139.900 | $699.500 |
+  | `box` | Box/Club | 81–250 | ilimitado | $259.900 | $1.299.500 |
+  | — | Multi-sede | 250+ | ilimitado | contacto (desde $399.900) | — |
 
   ⚠️ **Precios PROVISORIOS** — falta anclar a **Volt** y confirmar. Al cambiarlos: editar `plans.ts` y **re-correr el script de MP**.
-- **Mercado Pago armado:** `apps/api/src/billing/mercadopago.ts` (checkout `preapproval` + webhook `x-signature` + idempotencia) + `scripts/mp-setup-plans.ts` (crea los 8 `preapproval_plan` desde la grilla, monto bruto net×1,19; `--dry-run` previsualiza). UI anual-first (toggle "2 meses gratis", "+ IVA", Multi-sede "Contactanos").
+- **Mercado Pago armado:** `apps/api/src/billing/mercadopago.ts` (checkout `preapproval` + webhook `x-signature` + idempotencia) + `scripts/mp-setup-plans.ts` (crea los 8 `preapproval_plan` desde la grilla, monto = precio final IVA incl. tal cual; `--dry-run` previsualiza). UI semestral-first (toggle "Semestral · 1 mes gratis", "Precios finales · IVA incluido", Multi-sede "Contáctanos").
 - **Carta de oro local:** `apps/api/scripts/local-app.mjs` + `C:\HolyOlyDemo\*.vbs` (coach + Kevin=atleta). Deploy: `Dockerfile` + `railway.json` + `render.yaml` + `DEPLOY.md`.
 - **Verde:** core 157 · api 49 unit + 55 int + e2e · web 258 · typecheck/build limpios.
 
@@ -41,7 +41,7 @@
 
 ## 4. Mejoras de negocio pendientes (código, post-precio-final)
 - **Promo coach fundador 20%** (precio grandfathered): set de planes "founding" al 80% o cupón. (No construir hasta fijar precio post-Volt.)
-- **Nudge anual día 60–90** (no empujar anual en el registro; ofrecerlo cuando vio valor).
+- **Nudge semestral día 60–90** (no empujar semestral en el registro; ofrecerlo cuando vio valor).
 - **Upgrade automático prorrateado** al superar el tope de atletas.
 - ✅ **E6 Playwright** security E2E en CI nightly — HECHO (`apps/api/e2e/`, workflow `.github/workflows/e2e-nightly.yml`; 4 specs verdes: login UI, cross-coach 403, ciclo redactado, headers helmet). Correr local: `VITE_API_ENABLED=true pnpm --filter @holy-oly/web build && pnpm --filter @holy-oly/api e2e:browser`. **Sin mergear a `main` todavía** (rama `claude/serene-goldstine-e55c71`).
 
@@ -68,7 +68,7 @@ Login demo: `coach@holyoly.dev` / `holyoly-demo`. Emails dev → stdout (`[email
 Continúa Holy Oly desde docs/superpowers/HANDOFF-GO-LIVE.md.
 Estado: seguridad + lanzamiento + pricing 5-tiers + setup MP en prod (Render). MP en mock hasta token.
 Pendiente owner: token MP + correr scripts/mp-setup-plans.ts + email real + backups/dominio + legal + anclar precios a Volt.
-Pendiente código (post-precio): promo coach fundador 20%, nudge anual día-60, upgrade prorrateado.
+Pendiente código (post-precio): promo coach fundador 20%, nudge semestral día-60, upgrade prorrateado.
 NO push a main sin OK (dispara deploy prod). git pull antes de tocar (multi-sesión).
 ```
 
