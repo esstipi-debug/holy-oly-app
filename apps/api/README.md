@@ -15,6 +15,17 @@ pnpm --filter @holy-oly/api verify
 
 Use this when Docker isn't available. For a persistent local DB, use the Docker path below.
 
+To run the same steps against a Postgres you already have (CI uses a `postgres:16` service
+container, because the embedded Linux binary needs ICU 60, which current ubuntu runners lack),
+set `VERIFY_DATABASE_URL`. The seed **wipes the target database** — use a disposable one:
+
+```bash
+VERIFY_DATABASE_URL="postgresql://holyoly:holyoly@localhost:5432/holyoly?schema=public" \
+  pnpm --filter @holy-oly/api verify
+```
+
+The nightly browser E2E (`pnpm --filter @holy-oly/api e2e:browser`) reads `E2E_DATABASE_URL` the same way.
+
 ## Run the DB + API (Docker, for a persistent local DB)
 
 ```bash

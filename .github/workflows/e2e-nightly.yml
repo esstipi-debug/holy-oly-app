@@ -12,6 +12,23 @@ jobs:
   e2e-security:
     name: playwright security e2e (chromium)
     runs-on: ubuntu-latest
+    # Real Postgres service container (same reason and settings as the `integration` job in
+    # ci.yml: the embedded binary needs ICU 60, which ubuntu runners no longer ship).
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: holyoly
+          POSTGRES_PASSWORD: holyoly
+          POSTGRES_DB: holyoly
+          POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U holyoly -d holyoly"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -27,6 +44,8 @@ jobs:
         run: pnpm --filter @holy-oly/api exec playwright install --with-deps chromium
       - name: Run security E2E
         run: pnpm --filter @holy-oly/api e2e:browser
+        env:
+          E2E_DATABASE_URL: postgresql://holyoly:holyoly@127.0.0.1:5432/holyoly?schema=public
       - name: Upload Playwright report on failure
         if: failure()
         uses: actions/upload-artifact@v4
