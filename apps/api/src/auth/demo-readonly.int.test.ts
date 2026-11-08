@@ -12,11 +12,21 @@ async function demoCookie(app: FastifyInstance, as: "coach" | "atleta"): Promise
   return `session=${c.value}`;
 }
 
+// vitest.int.config.ts points the demo identities at addresses that don't exist, so every OTHER
+// suite can use the seeded accounts as ordinary ones. This suite is about the seeded demo
+// accounts themselves → opt back in to them.
+const SEEDED_DEMO_COACH = "coach@holyoly.dev";
+const SEEDED_DEMO_ATLETA = "kevin@holyoly.dev";
+
 describe("read-only gate — demo sessions can browse but never mutate", () => {
   let app: FastifyInstance;
   const prevEnabled = process.env.DEMO_LOGIN_ENABLED;
+  const prevCoach = process.env.DEMO_COACH_EMAIL;
+  const prevAtleta = process.env.DEMO_ATLETA_EMAIL;
 
   beforeAll(async () => {
+    process.env.DEMO_COACH_EMAIL = SEEDED_DEMO_COACH;
+    process.env.DEMO_ATLETA_EMAIL = SEEDED_DEMO_ATLETA;
     app = buildServer();
     await app.ready();
   });
@@ -24,6 +34,10 @@ describe("read-only gate — demo sessions can browse but never mutate", () => {
   afterAll(async () => {
     if (prevEnabled === undefined) delete process.env.DEMO_LOGIN_ENABLED;
     else process.env.DEMO_LOGIN_ENABLED = prevEnabled;
+    if (prevCoach === undefined) delete process.env.DEMO_COACH_EMAIL;
+    else process.env.DEMO_COACH_EMAIL = prevCoach;
+    if (prevAtleta === undefined) delete process.env.DEMO_ATLETA_EMAIL;
+    else process.env.DEMO_ATLETA_EMAIL = prevAtleta;
     await app.close();
     await prisma.$disconnect();
   });

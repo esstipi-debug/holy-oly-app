@@ -27,8 +27,29 @@ jobs:
       - run: pnpm -r build
 
   integration:
-    name: api integration (embedded postgres)
+    name: api integration (postgres 16)
     runs-on: ubuntu-latest
+    # A real Postgres service container instead of the embedded one: the embedded Linux binary
+    # links against ICU 60 (libicuuc.so.60), which current ubuntu runners no longer ship, so
+    # initdb died with exit 127 before any test ran. 16 = the major production runs (render.yaml).
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: holyoly
+          POSTGRES_DB: holyoly
+          # No password on purpose: a throwaway container that exists only for this job and is only
+          # reachable from the runner itself, so there is no credential to leak (or to flag).
+          POSTGRES_HOST_AUTH_METHOD: trust
+          # Same cluster settings the scripts use for the embedded server (UTF8 + C collation).
+          POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U holyoly -d holyoly"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -38,7 +59,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @holy-oly/api prisma:generate
-      - run: pnpm --filter @holy-oly/api verify
+      - name: migrate · seed · integration tests (scripts/db-verify.ts)
+        run: pnpm --filter @holy-oly/api verify
+        env:
+          VERIFY_DATABASE_URL: postgresql://holyoly@localhost:5432/holyoly?schema=public
 
   audit:
     name: dependency audit (fail on high/critical)
@@ -56,6 +80,14 @@ jobs:
   secret-scan:
     name: gitleaks
     runs-on: ubuntu-latest
+    # On pull_request events gitleaks-action lists the PR's commits to scan only that range
+    # (GET /pulls/{n}/commits). That endpoint needs pull-requests: read, which the workflow-level
+    # `contents: read` block does not grant → 403 "Resource not accessible by integration" and the
+    # scan never ran. Scoped to this job only. (Posting inline PR comments on findings would need
+    # `write`; findings still fail the job and show in its log.)
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:

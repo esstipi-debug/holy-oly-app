@@ -14,6 +14,9 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:8788",
     trace: "retain-on-failure",
+    // The app picks its UI language from the browser (i18n); Playwright's default is en-US, which
+    // renders "Sign in" — the spec drives the Spanish UI ("Ingresar"). Chile = the target market.
+    locale: "es-CL",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 });
