@@ -21,6 +21,7 @@ test.describe("E6 security E2E", () => {
         password: "coachB-pass-1",
         role: "coach",
         name: "Coach B",
+        acceptTerms: true, // PR-L1: signup is refused (400) without explicit legal acceptance
       },
     });
     expect(signup.status()).toBe(201); // coach B autenticado, SIN vínculo a Mara
