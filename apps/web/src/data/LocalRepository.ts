@@ -13,9 +13,11 @@ import {
   prCandidates, RM_LIFTS, lutealNow, redactCycle, buildDailyView, DAILY_WINDOW_WEEKS, prilepinPreviewWeek, planNeedsRm,
   competenciaForPico, coachStreakRisk,
 } from "@holy-oly/core";
+import i18n from "../i18n";
+import { normalizeLang } from "../i18n/config";
 import { JsonStore } from "./storage";
 import { KEYS } from "./keys";
-import { SEED_ROSTER, SEED_SERIES, SEED_CYCLE, SEED_MEDALS, SEED_COMPS, SEED_VERSION, SEED_PLAN_INPUTS, makeDayLogYear, makeMacroHistory } from "./seeds";
+import { SEED_ROSTER, SEED_SERIES, SEED_CYCLE, SEED_MEDALS, SEED_COMPS, SEED_VERSION, SEED_PLAN_INPUTS, makeDayLogYear, makeMacroHistory, localizeSeedCompName } from "./seeds";
 
 /** Acople persistido en el demo offline (espejo de CompetitionEntry del API). */
 interface StoredEntry { athleteId: string; role: CompRole; result?: CompResult }
@@ -28,7 +30,10 @@ export class LocalRepository implements Repository {
 
   /** Idempotent within a version: seeds once, guarded by SEED_VERSION so a version bump re-seeds. */
   init(): void {
-    if (this.s.get<number>(KEYS.seeded, 0) === SEED_VERSION) return;
+    if (this.s.get<number>(KEYS.seeded, 0) === SEED_VERSION) {
+      this.relocalizeSeedComps();
+      return;
+    }
     this.s.set(KEYS.roster, SEED_ROSTER);
     for (const a of SEED_ROSTER) {
       const series = SEED_SERIES[a.id];
@@ -36,7 +41,7 @@ export class LocalRepository implements Repository {
       const medals = SEED_MEDALS[a.id];
       if (medals) this.s.set(KEYS.medals(a.id), medals);
       const comps = SEED_COMPS[a.id];
-      if (comps) this.s.set(KEYS.comps(a.id), comps);
+      if (comps) this.s.set(KEYS.comps(a.id), this.localizeComps(comps));
       const cyc = SEED_CYCLE[a.id] ?? { share: "min" as CycleShare, state: "regular" as CycleState };
       this.s.set(KEYS.cycleShare(a.id), cyc.share);
       this.s.set(KEYS.cycleState(a.id), cyc.state);
@@ -54,7 +59,7 @@ export class LocalRepository implements Repository {
       const totalWeeks = macro ? (macro.phaseProfile[macro.phaseProfile.length - 1]?.weeks[1] ?? 0) : 0;
       const plan: Plan = {
         atletaId: id, macroId: inp.macroId, startWeek: 1,
-        startDate: defaultStartDate(today, inp.currentWeek), rms: inp.rms, comps: inp.comps,
+        startDate: defaultStartDate(today, inp.currentWeek), rms: inp.rms, comps: this.localizeComps(inp.comps),
       };
       this.s.set(KEYS.plan(id), plan);
       this.s.set(KEYS.prescription(id), macro ? instantiatePrescription(ALL_RECIPES, macro, totalWeeks) : []);
@@ -65,6 +70,31 @@ export class LocalRepository implements Repository {
       this.s.set(KEYS.macroHistory(id), view);
     }
     this.s.set(KEYS.seeded, SEED_VERSION);
+  }
+
+  /** Active UI language for demo-seed copy (competition names). Demo-only; real-data paths never use it. */
+  private seedLang(): string {
+    return normalizeLang(i18n.language) ?? "es-419";
+  }
+  private localizeComps(comps: Competencia[]): Competencia[] {
+    const lang = this.seedLang();
+    return comps.map((c) => ({ ...c, name: localizeSeedCompName(c.name, lang) }));
+  }
+  /** Already-seeded browser opening in another language: rename ONLY the seed's own competition
+   *  names (user-typed names are left alone) so the demo reads in the active language. */
+  private relocalizeSeedComps(): void {
+    for (const a of SEED_ROSTER) {
+      const comps = this.s.getOptional<Competencia[]>(KEYS.comps(a.id));
+      if (Array.isArray(comps)) {
+        const next = this.localizeComps(comps);
+        if (next.some((c, i) => c.name !== comps[i]!.name)) this.s.set(KEYS.comps(a.id), next);
+      }
+      const plan = this.s.getOptional<Plan>(KEYS.plan(a.id));
+      if (plan && Array.isArray(plan.comps)) {
+        const next = this.localizeComps(plan.comps);
+        if (next.some((c, i) => c.name !== plan.comps[i]!.name)) this.s.set(KEYS.plan(a.id), { ...plan, comps: next });
+      }
+    }
   }
 
   async getRoster(): Promise<Atleta[]> {

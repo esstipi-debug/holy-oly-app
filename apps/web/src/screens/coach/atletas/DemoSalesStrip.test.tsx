@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
 import type { RosterRow } from "../roster";
-import { ROSTER_HINTS } from "../../../data/seeds";
+import i18n from "../../../i18n";
 import { DemoSalesStrip } from "./DemoSalesStrip";
 
 const row = (over: Partial<RosterRow> & Pick<RosterRow, "id" | "nombre" | "cell">): RosterRow =>
@@ -12,7 +12,7 @@ describe("DemoSalesStrip", () => {
     render(<DemoSalesStrip rows={[row({ id: "ds", nombre: "Diego S.", cell: "alert" }), row({ id: "cf", nombre: "Caro F.", cell: "ok" })]} />);
     expect(screen.getByTestId("demo-sales-strip")).toBeInTheDocument();
     expect(screen.getByText("Diego S.")).toBeInTheDocument();
-    expect(screen.getByText(ROSTER_HINTS.ds!)).toBeInTheDocument();
+    expect(screen.getByText(i18n.t("roster:demoHint.ds"))).toBeInTheDocument();
     expect(screen.getByText("Alerta")).toBeInTheDocument();
   });
 
