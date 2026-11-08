@@ -1,9 +1,11 @@
 import { useState, type CSSProperties } from "react";
+import { useTranslation, Trans } from "react-i18next";
 import type { Macrocycle } from "@holy-oly/core";
 import { MACROCYCLES, availableWeeksToComp, mondayOf } from "@holy-oly/core";
 import { BottomSheet } from "../../../ui/BottomSheet";
 import { SegmentedToggle } from "../../../ui/SegmentedToggle";
 import { meClient as defaultClient, type MeClient } from "../../../data/meClient";
+import { macroFrequency, macroDuration } from "../../coach/macros/macroDisplay";
 
 /**
  * Self-coach (atleta autoentrenado): el atleta arma su PROPIO ciclo sin coach. Elige escuela +
@@ -24,10 +26,10 @@ const input: CSSProperties = {
 const strong: CSSProperties = { color: "var(--wl-text)", fontWeight: 700 };
 
 const RM_FIELDS = [
-  { key: "arranque", label: "Arranque" },
-  { key: "envion", label: "Envión" },
-  { key: "sentadilla", label: "Sentadilla" },
-  { key: "frente", label: "Frente" },
+  { key: "arranque", labelKey: "coach:rmLiftArranque" },
+  { key: "envion", labelKey: "coach:rmLiftEnvion" },
+  { key: "sentadilla", labelKey: "coach:rmLiftSentadilla" },
+  { key: "frente", labelKey: "coach:rmLiftFrente" },
 ] as const;
 type RmKey = (typeof RM_FIELDS)[number]["key"];
 type RmDraft = Record<RmKey, string>;
@@ -54,6 +56,7 @@ export function CrearCicloSheet({
   /** Inyectable para tests deterministas; default = hoy real. */
   today?: string;
 }) {
+  const { t } = useTranslation(["atleta", "coach", "domain"]);
   const [macroId, setMacroId] = useState<string | null>(null);
   const [mode, setMode] = useState<"competencia" | "inicio">("competencia");
   const [startDate, setStartDate] = useState(today);
@@ -84,29 +87,29 @@ export function CrearCicloSheet({
       await onCreated();
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo crear el ciclo");
+      setError(e instanceof Error ? e.message : t("ccsCreateError"));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <BottomSheet open={open} onClose={onClose} ariaLabel="Crear mi ciclo">
-      <div style={{ fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 18, color: "var(--wl-text)" }}>Crear mi ciclo</div>
+    <BottomSheet open={open} onClose={onClose} ariaLabel={t("ccsTitle")}>
+      <div style={{ fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 18, color: "var(--wl-text)" }}>{t("ccsTitle")}</div>
       <p style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--wl-muted)", margin: "6px 0 0", lineHeight: 1.5 }}>
-        Elegí la escuela y la fecha; armamos tu macrociclo para que piques a tiempo.
+        {t("ccsIntro")}
       </p>
 
-      <label style={label}>Escuela</label>
-      <div role="radiogroup" aria-label="Escuela" style={{ marginTop: 6, maxHeight: 260, overflowY: "auto", display: "flex", flexDirection: "column", gap: 10 }}>
+      <label style={label}>{t("ccsSchool")}</label>
+      <div role="radiogroup" aria-label={t("ccsSchool")} style={{ marginTop: 6, maxHeight: 260, overflowY: "auto", display: "flex", flexDirection: "column", gap: 10 }}>
         {BY_FAMILY.map(([family, macros]) => (
           <div key={family}>
-            <div style={{ fontFamily: "var(--mono)", fontSize: 9, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--wl-muted)", margin: "2px 0 4px" }}>{family}</div>
+            <div style={{ fontFamily: "var(--mono)", fontSize: 9, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--wl-muted)", margin: "2px 0 4px" }}>{t(`domain:school.${family}.name`)}</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               {macros.map((m) => {
                 const on = m.id === macroId;
                 return (
-                  <button key={m.id} type="button" role="radio" aria-checked={on} aria-label={m.name} onClick={() => setMacroId(m.id)}
+                  <button key={m.id} type="button" role="radio" aria-checked={on} aria-label={t(`domain:macro.${m.id}.name`)} onClick={() => setMacroId(m.id)}
                     style={{
                       textAlign: "left", padding: "10px 12px", borderRadius: 10, cursor: "pointer",
                       color: "var(--wl-text)", background: on ? "color-mix(in srgb,var(--wl-accent) 14%,transparent)" : "transparent",
@@ -114,8 +117,8 @@ export function CrearCicloSheet({
                       border: `1px solid ${on ? "var(--wl-accent)" : "color-mix(in srgb,var(--wl-text) 14%,transparent)"}`,
                       borderLeftWidth: 3, borderLeftColor: m.color,
                     }}>
-                    <div style={{ fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 14 }}>{m.name}</div>
-                    <div style={{ fontFamily: "var(--mono)", fontSize: 10, color: "var(--wl-muted)", marginTop: 2 }}>{m.frequency} · {m.duration}</div>
+                    <div style={{ fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 14 }}>{t(`domain:macro.${m.id}.name`)}</div>
+                    <div style={{ fontFamily: "var(--mono)", fontSize: 10, color: "var(--wl-muted)", marginTop: 2 }}>{macroFrequency(t, m.frequency)} · {macroDuration(t, m.duration)}</div>
                   </button>
                 );
               })}
@@ -124,10 +127,10 @@ export function CrearCicloSheet({
         ))}
       </div>
 
-      <label style={label}>Anclar por</label>
+      <label style={label}>{t("ccsAnchorBy")}</label>
       <SegmentedToggle
-        ariaLabel="Anclar por"
-        options={[["competencia", "Competencia"], ["inicio", "Fecha de inicio"]] as const}
+        ariaLabel={t("ccsAnchorBy")}
+        options={[["competencia", t("ccsModeComp")], ["inicio", t("ccsModeStart")]] as const}
         value={mode}
         onChange={setMode}
         size="sm"
@@ -136,11 +139,11 @@ export function CrearCicloSheet({
 
       {mode === "competencia" ? (
         <>
-          <label style={label} htmlFor="crear-comp-name">Competencia</label>
-          <input id="crear-comp-name" aria-label="Nombre de la competencia" placeholder="Nacional, Sudamericano…"
+          <label style={label} htmlFor="crear-comp-name">{t("ccsModeComp")}</label>
+          <input id="crear-comp-name" aria-label={t("ccsCompNameAria")} placeholder={t("ccsCompPlaceholder")}
             style={input} value={compName} onChange={(e) => setCompName(e.target.value)} />
-          <label style={label} htmlFor="crear-comp-date">Fecha de la competencia</label>
-          <input id="crear-comp-date" type="date" aria-label="Fecha de la competencia" style={input}
+          <label style={label} htmlFor="crear-comp-date">{t("ccsCompDate")}</label>
+          <input id="crear-comp-date" type="date" aria-label={t("ccsCompDate")} style={input}
             value={compDate} onChange={(e) => setCompDate(e.target.value)} />
           {compDate !== "" && (
             <div role="status" style={{
@@ -150,34 +153,34 @@ export function CrearCicloSheet({
               color: compPast ? "var(--wl-danger)" : "var(--wl-muted)",
             }}>
               {compPast ? (
-                <>Esa fecha ya pasó — elegí una futura.</>
+                <>{t("ccsDatePast")}</>
               ) : (
-                <>Arranca el lunes <b style={strong}>{startMonday}</b> · <b style={strong}>{availWeeks} semana{availWeeks === 1 ? "" : "s"}</b> hasta la compe · la escuela se ajusta para picar en la fecha.</>
+                <Trans t={t} i18nKey="ccsStartsMonday" values={{ monday: startMonday, count: availWeeks }}
+                  components={{ m: <b style={strong} />, w: <b style={strong} /> }} />
               )}
             </div>
           )}
         </>
       ) : (
         <>
-          <label style={label} htmlFor="crear-start-date">Fecha de inicio</label>
-          <input id="crear-start-date" type="date" aria-label="Fecha de inicio" style={input} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+          <label style={label} htmlFor="crear-start-date">{t("ccsModeStart")}</label>
+          <input id="crear-start-date" type="date" aria-label={t("ccsModeStart")} style={input} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
         </>
       )}
 
-      <label style={label}>Tus RMs (kg)</label>
+      <label style={label}>{t("ccsRms")}</label>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 6 }}>
         {RM_FIELDS.map((f) => (
           <div key={f.key}>
-            <div style={{ fontFamily: "var(--mono)", fontSize: 9, color: "var(--wl-muted)", marginBottom: 3 }}>{f.label}</div>
-            <input type="number" inputMode="numeric" aria-label={f.label} style={{ ...input, marginTop: 0 }}
+            <div style={{ fontFamily: "var(--mono)", fontSize: 9, color: "var(--wl-muted)", marginBottom: 3 }}>{t(f.labelKey)}</div>
+            <input type="number" inputMode="numeric" aria-label={t(f.labelKey)} style={{ ...input, marginTop: 0 }}
               value={rms[f.key]} onChange={(e) => setRms((r) => ({ ...r, [f.key]: e.target.value }))} />
           </div>
         ))}
       </div>
 
       <p style={{ fontFamily: "var(--mono)", fontSize: 10, color: "var(--wl-muted)", margin: "12px 0 0", lineHeight: 1.6 }}>
-        Vos elegís y te auto-prescribís la carga. Empezá conservador y ajustá según cómo respondés;
-        si entrenás con un coach, vinculate y dejá que él te arme el plan.
+        {t("ccsDisclaimer")}
       </p>
 
       {error && <div role="alert" style={{ marginTop: 10, color: "var(--wl-danger)", fontFamily: "var(--mono)", fontSize: 11 }}>{error}</div>}
@@ -185,11 +188,11 @@ export function CrearCicloSheet({
       <button type="button" disabled={!canSubmit} onClick={() => void submit()}
         style={{ width: "100%", marginTop: 16, padding: 13, borderRadius: 12, border: 0, cursor: canSubmit ? "pointer" : "default",
           background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 15, opacity: canSubmit ? 1 : 0.45 }}>
-        {busy ? "Creando…" : "Crear ciclo"}
+        {busy ? t("ccsCreating") : t("ccsCreate")}
       </button>
       <button type="button" onClick={onClose}
         style={{ width: "100%", marginTop: 8, padding: 10, border: 0, background: "transparent", color: "var(--wl-muted)", fontFamily: "var(--mono)", fontSize: 12, cursor: "pointer" }}>
-        Cancelar
+        {t("ccsCancel")}
       </button>
     </BottomSheet>
   );

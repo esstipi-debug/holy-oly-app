@@ -22,6 +22,9 @@ const HO_SKINS: Array<{ id: string; nm: string; sw: [string, string, string] }> 
   { id: "chalk", nm: "Chalk", sw: ["#e7e3d8", "#ff5400", "#2b59ff"] },
 ];
 
+/** Brand tagline (a language-neutral English slogan, kept verbatim in every locale). */
+const BRAND_TAGLINE = "HOLY OLY · smart training · zero burnout";
+
 /** Estado real del vínculo (W5/D7): en API consulta GET /me/vinculo y rinde 3 ramas
  *  (activo / pendiente / sin vínculo → form). En demo no hay vínculo real → card estática. */
 function VincularSection() {
@@ -219,6 +222,7 @@ export function CuentaMin() {
   const { skin, setSkin, variant, setVariant } = useAtletaCtx();
   const { canInstall, showIosHint, promptInstall } = usePwaInstall();
   const { t } = useTranslation(["account", "common"]);
+  const skinName = (s: { id: string; nm: string }): string => (s.id === "bloomnight" ? t("skinBloomNight") : s.nm);
   const [logoutError, setLogoutError] = useState<string | null>(null);
 
   function onLogout(): void {
@@ -256,9 +260,9 @@ export function CuentaMin() {
         <div className="ho-acct__label">{t("appearance")}</div>
         <div className="ho-skins">
           {HO_SKINS.map((s) => (
-            <button key={s.id} className={"ho-skin" + (skin === s.id ? " on" : "")} onClick={() => setSkin(s.id)} aria-label={t("skinAria", { nm: s.nm })}>
+            <button key={s.id} className={"ho-skin" + (skin === s.id ? " on" : "")} onClick={() => setSkin(s.id)} aria-label={t("skinAria", { nm: skinName(s) })}>
               <div className="ho-skin__sw">{s.sw.map((c, i) => <i key={i} style={{ background: c }} />)}</div>
-              <div className="ho-skin__nm">{s.nm}</div>
+              <div className="ho-skin__nm">{skinName(s)}</div>
             </button>
           ))}
         </div>
@@ -317,7 +321,7 @@ export function CuentaMin() {
         <Link to="/terminos" style={{ color: "inherit" }}>{t("legalTerms")}</Link>
       </div>
       <div style={{ textAlign: "center", fontFamily: "var(--mono)", fontSize: 9, color: "var(--wl-muted)", margin: "0 0 4px", letterSpacing: ".04em" }}>
-        HOLY OLY · smart training · zero burnout
+        {BRAND_TAGLINE}
       </div>
     </>
   );

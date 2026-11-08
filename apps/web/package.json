@@ -6,6 +6,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:singlefile": "tsc -b && vite build --mode singlefile",
+    "build:demo-en": "tsc -b && vite build --mode demo-en",
     "preview": "vite preview --port 8743",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"

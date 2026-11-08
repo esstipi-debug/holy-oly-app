@@ -1,4 +1,6 @@
+import type { TFunction } from "i18next";
 import type { CycleData, CycleWindow } from "@holy-oly/core";
+import i18n from "../../../i18n";
 import { cycleDayOf, nextCycleWindow, CYCLE_PERIOD_DAYS, CYCLE_LUTEAL_DAYS } from "@holy-oly/core";
 
 /**
@@ -21,10 +23,10 @@ export interface CycleView {
   nextWindow: CycleWindow | null;
 }
 
-const PHASE_LABEL: Record<CyclePhase, string> = {
-  menstruacion: "Menstruación",
-  folicular: "Folicular",
-  lutea: "Lútea",
+const PHASE_KEY: Record<CyclePhase, string> = {
+  menstruacion: "atleta:cvPhaseMenstruacion",
+  folicular: "atleta:cvPhaseFolicular",
+  lutea: "atleta:cvPhaseLutea",
 };
 
 /**
@@ -38,8 +40,9 @@ export const PHASE_FILL: Record<CyclePhase, string> = {
   lutea: "color-mix(in srgb, var(--wl-text) 27%, transparent)",
 };
 
-export function phaseLabel(p: CyclePhase): string {
-  return PHASE_LABEL[p];
+/** Translated phase name. `t` defaults to the global i18n instance (pure/testable); components pass theirs. */
+export function phaseLabel(p: CyclePhase, t: TFunction = i18n.t.bind(i18n) as TFunction): string {
+  return t(PHASE_KEY[p]);
 }
 
 /** Fase de un día dado, con el mismo criterio del core (período primeros N · lútea últimos M). */

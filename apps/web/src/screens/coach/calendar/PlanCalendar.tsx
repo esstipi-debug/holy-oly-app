@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useMovementName } from "../../../i18n/useMovementName";
 import type { Competencia, Macrocycle, SessionLog, SessionView, WeekHeat } from "@holy-oly/core";
 import { phaseForWeek, barKgForSexo, dateOfWeek } from "@holy-oly/core";
 import { dayDateLabel, dayOffsetInWeek, weekdayMonFirst, isoRangeLabel } from "../../../ui/charts/planDates";
@@ -32,6 +33,7 @@ export function PlanCalendar({ macro, startDate, hoyWeek, comps, marks, perWeek,
 }) {
   const { lang } = useLocale();
   const { t } = useTranslation(["coach", "domain"]);
+  const movName = useMovementName();
   const [heat, setHeat] = useState<WeekHeat[] | null>(null);
   const [heatError, setHeatError] = useState(false);
   const [sel, setSel] = useState<HeatMapPos | null>(null);
@@ -95,7 +97,7 @@ export function PlanCalendar({ macro, startDate, hoyWeek, comps, marks, perWeek,
   const selSession = sel && selViews ? selViews.find((s) => s.sessionIdx === sel.day) : undefined;
   const exercises: DayDetailExercise[] = selSession
     ? selSession.exercises.map((e) => ({
-        name: e.movementName, sets: e.sets, reps: e.reps,
+        name: movName(e.movementId, e.movementName), sets: e.sets, reps: e.reps,
         ...(e.pct != null ? { pct: e.pct } : {}),
         ...(e.targetKg != null ? { kg: e.targetKg } : {}),
       }))
@@ -112,7 +114,7 @@ export function PlanCalendar({ macro, startDate, hoyWeek, comps, marks, perWeek,
     ? (
       <PlanDayDetail
         key={`${sel.week}-${sel.day}`}
-        title={t("calDayTitle", { date: dayDateLabel(startDate, sel.week, sel.day), week: sel.week })}
+        title={t("calDayTitle", { date: dayDateLabel(startDate, sel.week, sel.day, lang), week: sel.week })}
         phaseName={t(`domain:macro.${macro.id}.phase.${selPhase.key}.name`)} phaseTint={phaseColor(phaseIndexFor(sel.week))} focus={t(`domain:macro.${macro.id}.phase.${selPhase.key}.focus`)}
         {...(isCompDay ? { compName: selComp!.name } : { isRest: true })}
         exercises={[]} barKg={barKgForSexo(sexo ?? "M")}
@@ -130,7 +132,7 @@ export function PlanCalendar({ macro, startDate, hoyWeek, comps, marks, perWeek,
     : (
       <PlanDayDetail
         key={`${sel.week}-${sel.day}`}
-        title={t("calDayTitle", { date: dayDateLabel(startDate, sel.week, sel.day), week: sel.week })}
+        title={t("calDayTitle", { date: dayDateLabel(startDate, sel.week, sel.day, lang), week: sel.week })}
         sub={`${t("calSessionOfWeek", { n: sel.day + 1, total: perWeek })}${selCell.topPct != null ? ` · ${t("calTop", { pct: selCell.topPct })}` : ""} · ${t("calLifts", { count: selCell.lifts })}`}
         phaseName={t(`domain:macro.${macro.id}.phase.${selPhase.key}.name`)} phaseTint={phaseColor(phaseIndexFor(sel.week))} focus={t(`domain:macro.${macro.id}.phase.${selPhase.key}.focus`)}
         estado={estado} exercises={exercises} barKg={barKgForSexo(sexo ?? "M")}

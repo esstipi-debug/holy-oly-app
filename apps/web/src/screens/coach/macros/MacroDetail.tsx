@@ -13,6 +13,7 @@ import { hasTypicalWeek } from "./composition";
 import { MacroTemplateMap } from "./MacroTemplateMap";
 import { AssignSheet, type AssignComp } from "./AssignSheet";
 import { levelLabel } from "./macroFilter";
+import { macroWeeksStat, macroDaysStat } from "./macroDisplay";
 
 const page: CSSProperties = {
   padding: "12px 14px 84px", color: "var(--wl-text)", background: "var(--wl-bg)",
@@ -105,7 +106,7 @@ export function MacroDetail() {
       <h1 style={titleStyle}>{t(`domain:macro.${macro.id}.name`)}</h1>
       <div style={tagsRow}>
         <span style={famTag}>{t(`domain:school.${macro.family}.name`)}</span>
-        <span style={lvTag}>{levelLabel(macro.level)}</span>
+        <span style={lvTag}>{levelLabel(macro.level, t)}</span>
         {macro.peaks && macro.peakWeek != null
           ? <span style={pkTag}>{t("mdPeakWeek", { week: macro.peakWeek })}</span>
           : <span style={lvTag}>{t("mdNoPeak")}</span>}
@@ -123,7 +124,7 @@ export function MacroDetail() {
             </p>
             {dna.sources.length > 0 && (
               <p style={{ fontFamily: "var(--mono)", fontSize: 9.5, color: "var(--wl-muted)", margin: "8px 0 0", lineHeight: 1.45 }}>
-                {dna.sources.slice(0, 2).join(" · ")}
+                {dna.sources.slice(0, 2).map((_, i) => t(`domain:school.${dna.family}.source.${i}`)).join(" · ")}
               </p>
             )}
           </div>
@@ -145,8 +146,8 @@ export function MacroDetail() {
       )}
 
       <div style={statsRow}>
-        <div style={statBox}><b style={statN}>{macro.duration.replace(/\s*semanas?/i, "")}</b><span style={statL}>{t("mdStatWeeks")}</span></div>
-        <div style={statBox}><b style={statN}>{macro.frequency.replace(/d\/sem/i, "")}</b><span style={statL}>{t("mdStatDays")}</span></div>
+        <div style={statBox}><b style={statN}>{macroWeeksStat(t, macro.duration)}</b><span style={statL}>{t("mdStatWeeks")}</span></div>
+        <div style={statBox}><b style={statN}>{macroDaysStat(t, macro.frequency)}</b><span style={statL}>{t("mdStatDays")}</span></div>
         <div style={statBox}><b style={statN}>{macro.phaseProfile.length}</b><span style={statL}>{t("mdStatPhases")}</span></div>
       </div>
 

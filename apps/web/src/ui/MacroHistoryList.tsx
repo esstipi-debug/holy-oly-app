@@ -1,13 +1,15 @@
+import { useTranslation } from "react-i18next";
 import type { MacroHistoryEntry, MacroHistoryView } from "@holy-oly/core";
+import { useLocale } from "../i18n/useLocale";
+import { formatDate } from "../lib/format";
 
-const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-
-/** Rango de fechas legible: "ene–abr 2025" (mismo año) o "nov 2024 – feb 2025" (cruza año). */
-function formatRange(startIso: string, endIso: string): string {
+/** Rango de fechas legible: "ene–abr 2025" (mismo año) o "nov 2024 – feb 2025" (cruza año); meses vía Intl. */
+function formatRange(startIso: string, endIso: string, lang: string): string {
   const s = new Date(`${startIso}T00:00:00Z`);
   const e = new Date(`${endIso}T00:00:00Z`);
-  const sm = MESES[s.getUTCMonth()] ?? "";
-  const em = MESES[e.getUTCMonth()] ?? "";
+  const month = (d: Date): string => formatDate(d, lang, { month: "short", timeZone: "UTC" });
+  const sm = month(s);
+  const em = month(e);
   const sy = s.getUTCFullYear();
   const ey = e.getUTCFullYear();
   return sy === ey ? `${sm}–${em} ${ey}` : `${sm} ${sy} – ${em} ${ey}`;
@@ -29,20 +31,22 @@ function AdherenceChip({ pct }: { pct: number }) {
 }
 
 function CycleRow({ entry, audience }: { entry: MacroHistoryEntry; audience: "coach" | "atleta" }) {
+  const { t } = useTranslation(["common", "domain"]);
+  const { lang } = useLocale();
   const rm = entry.rmEnd;
   return (
     <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, padding: "11px 0", borderTop: "1px solid color-mix(in srgb, var(--wl-text) 8%, transparent)" }}>
       <div style={{ minWidth: 0 }}>
         <div style={{ fontFamily: "var(--wl-cond, var(--wl-display))", fontWeight: 700, fontSize: 14, letterSpacing: .2, color: "var(--wl-text)" }}>
-          {entry.macroName}
+          {t(`domain:macro.${entry.macroId}.name`, { defaultValue: entry.macroName })}
         </div>
         <div style={{ fontFamily: "var(--mono)", fontSize: 10, color: "var(--wl-muted)", marginTop: 3 }}>
-          {formatRange(entry.startDate, entry.endDate)} · {entry.weeks} sem · {entry.sessionsDone}/{entry.sessionsTotal} sesiones
+          {t("mhRowMeta", { range: formatRange(entry.startDate, entry.endDate, lang), weeks: entry.weeks, done: entry.sessionsDone, total: entry.sessionsTotal })}
         </div>
         {/* RM al cierre: COACH-only (HR-1: el atleta jamás ve RMs en superficie). */}
         {audience === "coach" && rm && (
           <div style={{ fontFamily: "var(--mono)", fontSize: 9.5, color: "var(--wl-muted)", marginTop: 4, opacity: .85 }}>
-            RM cierre · arr {rm.arranque} · env {rm.envion} · sent {rm.sentadilla} · fr {rm.frente}
+            {t("mhRmEnd", { sn: rm.arranque, cj: rm.envion, sq: rm.sentadilla, fsq: rm.frente })}
           </div>
         )}
       </div>
@@ -61,26 +65,28 @@ type Props = {
 
 /** Lista presentacional del historial de ciclos cerrados. Sin fetch — el contenedor pasa la vista.
  *  Reusada por el drill-down del coach y por "Progreso" del atleta (audience cambia qué se muestra). */
-export function MacroHistoryList({ view, audience, title = "Historial de ciclos" }: Props) {
+export function MacroHistoryList({ view, audience, title }: Props) {
+  const { t } = useTranslation("common");
+  const heading = title ?? t("mhTitle");
   if (view.cyclesDone === 0) {
     return (
       <div style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--wl-muted)" }}>
-        Sin ciclos cerrados todavía.
+        {t("mhEmpty")}
       </div>
     );
   }
-  const cyclesLabel = view.cyclesDone === 1 ? "1 ciclo" : `${view.cyclesDone} ciclos`;
+  const cyclesLabel = t("mhCycles", { count: view.cyclesDone });
   return (
     <section
-      aria-label={title}
+      aria-label={heading}
       style={{ borderRadius: 16, padding: "14px 15px", background: "linear-gradient(158deg, var(--wl-surface-2) 0%, var(--wl-surface) 60%, var(--wl-bg) 100%)", border: "1px solid rgba(255,255,255,.08)" }}
     >
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
         <h3 style={{ margin: 0, fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 13, letterSpacing: .8, textTransform: "uppercase", color: "var(--wl-muted)" }}>
-          {title}
+          {heading}
         </h3>
         <span style={{ fontFamily: "var(--mono)", fontSize: 10.5, color: "var(--wl-muted)" }}>
-          {cyclesLabel} · {view.avgAdherencePct}% adherencia
+          {cyclesLabel} · {t("mhAdherence", { pct: view.avgAdherencePct })}
         </span>
       </div>
       <div style={{ marginTop: 8 }}>

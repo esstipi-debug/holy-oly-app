@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useMovementName } from "../../../i18n/useMovementName";
 import type { Plan, PrCandidate, RmLift, RmUpdate } from "@holy-oly/core";
 import { RM_LIFTS, rmVigencia } from "@holy-oly/core";
 import { useRepository } from "../../../data/RepositoryProvider";
 import { isoDateLabel } from "../../../ui/charts/planDates";
+import { useLocale } from "../../../i18n/useLocale";
 import { useRmLabels, RmEditSheet, type RmSheetMode } from "./RmEditSheet";
 import { RetryButton } from "../../../ui/RetryButton";
 import { Loading } from "../../../ui/Loading";
@@ -20,6 +22,8 @@ export function RmSection({ athleteId, plan, today, onRmsChange }: {
 }) {
   const repo = useRepository();
   const { t } = useTranslation("coach");
+  const { lang } = useLocale();
+  const movName = useMovementName();
   const RM_LABELS = useRmLabels();
   const staleHint = t("rmStaleHint", { weeks: STALE_WEEKS });
   const [candidates, setCandidates] = useState<PrCandidate[]>([]);
@@ -110,9 +114,9 @@ export function RmSection({ athleteId, plan, today, onRmsChange }: {
               {candidates.map((c) => (
                 <div key={c.lift} style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 8, padding: "10px 12px", borderRadius: 12, background: "color-mix(in srgb,var(--wl-accent) 8%,var(--wl-surface))", border: "1px solid color-mix(in srgb,var(--wl-accent) 35%,transparent)" }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 12.5 }}>{c.movementName}</div>
+                    <div style={{ fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 12.5 }}>{movName(c.movementId, c.movementName)}</div>
                     <div style={{ fontFamily: "var(--mono)", fontSize: 10, color: "var(--wl-muted)", marginTop: 2 }}>
-                      {t("rmLifted", { kg: c.kg, when: c.doneAt ? isoDateLabel(c.doneAt) : t("compWeekLabel", { week: c.week }) })}
+                      {t("rmLifted", { kg: c.kg, when: c.doneAt ? isoDateLabel(c.doneAt, lang) : t("compWeekLabel", { week: c.week }) })}
                     </div>
                   </div>
                   <button type="button" aria-label={t("rmConfirmPrAria", { lift: RM_LABELS[c.lift] })} onClick={() => setSheet({ kind: "pr", candidate: c })}

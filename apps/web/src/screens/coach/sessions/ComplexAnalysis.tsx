@@ -4,6 +4,7 @@ import {
   isComplexId, getComplex, complexLoads, complexComplexity, complexPctCeiling,
   complexWeakRmRef, complexWeakRmKg, type RM,
 } from "@holy-oly/core";
+import { useMovementName } from "../../../i18n/useMovementName";
 import { DiscRow } from "../../../ui/Disc";
 import { useRmLabels } from "../rm/RmEditSheet";
 
@@ -31,6 +32,7 @@ function Metric({ name, value }: { name: string; value: number | string }) {
 export function ComplexAnalysis({ movementId, rms }: { movementId: string; rms?: RM }) {
   const { t } = useTranslation("coach");
   const RM_LABELS = useRmLabels();
+  const movName = useMovementName();
   if (!isComplexId(movementId)) return null;
   const c = getComplex(movementId);
   if (!c) return null;
@@ -42,7 +44,7 @@ export function ComplexAnalysis({ movementId, rms }: { movementId: string; rms?:
   const weakKg = rms ? complexWeakRmKg(c, rms) : undefined;
 
   return (
-    <div style={wrap} aria-label={t("caAria", { name: c.name })}>
+    <div style={wrap} aria-label={t("caAria", { name: movName(c.id, c.name) })}>
       <div style={row}>
         <span style={{ ...label, color: "var(--wl-accent)" }}>{t("caNeural")}</span>
         <Metric name={t("caSnc")} value={`${loads.snc}/10`} />

@@ -1,15 +1,24 @@
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import type { CellState, CoachRisk } from "@holy-oly/core";
 import type { RosterRow } from "../roster";
 import { STATUS } from "../../../ui/status";
 import { LEGEND_NOISE } from "./legendNoise";
 
-export const ITEM_SHORT: Record<string, string> = {
-  sueno: "Sueño", estres: "Estrés", fatiga: "Fatiga", dolor: "Dolor", motivacion: "Motiv.",
-};
+/** Short, translated label of a watched wellness item (roster:riskItem*). Unknown → the raw id. */
+export function riskItemLabel(t: TFunction, item: string): string {
+  switch (item) {
+    case "sueno": return t("roster:riskItemSueno");
+    case "estres": return t("roster:riskItemEstres");
+    case "fatiga": return t("roster:riskItemFatiga");
+    case "dolor": return t("roster:riskItemDolor");
+    case "motivacion": return t("roster:riskItemMotivacion");
+    default: return item;
+  }
+}
 
-function riskLabel(r: CoachRisk): string {
-  return r.loadNote === "sobrecarga" ? "Riesgo sobrecarga" : `${ITEM_SHORT[r.item] ?? r.item} ${r.days}d`;
+function riskLabel(t: TFunction, r: CoachRisk): string {
+  return r.loadNote === "sobrecarga" ? t("roster:riskOverload") : t("roster:riskItemDays", { item: riskItemLabel(t, r.item), days: r.days });
 }
 
 /** Tendencia de readiness (Δ vs. semana previa, signo+valor): ▲ sube · ▼ baja · → estable.
@@ -51,7 +60,7 @@ function HeatStrip({ history }: { history: CellState[] }) {
 /** Mini-card de atleta (estilo FUT): initials + readiness + nombre + heat-strip. Tap → drill-down.
  *  El color de la barra/initials sale del estado (STATUS); sin-dato → "—" (nunca un número inventado). */
 export function AtletaMiniCard({ row, onPick }: { row: RosterRow; onPick: (id: string) => void }) {
-  const { t } = useTranslation(["roster", "common"]);
+  const { t } = useTranslation(["roster", "common", "domain"]);
   const nd = row.cell === "none";
   const st = STATUS[row.cell];
   return (
@@ -73,7 +82,7 @@ export function AtletaMiniCard({ row, onPick }: { row: RosterRow; onPick: (id: s
       </div>
       <div style={{ position: "relative", marginTop: 10 }}>
         <div style={{ fontFamily: "var(--wl-cond, var(--wl-display))", fontWeight: 700, fontSize: 17, letterSpacing: .2, textTransform: "uppercase", lineHeight: 1, color: "var(--wl-text)" }}>{row.nombre}</div>
-        <div style={{ fontFamily: "var(--mono)", fontSize: 8.5, color: "var(--wl-muted)", textTransform: "uppercase", marginTop: 3 }}>{row.metodo}{row.cat ? ` · ${row.cat}` : ""}</div>
+        <div style={{ fontFamily: "var(--mono)", fontSize: 8.5, color: "var(--wl-muted)", textTransform: "uppercase", marginTop: 3 }}>{row.metodoId ? t(`domain:macro.${row.metodoId}.name`) : row.metodo}{row.cat ? ` · ${row.cat}` : ""}</div>
       </div>
       {/* Alerta: sin RM no se puede prescribir. El coach lo ve sin entrar al drill-down. */}
       {row.needsRm && (
@@ -98,7 +107,7 @@ export function AtletaMiniCard({ row, onPick }: { row: RosterRow; onPick: (id: s
             color: STATUS[row.risk.severity === "alert" ? "alert" : "warn"],
             fontFamily: "var(--mono)", fontSize: 9, fontWeight: 700, letterSpacing: ".04em", textTransform: "uppercase",
           }}>
-            <span aria-hidden="true">⚠</span> {riskLabel(row.risk)}
+            <span aria-hidden="true">⚠</span> {riskLabel(t, row.risk)}
           </span>
         </div>
       )}

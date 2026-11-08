@@ -7,6 +7,17 @@
     "sueno-nsdr": {
       "title": "Si dormiste poco, recuperá a la tarde"
     },
+    "sueno-hora-fija": {
+      "body": "Despertarte siempre a una hora parecida —incluso los fines de semana— es lo que más estabiliza tu reloj interno; ordena el sueño incluso más que la hora a la que te acostás."
+    },
+    "sueno-cafeina-tarde": {
+      "title": "Cortá la cafeína bien antes de dormir",
+      "body": "La cafeína de la tarde te puede dejar dormir igual, pero te roba profundidad de descanso sin que lo notes. Dejá pasar varias horas (8-10) entre el último café y la cama."
+    },
+    "energia-cafeina-timing": {
+      "title": "Demorá un poco el café al despertar",
+      "body": "Esperar una hora o dos desde que te levantás para el primer café suaviza el bajón de media mañana y te deja la cafeína para cuando de verdad la necesitás en el entreno."
+    },
     "estres-suspiro": {
       "body": "Dos inhalaciones cortas seguidas por la nariz y después una exhalación larga por la boca. Repetí 3-4 veces: baja las pulsaciones en segundos."
     },

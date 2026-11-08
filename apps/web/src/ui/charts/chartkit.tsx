@@ -5,6 +5,7 @@ import { Badge } from "../Badge";
 import { BottomSheet } from "../BottomSheet";
 import type { CellState } from "@holy-oly/core";
 import { STATUS } from "../status";
+import i18n from "../../i18n";
 
 /** Las 3 respuestas que HR-2 exige de todo gráfico. Requerido en ChartCard → ningún chart compila sin contexto. */
 export type Explain = { forma: string; sirve: string; lectura: string };
@@ -18,7 +19,7 @@ export function linePath(pts: [number, number][]): string {
 export function weekLabels(weeks: number, yB: number, xAt: (w: number) => number): ReactNode {
   const marks = weeks <= 1 ? [1] : [1, Math.ceil(weeks / 2), weeks];
   return marks.map((w) => (
-    <text key={w} x={xAt(w)} y={yB} textAnchor="middle" fontSize={8} style={{ fill: "var(--wl-muted)", fontFamily: "var(--mono)" }}>S{w}</text>
+    <text key={w} x={xAt(w)} y={yB} textAnchor="middle" fontSize={8} style={{ fill: "var(--wl-muted)", fontFamily: "var(--mono)" }}>{i18n.t("common:weekShort", { n: w })}</text>
   ));
 }
 

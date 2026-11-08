@@ -7,6 +7,8 @@ interface ImportMetaEnv {
   readonly VITE_API_ENABLED?: string;
   /** "true" → hash routing for the `file://` single-file demo build. See app/routerMode.ts. */
   readonly VITE_HASH_ROUTER?: string;
+  /** Build-time default UI language for first-time visitors (e.g. "en" in `--mode demo-en`). See i18n/config.ts. */
+  readonly VITE_DEFAULT_LANG?: string;
 }
 interface ImportMeta {
   readonly env: ImportMetaEnv;

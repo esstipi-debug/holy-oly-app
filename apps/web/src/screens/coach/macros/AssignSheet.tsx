@@ -56,7 +56,7 @@ export function AssignSheet({
    *  re-elegirlo de la lista (y no asignarle a otro por error). El coach puede cambiarlo igual. */
   preselectAtletaId?: string;
 }) {
-  const { t } = useTranslation(["macros", "coach", "common"]);
+  const { t } = useTranslation(["macros", "coach", "common", "domain"]);
   const [mode, setMode] = useState<"competencia" | "inicio">("competencia");
   const [atletaId, setAtletaId] = useState<string | null>(preselectAtletaId ?? null);
   const [startDate, setStartDate] = useState(today);
@@ -106,7 +106,7 @@ export function AssignSheet({
 
   return (
     <BottomSheet open={open} onClose={onClose} ariaLabel={t("asAssignPlan")}>
-      <div style={{ fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 18, color: "var(--wl-text)" }}>{t("asTitle", { name: macro.name })}</div>
+      <div style={{ fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 18, color: "var(--wl-text)" }}>{t("asTitle", { name: t(`domain:macro.${macro.id}.name`) })}</div>
 
       <label style={label}>{t("asAthlete")}</label>
       <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 6 }}>

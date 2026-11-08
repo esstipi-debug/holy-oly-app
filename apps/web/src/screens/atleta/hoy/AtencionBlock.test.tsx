@@ -1,8 +1,14 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { render, screen } from "@testing-library/react";
+import i18n from "../../../i18n";
 import { AtencionBlock } from "./AtencionBlock";
 
+// The copy is voseo (Llevás / priorizá / cuentes…): voseo lives ONLY in the es-AR overlay, so the
+// Spanish assertions run under es-AR (es-419 is the neutral "tú" base).
 describe("AtencionBlock", () => {
+  beforeAll(async () => { await i18n.changeLanguage("es-AR"); });
+  afterAll(async () => { await i18n.changeLanguage("es-419"); });
+
   it("no renderiza nada sin heads-up", () => {
     const { container } = render(<AtencionBlock headsUp={null} />);
     expect(container).toBeEmptyDOMElement();

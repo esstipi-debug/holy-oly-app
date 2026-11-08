@@ -182,5 +182,12 @@
   "prilZoneKg": "zona {zone} · {kg} kg",
   "prilAuditReps": "{zone}: {reps} reps",
   "prilInRange": "· na faixa",
-  "prilOutRange": "· fora da faixa"
+  "prilOutRange": "· fora da faixa",
+  "ddRiskLine": "{item} em alerta há {count, plural, one {# dia seguido} other {# dias seguidos}}",
+  "ddRiskAcwr": " · ACWR sustentado >1,3",
+  "ddRiskReadiness": " · readiness {band}",
+  "ddBandRed": "vermelho",
+  "ddBandAmber": "âmbar",
+  "ddRiskOverloadEnd": " → risco de sobrecarga se não descarregar.",
+  "ddRiskEnd": "."
 }

@@ -56,7 +56,8 @@
     "sub": "score 0–100 vs your normal · items",
     "forma": "Wellness score (0–100) + the 6 questionnaire items (fatigue, soreness, stress, mood, motivation, sleep) as trends.",
     "sirve": "Subjective context that complements the physiological signals.",
-    "lectura": "The score reads against your own normal (mean±std band); each item vs its own trend."
+    "lectura": "The score reads against your own normal (mean±std band); each item vs its own trend.",
+    "itemsEmpty": "Once you log your day-to-day, you'll see the trend of each item here (fatigue, pain, sleep…)."
   },
   "timeline": {
     "title": "Macrocycle · timeline",

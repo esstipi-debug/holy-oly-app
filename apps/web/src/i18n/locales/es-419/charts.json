@@ -56,7 +56,8 @@
     "sub": "puntaje 0–100 vs tu normal · ítems",
     "forma": "Score de bienestar (0–100) + 6 ítems del cuestionario (fatiga, dolor, estrés, humor, motivación, sueño) como tendencias.",
     "sirve": "Contexto subjetivo que complementa las señales fisiológicas.",
-    "lectura": "El score se lee contra tu propia normal (banda media±desvío); cada ítem vs su tendencia."
+    "lectura": "El score se lee contra tu propia normal (banda media±desvío); cada ítem vs su tendencia.",
+    "itemsEmpty": "Cuando registres tu día a día, acá vas a ver la tendencia de cada ítem (fatiga, dolor, sueño…)."
   },
   "timeline": {
     "title": "Macrociclo · línea de tiempo",

@@ -5,7 +5,10 @@ export interface RosterRow {
   id: string;
   nombre: string;
   iniciales: string;
+  /** Legacy Spanish label (kept for data compat); the UI renders `metodoId` through `domain:macro.<id>.name`. */
   metodo: string;
+  /** Catalog macro id of the athlete's method (translate with `domain:macro.${id}.name`). */
+  metodoId?: string | undefined;
   compite: boolean;
   acwr: number | undefined;
   rec: number | undefined;
@@ -37,6 +40,7 @@ export async function getRosterRows(repo: Repository): Promise<RosterRow[]> {
       nombre: a.nombre,
       iniciales: a.iniciales,
       metodo: ROSTER_META[a.id]?.metodo ?? "",
+      metodoId: ROSTER_META[a.id]?.macroId,
       compite: !!a.compite,
       acwr: acwrV,
       rec,

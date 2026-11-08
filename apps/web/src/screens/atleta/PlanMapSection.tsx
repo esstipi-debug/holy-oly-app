@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useMovementName } from "../../i18n/useMovementName";
 import type { CycleData, CycleMark, MePlanView, SessionView, WeekHeat } from "@holy-oly/core";
 import { barKgForSexo, cycleMarkFor, dateOfWeek, nextCycleWindow, CYCLE_PERIOD_DAYS, CYCLE_PRE_DAYS, CYCLE_HORIZON_CYCLES } from "@holy-oly/core";
 import type { MeClient } from "../../data/meClient";
+import { useLocale } from "../../i18n/useLocale";
 import { PlanHeatMap, HeatLegend, type HeatMapPos } from "../../ui/charts/PlanHeatMap";
 import { PlanDayDetail, type DayDetailExercise } from "../../ui/charts/PlanDayDetail";
 import { dayDateLabel, dayOffsetInWeek, isoRangeLabel, weekdayMonFirst } from "../../ui/charts/planDates";
@@ -24,7 +26,9 @@ const isoAt = (base: string, plusDays: number): string => new Date(ms(base) + pl
  * Sin `startDate` no hay verdad de fechas: ni anillo HOY ni títulos con fecha (honesto).
  */
 export function PlanMapSection({ plan, client, sexo }: { plan: PlanView; client: MeClient; sexo?: "M" | "F" }) {
-  const { t } = useTranslation(["atleta", "domain"]);
+  const { t } = useTranslation(["atleta", "domain", "common"]);
+  const { lang } = useLocale();
+  const movName = useMovementName();
   const [today] = useState(() => new Date().toISOString().slice(0, 10));
   const [heat, setHeat] = useState<WeekHeat[] | null>(null);
   const [heatError, setHeatError] = useState(false);
@@ -133,13 +137,13 @@ export function PlanMapSection({ plan, client, sexo }: { plan: PlanView; client:
   const selSession = sel && selViews ? selViews.find((s) => s.sessionIdx === sel.day) : undefined;
   const exercises: DayDetailExercise[] = selSession
     ? selSession.exercises.map((e) => ({
-        name: e.movementName, sets: e.sets, reps: e.reps,
+        name: movName(e.movementId, e.movementName), sets: e.sets, reps: e.reps,
         ...(e.pct != null ? { pct: e.pct } : {}),
         ...(e.targetKg != null ? { kg: e.targetKg } : {}),
       }))
     : [];
   const title = sel === null ? "" : plan.startDate
-    ? `${dayDateLabel(plan.startDate, sel.week, sel.day)} · S${sel.week}`
+    ? `${dayDateLabel(plan.startDate, sel.week, sel.day, lang)} · ${t("common:weekShort", { n: sel.week })}`
     : t("pmapTitleFallback", { week: sel.week, day: sel.day + 1 });
   // Contexto del día seleccionado cuando cae en ventana proyectada (sólo superficie de la atleta).
   const selMark = sel != null && cycleStart != null && cycleLen != null && plan.startDate != null
@@ -195,8 +199,8 @@ export function PlanMapSection({ plan, client, sexo }: { plan: PlanView; client:
         // La línea que el mapa solo no cuenta: aunque HOY no tenga marca, la ventana que viene.
         <div role="status" style={{ marginTop: 4, fontFamily: "var(--mono)", fontSize: 10, color: "var(--wl-muted)", lineHeight: 1.5 }}>
           {t("pmapNextWindow", {
-            pre: isoRangeLabel(nextWindow.preStart, nextWindow.preEnd),
-            period: isoRangeLabel(nextWindow.periodStart, nextWindow.periodEnd),
+            pre: isoRangeLabel(nextWindow.preStart, nextWindow.preEnd, lang),
+            period: isoRangeLabel(nextWindow.periodStart, nextWindow.periodEnd, lang),
           })}
         </div>
       )}

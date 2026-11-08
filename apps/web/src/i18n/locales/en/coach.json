@@ -182,5 +182,12 @@
   "prilZoneKg": "zone {zone} · {kg} kg",
   "prilAuditReps": "{zone}: {reps} reps",
   "prilInRange": "· in range",
-  "prilOutRange": "· out of range"
+  "prilOutRange": "· out of range",
+  "ddRiskLine": "{item} flagged for {count, plural, one {# day} other {# days}} in a row",
+  "ddRiskAcwr": " · ACWR sustained >1.3",
+  "ddRiskReadiness": " · readiness {band}",
+  "ddBandRed": "red",
+  "ddBandAmber": "amber",
+  "ddRiskOverloadEnd": " → risk of overload if you don't deload.",
+  "ddRiskEnd": "."
 }

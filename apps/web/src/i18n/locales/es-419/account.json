@@ -46,5 +46,8 @@
   "deleting": "Eliminando…",
   "deleteConfirmBtn": "Sí, eliminar definitivamente",
   "deleteError": "No se pudo eliminar la cuenta. Inténtalo de nuevo.",
-  "logoutError": "No se pudo cerrar la sesión. Inténtalo de nuevo."
+  "logoutError": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
+  "skinBloomNight": "Neon Bloom · Noche",
+  "demoNoExport": "El export está disponible sólo con cuenta real (la demo no tiene cuenta).",
+  "demoNoDelete": "El borrado está disponible sólo con cuenta real (la demo no tiene cuenta)."
 }

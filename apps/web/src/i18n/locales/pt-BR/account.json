@@ -46,5 +46,8 @@
   "deleting": "Excluindo…",
   "deleteConfirmBtn": "Sim, excluir definitivamente",
   "deleteError": "Não foi possível excluir a conta. Tente de novo.",
-  "logoutError": "Não foi possível sair. Tente de novo."
+  "logoutError": "Não foi possível sair. Tente de novo.",
+  "skinBloomNight": "Neon Bloom · Noite",
+  "demoNoExport": "A exportação só está disponível com uma conta real (a demo não tem conta).",
+  "demoNoDelete": "A exclusão só está disponível com uma conta real (a demo não tem conta)."
 }

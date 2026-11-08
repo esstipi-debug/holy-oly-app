@@ -1,7 +1,8 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { viteSingleFile } from "vite-plugin-singlefile";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
 
 /**
  * Single-file (`--mode singlefile`) inlines the favicon and drops the manifest link, so the one
@@ -25,10 +26,49 @@ function singlefileHtmlCleanup(): Plugin {
   };
 }
 
+/** English copy for the English-by-default demo build (`--mode demo-en`). */
+const DEMO_EN = {
+  description: "Weightlifting macrocycles — coach ⇄ athlete.",
+  lang: "en",
+};
+
+/**
+ * `--mode demo-en` (pnpm --filter @holy-oly/web build:demo-en): the standalone demo, English by
+ * default. The app side (VITE_DEFAULT_LANG in .env.demo-en) starts first-time visitors in English;
+ * this plugin makes the static shell match — `<html lang>`, the description meta (what a link
+ * preview shows) and the PWA manifest description/lang. Default builds never load it.
+ */
+function demoEnShell(): Plugin {
+  let outDir = "dist";
+  let root = process.cwd();
+  return {
+    name: "holyoly-demo-en-shell",
+    configResolved(cfg) {
+      outDir = cfg.build.outDir;
+      root = cfg.root;
+    },
+    transformIndexHtml(html) {
+      return html
+        .replace(/<html lang="[^"]*"/, `<html lang="${DEMO_EN.lang}"`)
+        .replace(/(<meta name="description" content=")[^"]*(")/, `$1${DEMO_EN.description}$2`);
+    },
+    // public/ is copied into the bundle output after generateBundle, so patch the manifest on close.
+    closeBundle() {
+      const file = resolve(root, outDir, "manifest.webmanifest");
+      if (!existsSync(file)) return;
+      const manifest = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+      manifest.description = DEMO_EN.description;
+      manifest.lang = DEMO_EN.lang;
+      writeFileSync(file, JSON.stringify(manifest, null, 2) + "\n");
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const singlefile = mode === "singlefile";
+  const demoEn = mode === "demo-en";
   return {
-    plugins: [react(), ...(singlefile ? [viteSingleFile(), singlefileHtmlCleanup()] : [])],
+    plugins: [react(), ...(singlefile ? [viteSingleFile(), singlefileHtmlCleanup()] : []), ...(demoEn ? [demoEnShell()] : [])],
     server: { port: 8743 },
     build: {
       // No public source maps in production (security-review H5): don't leak internal structure.

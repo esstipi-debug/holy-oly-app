@@ -8,5 +8,6 @@
     "defaultSub": "Sin verificación no podés confirmar atletas en el roster.",
     "sent": "Enviado ✓ — revisá spam",
     "error": "No se pudo reenviar el email. Probá de nuevo."
-  }
+  },
+  "demoBlockedToast": "Modo demo: solo lectura — creá tu cuenta para editar."
 }

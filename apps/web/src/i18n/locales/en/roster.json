@@ -104,5 +104,23 @@
   "trendDown": "down",
   "trendFlat": "flat",
   "trendAria": "trend {dir} {mag}",
-  "trendTitle": "Δ readiness {delta} vs. previous week"
+  "trendTitle": "Δ readiness {delta} vs. previous week",
+  "riskItemSueno": "Sleep",
+  "riskItemEstres": "Stress",
+  "riskItemFatiga": "Fatigue",
+  "riskItemDolor": "Pain",
+  "riskItemMotivacion": "Motiv.",
+  "riskOverload": "Overload risk",
+  "riskItemDays": "{item} {days}d",
+  "subDemoNoCharge": "Nothing is charged in demo mode. Create your free account to really subscribe.",
+  "demoHint": {
+    "ds": "Red triage: HRV down and load up. The case where you stop an injury before it happens.",
+    "bg": "Overreaching at the end of the block — another alert to read closely before next week.",
+    "mv": "On the road to Nationals: check the macro timeline and the recovery in the taper.",
+    "sm": "Advanced, a bit loaded at the end of the block — one to watch without braking.",
+    "cf": "Healthy block, with cycle context (opt-in) — the differentiator for women athletes.",
+    "ap": "A consistent athlete who delivers — the 'all green' case.",
+    "tl": "No data yet — the honest empty state (it appears once they log HRV/load).",
+    "kv": "The demo athlete: a year of data + Guided workout + victory screen."
+  }
 }

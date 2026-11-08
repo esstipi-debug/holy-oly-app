@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation, Trans } from "react-i18next";
+import { useMovementName } from "../../i18n/useMovementName";
 import type { SessionView, ExerciseActualInput, MePlanView } from "@holy-oly/core";
 import { getMovement, barKgForSexo, fueraDeSemana, priorDaysResolved } from "@holy-oly/core";
 import * as me from "../../data/meClient";
@@ -17,6 +18,7 @@ export function EntrenoScreen() {
   const { week: weekP, idx: idxP } = useParams();
   const navigate = useNavigate();
   const { t } = useTranslation(["atleta", "common"]);
+  const movName = useMovementName();
   const week = Number(weekP);
   const idx = Number(idxP);
   const [rows, setRows] = useState<PlayerRow[] | null>(null);
@@ -190,7 +192,7 @@ export function EntrenoScreen() {
       ) : !started ? (
         <div style={{ marginTop: 12 }}>
           <ResumenDia
-            rows={rows.map((r) => ({ movementName: r.movementName, sets: r.sets, reps: r.reps, kg: r.series[0]?.kg ?? r.targetKg, pct: r.pct }))}
+            rows={rows.map((r) => ({ movementName: movName(r.movementId, r.movementName), sets: r.sets, reps: r.reps, kg: r.series[0]?.kg ?? r.targetKg, pct: r.pct }))}
             barKg={barKg}
             fecha={fecha ?? hoy}
             onFechaTap={() => setFechaSheet("editar")}

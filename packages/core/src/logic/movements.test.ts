@@ -16,10 +16,11 @@ describe("computeLoads (scores de carga — 4 dimensiones, D5)", () => {
     expect(hang.snc).toBe(8);
     expect(hang.axial).toBe(5);
   });
-  it("tipoEnvion fuerza baja snc; empuje/potencia no", () => {
+  it("el tipo de segundo tiempo (tijera/empuje/potencia) no cambia el snc", () => {
     const j = { snc: 8, axial: 6, metabolica: 3 }; // segundo tiempo
-    expect(computeLoads(j, { tipoEnvion: "fuerza", flags: [] }).snc).toBe(7);
-    expect(computeLoads(j, { tipoEnvion: "empuje", flags: [] }).snc).toBe(8);
+    for (const tipoEnvion of ["tijera", "empuje", "potencia"] as const) {
+      expect(computeLoads(j, { tipoEnvion, flags: [] }).snc).toBe(8);
+    }
   });
   it("pausa/tempo suben metabolica; deficit sube axial; sin-recibida baja snc — dimensiones independientes", () => {
     const r = computeLoads(base, { flags: ["pausa", "deficit"] });
@@ -68,7 +69,8 @@ describe("computeComplexity", () => {
     // monotonic within the hang/blocks family, and all still < the full lift from the floor (9):
     expect(computeComplexity(9, { captura: "completo", origen: "colgado", posicion: "bajo", flags: [] })).toBe(8); // below-knee hardest of the hang variants
     expect(computeComplexity(9, { captura: "completo", origen: "colgado", posicion: "alto", flags: [] })).toBe(6);
-    expect(computeComplexity(7, { tipoEnvion: "fuerza", flags: [] })).toBe(5);
+    expect(computeComplexity(7, { tipoEnvion: "potencia", flags: [] })).toBe(6); // empuje/potencia: −1
+    expect(computeComplexity(7, { tipoEnvion: "tijera", flags: [] })).toBe(7);    // tijera: sin delta
     expect(computeComplexity(2, { flags: ["pausa", "tempo"] })).toBe(4);
     expect(computeComplexity(2, { captura: "potencia", flags: [] })).toBe(1); // clamp ≥1
   });
@@ -85,8 +87,8 @@ describe("movementDisplayName", () => {
 });
 
 describe("MOVEMENTS (generation)", () => {
-  it("generates the full variant set (75 = 68 + 7 bases nuevas sin ejes)", () => {
-    expect(MOVEMENTS.length).toBe(75);
+  it("generates the full variant set (74 = 67 + 7 bases nuevas sin ejes)", () => {
+    expect(MOVEMENTS.length).toBe(74);
   });
   it("las 7 bases nuevas existen con su rmRef (slice entrenamientos-distintivos)", () => {
     expect(getMovement("snatch-balance")!.rmRef).toBe("arranque");
@@ -120,6 +122,11 @@ describe("MOVEMENTS (generation)", () => {
   it("the jerk has no bare 'envion' id (always a tipoEnvion suffix)", () => {
     expect(getMovement("envion")).toBeUndefined();
     expect(getMovement("envion.tijera")).toBeDefined();
+  });
+  it("el segundo tiempo viene en exactamente 3 variantes reales — NO existe un 'segundo tiempo de fuerza' (owner 2026-11-08)", () => {
+    const tipos = MOVEMENTS.filter((m) => m.baseId === "envion").map((m) => m.modifiers.tipoEnvion).sort();
+    expect(tipos).toEqual(["empuje", "potencia", "tijera"]);
+    expect(getMovement("envion.fuerza")).toBeUndefined();
   });
 });
 

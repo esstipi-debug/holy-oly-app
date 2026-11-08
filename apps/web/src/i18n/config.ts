@@ -51,6 +51,18 @@ export function normalizeLang(raw?: string | null): LangOrPseudo | null {
   return null;
 }
 
+/**
+ * Build-time default language (`VITE_DEFAULT_LANG`, set by `vite build --mode demo-en`). When present
+ * it is used INSTEAD of the browser language for first-time visitors (no `?lng=` and no stored
+ * choice), so the English-by-default demo starts in English whatever the visitor's browser says.
+ * Unset (every normal build) → `null` → detection falls through to the browser language as before.
+ * The pseudo-locale is never a valid build default.
+ */
+export function buildDefaultLang(env: { VITE_DEFAULT_LANG?: string } = import.meta.env): Lang | null {
+  const l = normalizeLang(env.VITE_DEFAULT_LANG);
+  return l && l !== PSEUDO_LANG ? l : null;
+}
+
 /** BCP-47 value for the <html lang> attribute. The pseudo-locale presents as plain English. */
 export function htmlLangFor(lng: string): string {
   if (lng === PSEUDO_LANG) return "en";

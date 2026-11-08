@@ -10,6 +10,26 @@
       "title": "Dormiu pouco? Recupere à tarde",
       "body": "10-20 minutos de descanso profundo sem dormir (NSDR / yoga nidra) à tarde ajudam a repor parte do descanso que faltou, sem substituir o sono noturno."
     },
+    "sueno-hora-fija": {
+      "topic": "Sono",
+      "title": "O horário de acordar é a sua âncora",
+      "body": "Acordar sempre em um horário parecido — inclusive nos fins de semana — é o que mais estabiliza o seu relógio interno; organiza o sono até mais do que o horário em que você vai dormir."
+    },
+    "sueno-cafeina-tarde": {
+      "topic": "Sono",
+      "title": "Corte a cafeína bem antes de dormir",
+      "body": "A cafeína da tarde pode até deixar você dormir, mas rouba profundidade do seu descanso sem você perceber. Deixe passar várias horas (8-10) entre o último café e a cama."
+    },
+    "sueno-luz-manana": {
+      "topic": "Sono",
+      "title": "A luz da manhã melhora a sua noite",
+      "body": "Sair para a luz natural cedo não só desperta você: adianta o seu relógio e faz com que você pegue no sono mais fácil nessa mesma noite. Alguns minutos ao ar livre bastam."
+    },
+    "energia-cafeina-timing": {
+      "topic": "Energia",
+      "title": "Adie um pouco o café ao acordar",
+      "body": "Esperar uma ou duas horas depois de levantar para o primeiro café suaviza a queda do meio da manhã e guarda a cafeína para quando você realmente precisar dela no treino."
+    },
     "estres-suspiro": {
       "topic": "Estresse",
       "title": "Suspiro fisiológico para baixar a marcha",
@@ -67,6 +87,15 @@
     }
   },
   "tipSource": "Baseado em divulgação científica sobre sono, estresse e recuperação",
+  "duration": {
+    "weeks": "{count, plural, one {# semana} other {# semanas}}",
+    "weeksRange": "{from}-{to} semanas",
+    "modular": "Modular"
+  },
+  "frequency": {
+    "perWeek": "{days}d/sem",
+    "variable": "Variável"
+  },
   "wellnessItem": {
     "fatiga": { "label": "Fadiga", "q": "Quanto cansaço você sente hoje?", "lo": "Com energia", "hi": "Esgotamento" },
     "dolor": { "label": "Dor", "q": "Tem incômodos ou dor?", "lo": "Nada", "hi": "Muito" },
@@ -76,16 +105,16 @@
     "sueno": { "label": "Sono", "q": "Como você dormiu?", "lo": "Mal", "hi": "Like a baby" }
   },
   "school": {
-    "Búlgaro": { "name": "Búlgaro", "character": "Só os levantamentos de competição e agachamentos, em singles pesados, todos os dias. Zero variedade: a adaptação É a especificidade." },
-    "Ruso": { "name": "Russo", "character": "Ondulação de volume sobre uma base geral ampla: puxadas a 90–110%, muito agachamento, complexos na base e peaking clássico." },
-    "Chino": { "name": "Chinês", "character": "Híbrido técnica-força dominado por agachamento: potências e segmentos, snatch balance e sots, e TODA sessão fecha com bloco de fisiculturismo funcional." },
-    "Cubano": { "name": "Cubano", "character": "Velocidade-força por complexos e variantes de potência/suspenso, em percentuais moderados e qualidade máxima por série." },
-    "Colombiano": { "name": "Colombiano", "character": "Prioridade absoluta ao arremesso com volume extremo de pernas (frontal dominante); na realização as pernas vão a zero e fica o gesto." },
-    "Coreano": { "name": "Coreano", "character": "Estrutura rígida com puxadas pesadas onipresentes (também desde blocos) e trabalho de posições: a força se constrói na puxada." },
-    "Polaco": { "name": "Polonês", "character": "Qualidade sobre quantidade em ciclos curtos: singles e duplas a % alto desde cedo, com puxadas desde blocos como segundo pilar." },
-    "Ucraniano": { "name": "Ucraniano", "character": "Densidade: poucas peças por sessão, duplas e triplas no estilo EMOM, zero acessórios lentos — o descanso é a variável que se treina." },
-    "Híbrido": { "name": "Híbrido", "character": "Blocos acumulação→transmutação→realização com compostos grandes e complexos por eficiência de tempo — máximo estímulo por sessão curta." },
-    "USA": { "name": "USA", "character": "Linear americana 50:50 força geral : especificidade olímpica — potências dominantes na base, complexos no desenvolvimento, acessórios de costas sempre." }
+    "Búlgaro": { "name": "Búlgaro", "character": "Só os levantamentos de competição e agachamentos, em singles pesados, todos os dias. Zero variedade: a adaptação É a especificidade.", "source": { "0": "Sistema de Ivan Abadjiev — daily max da seleção búlgara (1970–1989)" } },
+    "Ruso": { "name": "Russo", "character": "Ondulação de volume sobre uma base geral ampla: puxadas a 90–110%, muito agachamento, complexos na base e peaking clássico.", "source": { "0": "A.S. Medvedev — A System of Multi-Year Training in Weightlifting (1986)", "1": "R.A. Roman — The Training of the Weightlifter" } },
+    "Chino": { "name": "Chinês", "character": "Híbrido técnica-força dominado por agachamento: potências e segmentos, snatch balance e sots, e TODA sessão fecha com bloco de fisiculturismo funcional.", "source": { "0": "Sistema chinês moderno — hibridização técnica×força (Cao Wenyuan; análise Ma-strength)", "1": "Kim Goss — The Chinese Weightlifting System (análise ocidental do bloco acessório)" } },
+    "Cubano": { "name": "Cubano", "character": "Velocidade-força por complexos e variantes de potência/suspenso, em percentuais moderados e qualidade máxima por série.", "source": { "0": "Escola cubana de halterofilia — manuais da Federação Cubana (complexos de velocidade, tradição latino-americana)" } },
+    "Colombiano": { "name": "Colombiano", "character": "Prioridade absoluta ao arremesso com volume extremo de pernas (frontal dominante); na realização as pernas vão a zero e fica o gesto.", "source": { "0": "Método Urrutia — escola colombiana (prioridade no arremesso + volume extremo de pernas; fonte do catálogo)" } },
+    "Coreano": { "name": "Coreano", "character": "Estrutura rígida com puxadas pesadas onipresentes (também desde blocos) e trabalho de posições: a força se constrói na puxada.", "source": { "0": "Escola coreana — força posicional (puxadas supramáximas, pausas e posições de transição)" } },
+    "Polaco": { "name": "Polonês", "character": "Qualidade sobre quantidade em ciclos curtos: singles e duplas a % alto desde cedo, com puxadas desde blocos como segundo pilar.", "source": { "0": "Escola polonesa — ciclos curtos de choque (singles em % alto, puxadas a partir de blocos)" } },
+    "Ucraniano": { "name": "Ucraniano", "character": "Densidade: poucas peças por sessão, duplas e triplas no estilo EMOM, zero acessórios lentos — o descanso é a variável que se treina.", "source": { "0": "Adaptação própria sobre a densidade ucraniana (catálogo 2026: muito EMOM, alta densidade)" } },
+    "Híbrido": { "name": "Híbrido", "character": "Blocos acumulação→transmutação→realização com compostos grandes e complexos por eficiência de tempo — máximo estímulo por sessão curta.", "source": { "0": "V. Issurin — Block Periodization (acumulação/transmutação/realização)", "1": "Desenho próprio A/T/R (catálogo 2026)" } },
+    "USA": { "name": "USA", "character": "Linear americana 50:50 força geral : especificidade olímpica — potências dominantes na base, complexos no desenvolvimento, acessórios de costas sempre.", "source": { "0": "USAW linear periodization / LSUS (Kyle Pierce) — equilíbrio 50:50 entre força geral : levantamentos olímpicos", "1": "USA_SCHOOL_COMPLETE.md (fonte metodológica do catálogo)" } }
   },
   "enginePhase": {
     "accumulation": { "label": "Acumulação", "rationale": "Semana de volume alto: é aqui que se acumula o estímulo que depois vira força." },

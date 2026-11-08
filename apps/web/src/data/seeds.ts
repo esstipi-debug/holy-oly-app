@@ -6,7 +6,10 @@ export const SEED_VERSION = 8; // bump → demo localStorage re-seeds (macro his
 /** Clamp to an integer in [lo, hi] — keeps generated telemetry inside the domain's valid ranges. */
 const clampInt = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, Math.round(v)));
 
-export interface RosterMeta { metodo: string; }
+/** `metodo` = the short Spanish label (persisted/legacy, kept for data compatibility); `macroId` =
+ *  the catalog macro the label stands for, so the UI renders the method through `domain:macro.<id>.name`
+ *  (translated) instead of this Spanish string. `tl` has no plan but still shows its method label. */
+export interface RosterMeta { metodo: string; macroId: string; }
 
 export const SEED_ROSTER: Atleta[] = [
   { id: "mv", nombre: "Mara V.",  iniciales: "MV", nivel: "intermediate", sexo: "F", compite: true,  macroId: "ruso-5d" },
@@ -22,6 +25,32 @@ export const SEED_ROSTER: Atleta[] = [
   { id: "kv", nombre: "Kevin A.", iniciales: "KV", nivel: "intermediate", sexo: "M", compite: true,  macroId: "bulgaro-6d" },
 ];
 
+/**
+ * Demo-only competition names, per UI language. The seed stores a plain string (like every
+ * competition name — real ones are free text the coach typed), so the demo seeds the name in the
+ * ACTIVE language (see `localizeSeedCompName`; `LocalRepository.init` re-localizes seeded names on
+ * start). Only used by the offline demo seed — never by the real-data/API paths. Keys = the Spanish
+ * canonical name (es-419 / es-AR keep it).
+ */
+const DEMO_COMP_NAMES: Record<string, { en: string; "pt-BR": string }> = {
+  Nacional: { en: "Nationals", "pt-BR": "Nacional" },
+  Sudamericano: { en: "South American Championships", "pt-BR": "Sul-Americano" },
+  Panamericano: { en: "Pan American Championships", "pt-BR": "Pan-Americano" },
+  Regional: { en: "Regionals", "pt-BR": "Regional" },
+  Apertura: { en: "Season Opener", "pt-BR": "Abertura" },
+};
+
+/** The seeded name for `name` in `lang`, if `name` is one of the demo seed names (any language);
+ *  otherwise the name unchanged (user-typed competitions are never touched). */
+export function localizeSeedCompName(name: string, lang: string): string {
+  for (const [es, tr] of Object.entries(DEMO_COMP_NAMES)) {
+    if (name === es || name === tr.en || name === tr["pt-BR"]) {
+      return lang === "en" ? tr.en : lang === "pt-BR" ? tr["pt-BR"] : es;
+    }
+  }
+  return name;
+}
+
 // Mara's target competition (M4c seed). Others start with no comp → assigned from the sheet.
 export const SEED_COMPS: Record<string, Competencia[]> = {
   mv: [{ name: "Nacional", week: 16 }],
@@ -29,28 +58,21 @@ export const SEED_COMPS: Record<string, Competencia[]> = {
 };
 
 export const ROSTER_META: Record<string, RosterMeta> = {
-  mv: { metodo: "Ruso 5D" },        ds: { metodo: "USA Intermedio" },
-  lr: { metodo: "Coreano 5D" },     sm: { metodo: "Búlgaro 6D" },
-  tl: { metodo: "Polaco 5D" },      ap: { metodo: "Cubano Int." },
-  bg: { metodo: "Híbrido 5D" },     cf: { metodo: "Colombiano 5D" },
-  kv: { metodo: "Búlgaro 6D" },
+  mv: { metodo: "Ruso 5D", macroId: "ruso-5d" },               ds: { metodo: "USA Intermedio", macroId: "usa-intermedio" },
+  lr: { metodo: "Coreano 5D", macroId: "coreano-5d" },         sm: { metodo: "Búlgaro 6D", macroId: "bulgaro-6d" },
+  tl: { metodo: "Polaco 5D", macroId: "polaco-5d" },           ap: { metodo: "Cubano Int.", macroId: "cubano-int-5d" },
+  bg: { metodo: "Híbrido 5D", macroId: "hibrido-5d" },         cf: { metodo: "Colombiano 5D", macroId: "colombiano-5d" },
+  kv: { metodo: "Búlgaro 6D", macroId: "bulgaro-6d" },
 };
 
 /**
  * Demo-only (T3) sales annotations — "por qué mirar a este". Each hint MATCHES the athlete's pinned
  * readiness cell (we annotate the seeded series, we don't re-steer them): ds/bg = alerta, mv/sm =
- * vigilar, cf/ap = ok, tl = sin datos, kv = el atleta demo. Shown by `DemoSalesStrip`, gated !API_ENABLED.
+ * vigilar, cf/ap = ok, tl = sin datos, kv = el atleta demo. The copy lives in the catalog
+ * (`roster:demoHint.<id>`, all locales); this is just the set of annotated ids. Shown by
+ * `DemoSalesStrip`, gated !API_ENABLED.
  */
-export const ROSTER_HINTS: Record<string, string> = {
-  ds: "Triage en rojo: HRV abajo y carga arriba. El caso donde frenás una lesión antes de que pase.",
-  bg: "Sobre-alcance al final del bloque — otra alerta para leer fino antes de la próxima semana.",
-  mv: "Rumbo al Nacional: mirá el macro-timeline y la recuperación en el taper.",
-  sm: "Avanzada, algo cargada al cierre del bloque — para vigilar sin frenar.",
-  cf: "Bloque sano, con contexto de ciclo (opt-in) — el diferenciador femenino.",
-  ap: "Atleta consistente que cumple — el caso 'todo en verde'.",
-  tl: "Sin datos aún — el estado vacío honesto (cuando registre HRV/carga aparece).",
-  kv: "El atleta demo: un año de datos + Entreno guiado + pantalla de victoria.",
-};
+export const ROSTER_HINT_IDS: readonly string[] = ["ds", "bg", "mv", "sm", "cf", "ap", "tl", "kv"];
 
 // Mara — real 12-week arrays from _mockup/coach.html; recovery precomputed.
 // Derived current-week cell: warn (acwr 0.74 deload + recovery 77).

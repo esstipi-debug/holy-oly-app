@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuthMaybe } from "../auth/AuthContext";
 import { subscribeReadOnly } from "./readOnlyNotice";
 import { Toast } from "./Toast";
@@ -10,6 +11,7 @@ import { Toast } from "./Toast";
  * demo visitor who taps an edit affordance gets a friendly explanation instead of a dead click.
  */
 export function DemoBanner() {
+  const { t } = useTranslation("common");
   const auth = useAuthMaybe();
   const user = auth?.user;
   const [blocked, setBlocked] = useState(false);
@@ -62,7 +64,7 @@ export function DemoBanner() {
           boxShadow: "0 2px 14px -4px rgba(0,0,0,.5)",
         }}
       >
-        <span>🔒 MODO DEMO · solo lectura — estás en el producto real, con datos de ejemplo.</span>
+        <span>{t("demoBannerText")}</span>
         <button
           type="button"
           onClick={() => void exitToSignup()}
@@ -79,10 +81,10 @@ export function DemoBanner() {
             color: "var(--wl-accent)",
           }}
         >
-          Crear mi cuenta gratis
+          {t("demoBannerCta")}
         </button>
       </div>
-      <Toast message="Modo demo: solo lectura — creá tu cuenta para editar." show={blocked} />
+      <Toast message={t("demoBlockedToast")} show={blocked} />
     </>
   );
 }

@@ -64,7 +64,7 @@ export function WellnessChart({ series, onPointClick, title, sub, explain, bare 
           vive en DayLog; sin rollup, wellnessItems está ausente para casi todos los atletas). */}
       {!hasItems ? (
         <div style={{ fontFamily: "var(--mono)", fontSize: 10, color: "var(--wl-muted)", marginTop: 10, lineHeight: 1.5 } as React.CSSProperties}>
-          {t("wellness.itemsEmpty", "Cuando registres tu día a día, acá vas a ver la tendencia de cada ítem (fatiga, dolor, sueño…).")}
+          {t("wellness.itemsEmpty")}
         </div>
       ) : (
       <div

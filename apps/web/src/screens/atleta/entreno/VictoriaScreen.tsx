@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useFormat } from "../../../lib/useFormat";
+import { useMovementName } from "../../../i18n/useMovementName";
 import { useNavigate, useParams } from "react-router-dom";
 import type { MePlanView, SessionView, MeRecorrido, DayLog, MonitorSeries } from "@holy-oly/core";
 import { sessionTonnage, completion } from "@holy-oly/core";
@@ -9,7 +11,6 @@ import { buildWellnessRadar } from "./celebracion/radarData";
 import { Celebracion, type CelData, type CelLift, type CelStat } from "./celebracion/Celebracion";
 
 type LoadState = "loading" | "ready" | "error";
-const fmtTon = (kg: number): string => (kg >= 1000 ? `${(kg / 1000).toFixed(1).replace(".", ",")} t` : `${Math.round(kg)} kg`);
 const costToReach = (level: number): number => 100 * level * (level - 1);
 
 /**
@@ -19,6 +20,10 @@ const costToReach = (level: number): number => 100 * level * (level - 1);
  */
 export function VictoriaScreen() {
   const { t } = useTranslation(["atleta", "common", "domain"]);
+  const fmt = useFormat();
+  const fmtTon = (kg: number): string =>
+    kg >= 1000 ? `${fmt.number(kg / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} t` : `${Math.round(kg)} kg`;
+  const movName = useMovementName();
   const { week: weekP, idx: idxP } = useParams();
   const navigate = useNavigate();
   const week = Number(weekP);
@@ -93,7 +98,7 @@ export function VictoriaScreen() {
   const lifts: CelLift[] = exercises.map((e) => {
     const done = e.actual?.sets?.filter((s) => s.done) ?? [];
     const top = done.length ? Math.max(...done.map((s) => s.kg ?? 0)) : (e.targetKg ?? 0);
-    return { nm: e.actual?.movementName ?? e.movementName, top, sets: done.length || e.sets, reps: done[0]?.reps ?? e.reps, ...(e.pct != null ? { pct: e.pct } : {}) };
+    return { nm: e.actual ? movName(e.actual.movementId, e.actual.movementName) : movName(e.movementId, e.movementName), top, sets: done.length || e.sets, reps: done[0]?.reps ?? e.reps, ...(e.pct != null ? { pct: e.pct } : {}) };
   });
 
   const semanas = recorrido?.semanas ?? [];

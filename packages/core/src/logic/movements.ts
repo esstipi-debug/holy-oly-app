@@ -15,7 +15,6 @@ export function computeComplexity(baseComplexity: number, m: MovementModifiers):
   if (m.posicion === "alto") c -= 1;
   else if (m.posicion === "bajo") c += 1; // below-knee = longer pull, harder than at/above knee
   if (m.tipoEnvion === "empuje" || m.tipoEnvion === "potencia") c -= 1;
-  else if (m.tipoEnvion === "fuerza") c -= 2;
   for (const f of m.flags) {
     if (f === "pausa" || f === "deficit" || f === "tempo") c += 1;
     else if (f === "sin-recibida") c -= 1;
@@ -31,7 +30,6 @@ export function computeLoads(base: MovementLoads, m: MovementModifiers): Movemen
   let { snc, axial, metabolica } = base;
   if (m.captura === "potencia") snc -= 1;
   if (m.origen === "bloques" || m.origen === "colgado") { snc -= 1; axial -= 1; }
-  if (m.tipoEnvion === "fuerza") snc -= 1;
   for (const f of m.flags) {
     if (f === "pausa" || f === "tempo") metabolica += 1;
     else if (f === "deficit") axial += 1;
@@ -42,7 +40,7 @@ export function computeLoads(base: MovementLoads, m: MovementModifiers): Movemen
 }
 
 const TIPO_ENVION_LABEL: Record<TipoEnvion, string> = {
-  tijera: "en tijera", empuje: "de empuje", potencia: "de potencia", fuerza: "de fuerza",
+  tijera: "en tijera", empuje: "de empuje", potencia: "de potencia",
 };
 const FLAG_LABEL: Record<MovementFlag, string> = {
   pausa: "con pausa", deficit: "con déficit", tempo: "tempo", "sin-recibida": "sin recibida",
@@ -176,7 +174,6 @@ function enTokens(m: Movement, base: MovementBase | undefined): string {
   if (mod.tipoEnvion === "tijera") t.push("split");
   if (mod.tipoEnvion === "empuje") t.push("push");
   if (mod.tipoEnvion === "potencia") t.push("power");
-  if (mod.tipoEnvion === "fuerza") t.push("strict");
   for (const f of mod.flags) t.push(f === "pausa" ? "pause" : f === "sin-recibida" ? "no catch" : f);
   return t.join(" ");
 }

@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
+import { useMovementName } from "../../../i18n/useMovementName";
 import { getMovement, resolveTargetKg, PrescribedExercisesSchema, type PrescribedExercise, type PrescribedExerciseView, type RM } from "@holy-oly/core";
 import { BottomSheet } from "../../../ui/BottomSheet";
 import { MovementPicker } from "./MovementPicker";
@@ -39,6 +40,7 @@ export function SessionEditor({ open, week, sessionIdx, exercises, rms, onClose,
   onClose: () => void; onSave: (exercises: PrescribedExercise[]) => Promise<void> | void;
 }) {
   const { t } = useTranslation(["coach", "common"]);
+  const movName = useMovementName();
   const [rows, setRows] = useState<Draft[]>(() =>
     exercises.map((e) => ({ movementId: e.movementId, movementName: e.movementName, sets: e.sets, reps: e.reps, pct: e.pct, kgOverride: e.kgOverride })));
   // Selector unificado: "add" agrega una fila; un número cambia el movimiento de esa fila (cualquiera
@@ -78,23 +80,23 @@ export function SessionEditor({ open, week, sessionIdx, exercises, rms, onClose,
           return (
             <div key={i} style={{ background: "var(--wl-surface)", borderRadius: 10, padding: "8px 10px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{ flex: 1, fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 14, color: "var(--wl-text)" }}>{r.movementName}</span>
-                <button type="button" style={mini} aria-label={t("sesEditorChange", { name: r.movementName })} onClick={() => setPickerFor(i)}>⇄</button>
-                <button type="button" style={mini} aria-label={t("sesEditorMoveUp", { name: r.movementName })} onClick={() => move(i, -1)}>↑</button>
-                <button type="button" style={mini} aria-label={t("sesEditorMoveDown", { name: r.movementName })} onClick={() => move(i, 1)}>↓</button>
-                <button type="button" style={{ ...mini, color: "var(--wl-danger)" }} aria-label={t("sesEditorRemove", { name: r.movementName })} onClick={() => remove(i)}>✕</button>
+                <span style={{ flex: 1, fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 14, color: "var(--wl-text)" }}>{movName(r.movementId, r.movementName)}</span>
+                <button type="button" style={mini} aria-label={t("sesEditorChange", { name: movName(r.movementId, r.movementName) })} onClick={() => setPickerFor(i)}>⇄</button>
+                <button type="button" style={mini} aria-label={t("sesEditorMoveUp", { name: movName(r.movementId, r.movementName) })} onClick={() => move(i, -1)}>↑</button>
+                <button type="button" style={mini} aria-label={t("sesEditorMoveDown", { name: movName(r.movementId, r.movementName) })} onClick={() => move(i, 1)}>↓</button>
+                <button type="button" style={{ ...mini, color: "var(--wl-danger)" }} aria-label={t("sesEditorRemove", { name: movName(r.movementId, r.movementName) })} onClick={() => remove(i)}>✕</button>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 6, flexWrap: "wrap", fontFamily: "var(--mono)", fontSize: 11, color: "var(--wl-muted)" }}>
-                <input style={num} type="number" min={1} aria-label={t("sesEditorSets", { name: r.movementName })} value={r.sets} onChange={(e) => patch(i, { sets: Number(e.target.value) })} />×
-                <input style={num} type="number" min={1} aria-label={t("sesEditorReps", { name: r.movementName })} value={r.reps} onChange={(e) => patch(i, { reps: Number(e.target.value) })} />
-                {r.pct != null && <>@<input style={num} type="number" aria-label={t("sesEditorPct", { name: r.movementName })} value={r.pct} onChange={(e) => patch(i, { pct: Number(e.target.value) })} />%</>}
+                <input style={num} type="number" min={1} aria-label={t("sesEditorSets", { name: movName(r.movementId, r.movementName) })} value={r.sets} onChange={(e) => patch(i, { sets: Number(e.target.value) })} />×
+                <input style={num} type="number" min={1} aria-label={t("sesEditorReps", { name: movName(r.movementId, r.movementName) })} value={r.reps} onChange={(e) => patch(i, { reps: Number(e.target.value) })} />
+                {r.pct != null && <>@<input style={num} type="number" aria-label={t("sesEditorPct", { name: movName(r.movementId, r.movementName) })} value={r.pct} onChange={(e) => patch(i, { pct: Number(e.target.value) })} />%</>}
                 {/* Peso derivado del % (lo que el atleta carga). "(fijo)" cuando hay override manual. */}
                 {r.pct != null && rms && (
-                  <span aria-label={t("sesEditorWeight", { name: r.movementName })} style={{ fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 13, whiteSpace: "nowrap", color: r.kgOverride != null ? "var(--wl-accent)" : "var(--wl-text)" }}>
+                  <span aria-label={t("sesEditorWeight", { name: movName(r.movementId, r.movementName) })} style={{ fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 13, whiteSpace: "nowrap", color: r.kgOverride != null ? "var(--wl-accent)" : "var(--wl-text)" }}>
                     = {effKg != null ? `${effKg} kg` : "—"}{r.kgOverride != null ? ` ${t("sesEditorFixed")}` : ""}
                   </span>
                 )}
-                <input style={{ ...num, width: 64 }} type="number" placeholder={derivedKg != null ? `${derivedKg}` : "kg"} aria-label={t("sesEditorKg", { name: r.movementName })} value={r.kgOverride ?? ""} onChange={(e) => patch(i, { kgOverride: e.target.value ? Number(e.target.value) : undefined })} />
+                <input style={{ ...num, width: 64 }} type="number" placeholder={derivedKg != null ? `${derivedKg}` : "kg"} aria-label={t("sesEditorKg", { name: movName(r.movementId, r.movementName) })} value={r.kgOverride ?? ""} onChange={(e) => patch(i, { kgOverride: e.target.value ? Number(e.target.value) : undefined })} />
               </div>
               <ComplexAnalysis movementId={r.movementId} rms={rms} />
             </div>
