@@ -56,6 +56,14 @@ jobs:
   secret-scan:
     name: gitleaks
     runs-on: ubuntu-latest
+    # On pull_request events gitleaks-action lists the PR's commits to scan only that range
+    # (GET /pulls/{n}/commits). That endpoint needs pull-requests: read, which the workflow-level
+    # `contents: read` block does not grant → 403 "Resource not accessible by integration" and the
+    # scan never ran. Scoped to this job only. (Posting inline PR comments on findings would need
+    # `write`; findings still fail the job and show in its log.)
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
