@@ -176,7 +176,7 @@ export type RmRef = "arranque" | "envion" | "sentadilla" | "frente" | "none";
 export type Captura = "completo" | "potencia";          // squat catch vs power
 export type Origen = "piso" | "bloques" | "colgado";    // floor / blocks / hang
 export type Posicion = "alto" | "rodilla" | "bajo";     // only when origen ∈ {bloques, colgado}
-export type TipoEnvion = "tijera" | "empuje" | "potencia" | "fuerza"; // split / push / power / strict-rack
+export type TipoEnvion = "tijera" | "empuje" | "potencia"; // split / push / power
 export type MovementFlag = "pausa" | "deficit" | "tempo" | "sin-recibida";
 
 /** Concrete modifiers of a variant. `flags` is always present (`[]` in the generated catalog). */

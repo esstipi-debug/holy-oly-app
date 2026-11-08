@@ -16,7 +16,7 @@ const BASE_EN_OVERRIDE: Record<string, string> = {
 
 const POSITION_EN: Record<Posicion, string> = { alto: "high", rodilla: "knee", bajo: "low" };
 const JERK_EN: Record<TipoEnvion, string> = {
-  tijera: "Split jerk", empuje: "Push jerk", potencia: "Power jerk", fuerza: "Strength jerk",
+  tijera: "Split jerk", empuje: "Push jerk", potencia: "Power jerk",
 };
 const FLAG_EN: Record<MovementFlag, string> = {
   pausa: "with pause", deficit: "with deficit", tempo: "tempo", "sin-recibida": "no catch",

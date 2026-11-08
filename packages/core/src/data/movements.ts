@@ -19,7 +19,9 @@ export const MOVEMENT_BASES: MovementBase[] = [
   // cambian jamás (recetas/seeds/actuals los referencian) — sólo se cura el `name`.
   { id: "envion", name: "Segundo tiempo", aliasEn: "Jerk", rmRef: "envion", baseComplexity: 7,
     baseLoads: { snc: 8, axial: 6, metabolica: 3 }, repsMax: { enComplejo: 2, aislado: 3 },
-    axes: { tipoEnvion: ["tijera", "empuje", "potencia", "fuerza"] },
+    // Tres variantes reales (tijera / empuje / potencia). Owner 2026-11-08: NO existe un "segundo
+    // tiempo de fuerza" — se quitó `envion.fuerza` (0 referencias en recetas, complejos, seeds ni tests).
+    axes: { tipoEnvion: ["tijera", "empuje", "potencia"] },
     allowedFlags: ["pausa"], substituteBases: ["press-empuje"] },
   { id: "cargada-envion", name: "Envión", aliasEn: "Clean and Jerk", rmRef: "envion", baseComplexity: 9,
     baseLoads: { snc: 10, axial: 8, metabolica: 6 }, repsMax: { enComplejo: 2, aislado: 2 },
