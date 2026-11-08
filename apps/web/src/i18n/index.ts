@@ -10,6 +10,7 @@ import {
   STORAGE_KEY,
   normalizeLang,
   htmlLangFor,
+  buildDefaultLang,
 } from "./config";
 import { pseudoize } from "./pseudo";
 
@@ -38,9 +39,14 @@ const pseudoPostProcessor = {
   },
 };
 
+// Build-time default (English-by-default demo build): consulted after ?lng= and the stored choice,
+// before the browser language. A no-op (undefined) in every normal build.
+const detector = new LanguageDetector();
+detector.addDetector({ name: "buildDefault", lookup: () => buildDefaultLang() ?? undefined });
+
 void i18n
   .use(ICU)
-  .use(LanguageDetector)
+  .use(detector)
   .use(
     resourcesToBackend(async (lng: string, ns: string) => {
       try {
@@ -68,7 +74,7 @@ void i18n
     interpolation: { escapeValue: false }, // React already escapes; double-escaping mangles ICU
     detection: {
       // `?lng=en-XA` activates the QA pseudo-locale; `?lng=en` / `?lng=es-419` force a language.
-      order: ["querystring", "localStorage", "navigator"],
+      order: ["querystring", "localStorage", "buildDefault", "navigator"],
       lookupQuerystring: "lng",
       lookupLocalStorage: STORAGE_KEY,
       caches: ["localStorage"],

@@ -7,6 +7,7 @@ import {
   TOGGLE_LANGS,
   SUPPORTED_LANGS,
   LANG_LABELS,
+  buildDefaultLang,
 } from "./config";
 
 describe("normalizeLang", () => {
@@ -95,5 +96,23 @@ describe("locale constants", () => {
     expect(SUPPORTED_LANGS).toContain("en");
     expect(SUPPORTED_LANGS).toContain("pt-BR");
     expect(SUPPORTED_LANGS).toContain(PSEUDO_LANG);
+  });
+});
+
+describe("buildDefaultLang (English-by-default demo build)", () => {
+  test("unset -> null, so normal builds keep following the browser language", () => {
+    expect(buildDefaultLang({})).toBeNull();
+    expect(buildDefaultLang({ VITE_DEFAULT_LANG: "" })).toBeNull();
+  });
+
+  test("maps the build value onto a supported code", () => {
+    expect(buildDefaultLang({ VITE_DEFAULT_LANG: "en" })).toBe("en");
+    expect(buildDefaultLang({ VITE_DEFAULT_LANG: "pt" })).toBe("pt-BR");
+    expect(buildDefaultLang({ VITE_DEFAULT_LANG: "es-AR" })).toBe("es-AR");
+  });
+
+  test("rejects the QA pseudo-locale and unsupported values", () => {
+    expect(buildDefaultLang({ VITE_DEFAULT_LANG: PSEUDO_LANG })).toBeNull();
+    expect(buildDefaultLang({ VITE_DEFAULT_LANG: "fr" })).toBeNull();
   });
 });
