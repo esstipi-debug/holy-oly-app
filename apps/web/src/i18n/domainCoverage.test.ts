@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest";
 import {
-  MACROCYCLES, MACROCYCLE_FAMILIES, WELLNESS_TIPS, WELLNESS_ITEMS, PHASE_PROFILE,
+  MACROCYCLES, MACROCYCLE_FAMILIES, SCHOOL_DNA, WELLNESS_TIPS, WELLNESS_ITEMS, PHASE_PROFILE,
 } from "@holy-oly/core";
 import domain from "./locales/es-419/domain.json";
 
@@ -51,5 +51,18 @@ describe("domain catalog covers every core id the UI projects", () => {
   test("readiness bands: headline/rationale", () => {
     const keys = ["green", "amber", "red"].flatMap((b) => ["headline", "rationale"].map((f) => `readiness.${b}.${f}`));
     expect(missing(keys)).toEqual([]);
+  });
+
+  test("school sources shown in the macro detail (first two per school)", () => {
+    const keys = SCHOOL_DNA.flatMap((d) => d.sources.slice(0, 2).map((_, i) => `school.${d.family}.source.${i}`));
+    expect(missing(keys)).toEqual([]);
+  });
+
+  test("duration / frequency shapes used by the catalog are all parsed (no Spanish fall-through)", () => {
+    for (const m of MACROCYCLES) {
+      expect(m.duration, m.id).toMatch(/^(\d+ semanas?|\d+-\d+ semanas|modular)$/);
+      expect(m.frequency, m.id).toMatch(/^(\d+(-\d+)?d\/sem|variable)$/);
+    }
+    expect(missing(["duration.weeks", "duration.weeksRange", "duration.modular", "frequency.perWeek", "frequency.variable"])).toEqual([]);
   });
 });

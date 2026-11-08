@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { Macrocycle } from "@holy-oly/core";
 import { LoadMeters } from "./LoadMeters";
 import { focusTag, levelLabel } from "./macroFilter";
+import { macroDuration, macroFrequency } from "./macroDisplay";
 
 const card: CSSProperties = {
   position: "relative", textAlign: "left", cursor: "pointer", width: "100%",
@@ -39,8 +40,8 @@ export function MacroCard({ macro, onOpen }: { macro: Macrocycle; onOpen: (id: s
       <h3 style={title}>{t(`domain:macro.${macro.id}.name`)}</h3>
       <p style={desc}>{t(`domain:macro.${macro.id}.desc`)}</p>
       <div style={meta}>
-        <span>{macro.duration}</span>
-        <span>{macro.frequency}</span>
+        <span>{macroDuration(t, macro.duration)}</span>
+        <span>{macroFrequency(t, macro.frequency)}</span>
       </div>
       <LoadMeters macro={macro} />
       <div style={tag}>"{t(`domain:school.${macro.family}.name`)} · {focusTag(macro)}"</div>

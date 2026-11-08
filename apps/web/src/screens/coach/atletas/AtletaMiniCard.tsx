@@ -73,7 +73,7 @@ export function AtletaMiniCard({ row, onPick }: { row: RosterRow; onPick: (id: s
       </div>
       <div style={{ position: "relative", marginTop: 10 }}>
         <div style={{ fontFamily: "var(--wl-cond, var(--wl-display))", fontWeight: 700, fontSize: 17, letterSpacing: .2, textTransform: "uppercase", lineHeight: 1, color: "var(--wl-text)" }}>{row.nombre}</div>
-        <div style={{ fontFamily: "var(--mono)", fontSize: 8.5, color: "var(--wl-muted)", textTransform: "uppercase", marginTop: 3 }}>{row.metodo}{row.cat ? ` · ${row.cat}` : ""}</div>
+        <div style={{ fontFamily: "var(--mono)", fontSize: 8.5, color: "var(--wl-muted)", textTransform: "uppercase", marginTop: 3 }}>{row.metodoId ? t(`domain:macro.${row.metodoId}.name`) : row.metodo}{row.cat ? ` · ${row.cat}` : ""}</div>
       </div>
       {/* Alerta: sin RM no se puede prescribir. El coach lo ve sin entrar al drill-down. */}
       {row.needsRm && (

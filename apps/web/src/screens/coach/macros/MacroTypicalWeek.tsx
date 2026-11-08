@@ -2,6 +2,7 @@ import { useMemo, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import type { Macrocycle } from "@holy-oly/core";
 import { typicalWeek } from "./composition";
+import { useMovementName } from "../../../i18n/useMovementName";
 
 const chipRow: CSSProperties = { display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 };
 const chipBase: CSSProperties = {
@@ -40,7 +41,8 @@ export function MacroTypicalWeek({ macro }: { macro: Macrocycle }) {
   const { t } = useTranslation(["macros", "domain"]);
   const phases = macro.phaseProfile;
   const [sel, setSel] = useState(() => phases[0]?.key ?? "");
-  const sessions = useMemo(() => typicalWeek(macro, sel), [macro, sel]);
+  const movName = useMovementName();
+  const sessions = useMemo(() => typicalWeek(macro, sel, (id) => movName(id)), [macro, sel, movName]);
   if (!sessions) return null;
 
   const selPhase = phases.find((p) => p.key === sel);

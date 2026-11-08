@@ -35,20 +35,20 @@ export interface SignatureGroup { slot: SlotKind; label: string; names: string[]
 
 /** Movimientos firma de la escuela agrupados por slot (orden gesto→accesorio); cada grupo con
  *  sus nombres ordenados por preferencia de rotación (weight desc). Los slots vacíos se omiten. */
-export function signatureGroups(dna: SchoolDNA): SignatureGroup[] {
+export function signatureGroups(dna: SchoolDNA, nameOf: (id: string) => string = displayName): SignatureGroup[] {
   const groups: SignatureGroup[] = [];
   for (const slot of SLOT_ORDER) {
     const items = dna.repertoire[slot];
     if (!items || items.length === 0) continue;
-    const names = [...items].sort((a, b) => b.weight - a.weight).map((it) => displayName(it.id));
+    const names = [...items].sort((a, b) => b.weight - a.weight).map((it) => nameOf(it.id));
     groups.push({ slot, label: SLOT_LABEL[slot], names });
   }
   return groups;
 }
 
 /** Lo que la escuela DEJA FUERA a propósito (forbidden) → nombres legibles. */
-export function excludedNames(dna: SchoolDNA): string[] {
-  return dna.forbidden.map(displayName);
+export function excludedNames(dna: SchoolDNA, nameOf: (id: string) => string = displayName): string[] {
+  return dna.forbidden.map((id) => nameOf(id));
 }
 
 /** Carácter de dosis en una línea: dónde del corredor paran los % y cuándo aparecen los singles. */
@@ -73,7 +73,7 @@ export interface TypicalSession { day: number; exercises: TypicalExercise[] }
  * fase comparte plantilla, así que la primera la representa. Sin receta sesión-por-sesión → null
  * (empty-state honesto; jamás se inventa una sesión). Fase inexistente → null.
  */
-export function typicalWeek(macro: Macrocycle, phaseKey: string): TypicalSession[] | null {
+export function typicalWeek(macro: Macrocycle, phaseKey: string, nameOf: (id: string) => string = programmableName): TypicalSession[] | null {
   const phase = macro.phaseProfile.find((p) => p.key === phaseKey);
   if (!phase) return null;
   const totalWeeks = macro.phaseProfile[macro.phaseProfile.length - 1]?.weeks[1] ?? 0;
@@ -83,7 +83,7 @@ export function typicalWeek(macro: Macrocycle, phaseKey: string): TypicalSession
   for (const r of rows.filter((r) => r.week === week).sort((a, b) => a.order - b.order)) {
     if (!byDay.has(r.sessionIdx)) byDay.set(r.sessionIdx, []);
     byDay.get(r.sessionIdx)!.push({
-      name: programmableName(r.movementId), sets: r.sets, reps: r.reps,
+      name: nameOf(r.movementId), sets: r.sets, reps: r.reps,
       ...(r.pct != null ? { pct: r.pct } : {}),
     });
   }

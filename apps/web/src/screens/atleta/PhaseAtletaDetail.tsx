@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { Macrocycle, SessionView } from "@holy-oly/core";
 import { barKgForSexo, dnaForFamily } from "@holy-oly/core";
 import { DiscRow } from "../../ui/Disc";
+import { useMovementName } from "../../i18n/useMovementName";
 import { signatureGroups, excludedNames } from "../coach/macros/composition";
 import type { MeClient } from "../../data/meClient";
 
@@ -36,8 +37,9 @@ export function PhaseAtletaDetail({ phase, macro, client, sexo, currentWeek }: {
 }) {
   const { t } = useTranslation(["atleta", "common"]);
   const dna = macro ? dnaForFamily(macro.family) : undefined;
-  const groups = dna ? signatureGroups(dna) : [];
-  const excluded = dna ? excludedNames(dna) : [];
+  const movName = useMovementName();
+  const groups = dna ? signatureGroups(dna, (id) => movName(id)) : [];
+  const excluded = dna ? excludedNames(dna, (id) => movName(id)) : [];
   const [showWhy, setShowWhy] = useState(false);
 
   // Semana representativa de la fase con kg REALES (derivados de los RMs en el server; el RM nunca viaja).
@@ -100,9 +102,9 @@ export function PhaseAtletaDetail({ phase, macro, client, sexo, currentWeek }: {
                 <div key={s.sessionIdx} style={{ marginTop: 7 }}>
                   <div style={{ fontFamily: "var(--mono)", fontSize: 9.5, color: "var(--wl-muted)" }}>{t("padDayN", { n: s.sessionIdx + 1 })}</div>
                   {s.exercises.map((e, i) => (
-                    <div key={`${e.movementName}-${i}`} style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 0", borderTop: i === 0 ? "none" : "1px solid color-mix(in srgb,var(--wl-text) 6%,transparent)" }}>
+                    <div key={`${e.movementId}-${i}`} style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 0", borderTop: i === 0 ? "none" : "1px solid color-mix(in srgb,var(--wl-text) 6%,transparent)" }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 12, color: "var(--wl-text)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{e.movementName}</div>
+                        <div style={{ fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 12, color: "var(--wl-text)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{movName(e.movementId, e.movementName)}</div>
                         <div style={{ fontFamily: "var(--mono)", fontSize: 9.5, color: "var(--wl-muted)" }}>{e.sets}×{e.reps}</div>
                       </div>
                       <div style={{ flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 3 }}>

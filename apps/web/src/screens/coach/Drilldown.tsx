@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { macroDuration } from "./macros/macroDisplay";
 import { useRepository } from "../../data/RepositoryProvider";
 import { MACROCYCLES, rosterStatus, weekOfDate, dateOfWeek, isTaperWeek, defaultStartDate, sessionsPerWeek, coachStreakRisk, type Atleta, type AthleteDailyView, type Competencia, type Macrocycle, type MonitorSeries, type SessionLog, type Plan } from "@holy-oly/core";
 import { ITEM_SHORT } from "./atletas/AtletaMiniCard";
@@ -99,7 +100,8 @@ export function Drilldown() {
   // asignado la tiene vacía y el drill-down mostraba "sin macro" pese a tener plan+RM guardados. La app
   // del atleta ya lee `plan.macroId` (PhaseAtletaDetail/PlanDetailSheet); acá unificamos la fuente.
   const macro: Macrocycle | undefined = plan?.macroId ? MACROCYCLES.find((m) => m.id === plan.macroId) : undefined;
-  const metodo = ROSTER_META[athlete.id]?.metodo ?? "";
+  const metodoId = ROSTER_META[athlete.id]?.macroId;
+  const metodo = metodoId ? t(`domain:macro.${metodoId}.name`) : "";
   const cell = rosterStatus(series);
   const estadoLabel = cell === "alert" ? t("common:readiness.alert") : cell === "warn" ? t("common:readiness.warn") : cell === "ok" ? t("common:readiness.ok") : t("common:readiness.none");
 
@@ -150,7 +152,7 @@ export function Drilldown() {
         <div>
           <div style={{ fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 22, lineHeight: 1 }}>{athlete.nombre}</div>
           <div style={{ fontFamily: "var(--mono)", fontSize: 10.5, color: "var(--wl-muted)", marginTop: 6 }}>
-            {metodo}{macro ? ` · ${macro.duration}` : ""}
+            {metodo}{macro ? ` · ${macroDuration(t, macro.duration)}` : ""}
           </div>
         </div>
         {cell === "none"

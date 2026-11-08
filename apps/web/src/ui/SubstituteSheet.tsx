@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { simplerVariants, substitutesOf, getMovement, getBase } from "@holy-oly/core";
-import { useMovementLang } from "../i18n/useMovementLang";
+import { simplerVariants, substitutesOf, getMovement } from "@holy-oly/core";
+import { useMovementName } from "../i18n/useMovementName";
 import { BottomSheet } from "./BottomSheet";
 
 const item: CSSProperties = {
@@ -54,18 +54,11 @@ export function SubstituteSheet({
   onPick: (id: string) => void;
 }) {
   const { t } = useTranslation();
-  const { resolved } = useMovementLang();
+  const nameOf = useMovementName();
   const simpler = simplerVariants(movementId);
   const subs = substitutesOf(movementId);
 
-  // The English nomenclature (`aliasEn`) lives on the base, reachable via the variant's baseId.
-  const movName = (id: string): string => {
-    const m = getMovement(id);
-    if (resolved === "en") {
-      return (m && getBase(m.baseId)?.aliasEn) ?? m?.name ?? id;
-    }
-    return m?.name ?? id;
-  };
+  const movName = (id: string): string => nameOf(id, getMovement(id)?.name);
 
   const choose = (id: string): void => {
     onPick(id);

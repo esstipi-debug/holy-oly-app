@@ -6,7 +6,10 @@ export const SEED_VERSION = 8; // bump → demo localStorage re-seeds (macro his
 /** Clamp to an integer in [lo, hi] — keeps generated telemetry inside the domain's valid ranges. */
 const clampInt = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, Math.round(v)));
 
-export interface RosterMeta { metodo: string; }
+/** `metodo` = the short Spanish label (persisted/legacy, kept for data compatibility); `macroId` =
+ *  the catalog macro the label stands for, so the UI renders the method through `domain:macro.<id>.name`
+ *  (translated) instead of this Spanish string. `tl` has no plan but still shows its method label. */
+export interface RosterMeta { metodo: string; macroId: string; }
 
 export const SEED_ROSTER: Atleta[] = [
   { id: "mv", nombre: "Mara V.",  iniciales: "MV", nivel: "intermediate", sexo: "F", compite: true,  macroId: "ruso-5d" },
@@ -29,11 +32,11 @@ export const SEED_COMPS: Record<string, Competencia[]> = {
 };
 
 export const ROSTER_META: Record<string, RosterMeta> = {
-  mv: { metodo: "Ruso 5D" },        ds: { metodo: "USA Intermedio" },
-  lr: { metodo: "Coreano 5D" },     sm: { metodo: "Búlgaro 6D" },
-  tl: { metodo: "Polaco 5D" },      ap: { metodo: "Cubano Int." },
-  bg: { metodo: "Híbrido 5D" },     cf: { metodo: "Colombiano 5D" },
-  kv: { metodo: "Búlgaro 6D" },
+  mv: { metodo: "Ruso 5D", macroId: "ruso-5d" },               ds: { metodo: "USA Intermedio", macroId: "usa-intermedio" },
+  lr: { metodo: "Coreano 5D", macroId: "coreano-5d" },         sm: { metodo: "Búlgaro 6D", macroId: "bulgaro-6d" },
+  tl: { metodo: "Polaco 5D", macroId: "polaco-5d" },           ap: { metodo: "Cubano Int.", macroId: "cubano-int-5d" },
+  bg: { metodo: "Híbrido 5D", macroId: "hibrido-5d" },         cf: { metodo: "Colombiano 5D", macroId: "colombiano-5d" },
+  kv: { metodo: "Búlgaro 6D", macroId: "bulgaro-6d" },
 };
 
 /**

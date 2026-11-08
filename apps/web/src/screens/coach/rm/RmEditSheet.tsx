@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useMovementName } from "../../../i18n/useMovementName";
 import type { PrCandidate, RM, RmLift } from "@holy-oly/core";
 import { RM_LIFTS } from "@holy-oly/core";
 import { BottomSheet } from "../../../ui/BottomSheet";
@@ -43,6 +44,7 @@ export function RmEditSheet({ open, mode, rms, onClose, onSave }: {
   onSave: (updates: { lift: RmLift; kg: number }[], reason: "manual" | "pr") => Promise<void>;
 }) {
   const { t } = useTranslation(["coach", "common"]);
+  const movName = useMovementName();
   const RM_LABELS = useRmLabels();
   const [draft, setDraft] = useState<Draft>(() => toDraft(rms));
   const [saving, setSaving] = useState(false);
@@ -97,7 +99,7 @@ export function RmEditSheet({ open, mode, rms, onClose, onSave }: {
       </div>
       {mode.kind === "pr" && (
         <div style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--wl-muted)", marginTop: 6 }}>
-          {mode.candidate.movementName} · {t("rmLifted", { kg: mode.candidate.kg, when: mode.candidate.doneAt ? isoDateLabel(mode.candidate.doneAt) : t("compWeekLabel", { week: mode.candidate.week }) })}
+          {movName(mode.candidate.movementId, mode.candidate.movementName)} · {t("rmLifted", { kg: mode.candidate.kg, when: mode.candidate.doneAt ? isoDateLabel(mode.candidate.doneAt) : t("compWeekLabel", { week: mode.candidate.week }) })}
           <br />{t("rmFinalNote")}
         </div>
       )}

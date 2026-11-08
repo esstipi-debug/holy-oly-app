@@ -21,7 +21,7 @@ export function AtletasHero({ row, onPick }: { row: RosterRow; onPick: (id: stri
       <div style={{ position: "relative", height: "100%", padding: "14px 18px", display: "flex", flexDirection: "column", color: "#241A04" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <span style={{ fontFamily: "var(--mono)", fontSize: 9.5, fontWeight: 700, letterSpacing: 1, padding: "4px 9px", borderRadius: 999, background: "rgba(36,26,4,.16)" }}>{t("heroBest")}</span>
-          <span style={{ fontFamily: "var(--mono)", fontSize: 9.5, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase" }}>{row.metodo}</span>
+          <span style={{ fontFamily: "var(--mono)", fontSize: 9.5, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase" }}>{row.metodoId ? t(`domain:macro.${row.metodoId}.name`) : row.metodo}</span>
         </div>
         <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 16, marginTop: 4 }}>
           <div style={{ textAlign: "center" }}>
