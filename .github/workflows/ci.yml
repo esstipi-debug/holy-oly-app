@@ -37,8 +37,10 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_USER: holyoly
-          POSTGRES_PASSWORD: holyoly
           POSTGRES_DB: holyoly
+          # No password on purpose: a throwaway container that exists only for this job and is only
+          # reachable from the runner itself, so there is no credential to leak (or to flag).
+          POSTGRES_HOST_AUTH_METHOD: trust
           # Same cluster settings the scripts use for the embedded server (UTF8 + C collation).
           POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
         ports:
@@ -60,7 +62,7 @@ jobs:
       - name: migrate · seed · integration tests (scripts/db-verify.ts)
         run: pnpm --filter @holy-oly/api verify
         env:
-          VERIFY_DATABASE_URL: postgresql://holyoly:holyoly@localhost:5432/holyoly?schema=public
+          VERIFY_DATABASE_URL: postgresql://holyoly@localhost:5432/holyoly?schema=public
 
   audit:
     name: dependency audit (fail on high/critical)

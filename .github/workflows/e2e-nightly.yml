@@ -19,8 +19,9 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_USER: holyoly
-          POSTGRES_PASSWORD: holyoly
           POSTGRES_DB: holyoly
+          # No password (throwaway container, reachable only from the runner): nothing to leak.
+          POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
         ports:
           - 5432:5432
@@ -45,7 +46,7 @@ jobs:
       - name: Run security E2E
         run: pnpm --filter @holy-oly/api e2e:browser
         env:
-          E2E_DATABASE_URL: postgresql://holyoly:holyoly@127.0.0.1:5432/holyoly?schema=public
+          E2E_DATABASE_URL: postgresql://holyoly@127.0.0.1:5432/holyoly?schema=public
       - name: Upload Playwright report on failure
         if: failure()
         uses: actions/upload-artifact@v4
