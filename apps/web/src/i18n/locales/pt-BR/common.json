@@ -59,5 +59,15 @@
     "noSimpler": "Sem variações mais simples.",
     "substituteWith": "Substituir por",
     "noSubstitutes": "Sem substitutos sugeridos."
-  }
+  },
+  "demoBannerText": "🔒 MODO DEMO · somente leitura — você está no produto real, com dados de exemplo.",
+  "demoBannerCta": "Criar minha conta grátis",
+  "demoBlockedToast": "Modo demo: somente leitura — crie sua conta para editar.",
+  "weekShort": "S{n}",
+  "mhTitle": "Histórico de ciclos",
+  "mhEmpty": "Nenhum ciclo concluído ainda.",
+  "mhCycles": "{count, plural, one {# ciclo} other {# ciclos}}",
+  "mhAdherence": "{pct}% de aderência",
+  "mhRowMeta": "{range} · {weeks} sem · {done}/{total} {total, plural, one {sessão} other {sessões}}",
+  "mhRmEnd": "RM final · arranco {sn} · arremesso {cj} · agach. {sq} · frontal {fsq}"
 }

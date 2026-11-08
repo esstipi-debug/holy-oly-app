@@ -25,6 +25,7 @@ import { FechaOcupadaError, DiaBloqueadoError } from "./fechaError";
 import { JsonStore } from "./storage";
 import { KEYS } from "./keys";
 import type { MeClient } from "./meClient";
+import i18n from "../i18n";
 
 /** The demo athlete ("me") — Kevin. The coach `LocalRepository` seeds his roster row, series,
  *  plan/prescription and a year of check-ins. */
@@ -218,7 +219,7 @@ export class LocalMeClient implements MeClient {
     }));
 
     const series = await this.getMeSeries();
-    const comps = (plan?.comps ?? []).filter((c) => c.date).map((c) => ({ iso: c.date!, name: c.name, note: `S${c.week}` }));
+    const comps = (plan?.comps ?? []).filter((c) => c.date).map((c) => ({ iso: c.date!, name: c.name, note: i18n.t("common:weekShort", { n: c.week }) }));
     const band = series?.weightBand;
 
     return buildMeHeatDays({
@@ -321,10 +322,10 @@ export class LocalMeClient implements MeClient {
   // ── cuenta (D3/D4) — espejo honesto: en la demo NO hay cuenta. La UI gatea "Tus datos" por
   //    apiEnabled, así que esto es defensa en profundidad, no un camino real. ──
   async exportMe(): Promise<unknown> {
-    throw new Error("El export está disponible sólo con cuenta real (la demo no tiene cuenta).");
+    throw new Error(i18n.t("account:demoNoExport"));
   }
   async deleteMyAccount(): Promise<void> {
-    throw new Error("El borrado está disponible sólo con cuenta real (la demo no tiene cuenta).");
+    throw new Error(i18n.t("account:demoNoDelete"));
   }
 
   /** Registro propio del ciclo + si la atleta ya activó (consintió). Mirror de repo.getMyCycle:

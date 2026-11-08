@@ -7,18 +7,18 @@ import { useState, useMemo, useCallback, useEffect, type CSSProperties } from "r
 import { useTranslation } from "react-i18next";
 import type { MeHeatDays, HeatWeekRow, HeatDayCell } from "@holy-oly/core";
 import { heatSpecFor, type SignalKey } from "./heatSpecs";
+import { useLocale } from "../../../i18n/useLocale";
+import { formatDate } from "../../../lib/format";
 import "./heatmap.css";
 
-const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-const DOW = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
-const DOW_LABELS = ["", "lun", "", "mié", "", "vie", ""]; // como GitHub: filas alternas (lunes-first)
+// Row labels like GitHub: alternate rows only (Monday-first) — Mon / Wed / Fri, via Intl.
+const DOW_ROW_SLOTS = [-1, 1, -1, 3, -1, 5, -1] as const;
 const STORAGE = "ho:heat-window";
 
 const monthOf = (iso: string): number => new Date(`${iso}T00:00:00Z`).getUTCMonth();
-function fmtDate(iso: string): string {
-  const d = new Date(`${iso}T00:00:00Z`);
-  return `${DOW[d.getUTCDay()]} ${d.getUTCDate()} ${MES[d.getUTCMonth()]}`;
-}
+// 2024-01-01 is a Monday → weekday index n (1 = Mon … 5 = Fri) maps to day 1 + (n - 1).
+const weekdayShort = (n: number, lang: string): string =>
+  formatDate(new Date(Date.UTC(2024, 0, n)), lang, { weekday: "short", timeZone: "UTC" });
 
 interface WinDef { key: string; label: string }
 // dimensiones por ventana: [gap px, alto banda meses px, alto/ancho de celda px]
@@ -28,7 +28,7 @@ const DIMS: Record<string, { gap: number; monh: number; cell: number }> = {
   "12": { gap: 4, monh: 14, cell: 20 },
 };
 
-function MonthLabels({ weeks }: { weeks: HeatWeekRow[] }) {
+function MonthLabels({ weeks, lang }: { weeks: HeatWeekRow[]; lang: string }) {
   const marks: { i: number; m: number }[] = [];
   let prev = -1;
   weeks.forEach((wk, i) => {
@@ -40,7 +40,7 @@ function MonthLabels({ weeks }: { weeks: HeatWeekRow[] }) {
     <div className="hm-months">
       {marks.map((mk, k) => {
         if (k > 0 && mk.i - marks[k - 1]!.i < 2) return null; // evita pisar etiquetas en vistas anchas
-        return <span key={k} className="hm-month" style={{ left: `${(mk.i / n) * 100}%` }}>{MES[mk.m]}</span>;
+        return <span key={k} className="hm-month" style={{ left: `${(mk.i / n) * 100}%` }}>{formatDate(new Date(Date.UTC(2024, mk.m, 1)), lang, { month: "short", timeZone: "UTC" })}</span>;
       })}
     </div>
   );
@@ -48,7 +48,12 @@ function MonthLabels({ weeks }: { weeks: HeatWeekRow[] }) {
 
 export function SignalHeat({ data, signal, active = true }: { data: MeHeatDays; signal: SignalKey; active?: boolean }) {
   const { t } = useTranslation("atleta");
-  const spec = useMemo(() => heatSpecFor(signal, data), [signal, data]);
+  const { lang } = useLocale();
+  const fmtDate = useCallback(
+    (iso: string): string => formatDate(new Date(`${iso}T00:00:00Z`), lang, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }),
+    [lang],
+  );
+  const spec = useMemo(() => heatSpecFor(signal, data, t, lang), [signal, data, t, lang]);
   const windows = useMemo<WinDef[]>(() => {
     const w: WinDef[] = [{ key: "ano", label: t("sighWindowYear") }];
     if (data.macroFromIdx >= 0) w.push({ key: "macro", label: t("sighWindowMacro") });
@@ -102,10 +107,10 @@ export function SignalHeat({ data, signal, active = true }: { data: MeHeatDays; 
 
       <div className={"hm-cal" + (active ? " is-draw" : "")} key={winKey} style={styleVars}>
         <div className="hm-dows" aria-hidden>
-          {DOW_LABELS.map((d, i) => <span key={i} className="hm-dow">{d}</span>)}
+          {DOW_ROW_SLOTS.map((n, i) => <span key={i} className="hm-dow">{n < 0 ? "" : weekdayShort(n, lang)}</span>)}
         </div>
         <div className="hm-main">
-          <MonthLabels weeks={weeks} />
+          <MonthLabels weeks={weeks} lang={lang} />
           <div className="hm-grid">
             {weeks.map((wk, wi) => (
               <div key={wi} className="hm-col">

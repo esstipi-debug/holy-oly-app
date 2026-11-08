@@ -59,5 +59,15 @@
     "noSimpler": "No simpler variants.",
     "substituteWith": "Substitute with",
     "noSubstitutes": "No suggested substitutes."
-  }
+  },
+  "demoBannerText": "🔒 DEMO MODE · read-only — you're in the real product, with sample data.",
+  "demoBannerCta": "Create my free account",
+  "demoBlockedToast": "Demo mode: read-only — create your account to edit.",
+  "weekShort": "W{n}",
+  "mhTitle": "Cycle history",
+  "mhEmpty": "No closed cycles yet.",
+  "mhCycles": "{count, plural, one {# cycle} other {# cycles}}",
+  "mhAdherence": "{pct}% adherence",
+  "mhRowMeta": "{range} · {weeks} wk · {done}/{total} {total, plural, one {session} other {sessions}}",
+  "mhRmEnd": "Closing 1RMs · snatch {sn} · C&J {cj} · squat {sq} · front {fsq}"
 }

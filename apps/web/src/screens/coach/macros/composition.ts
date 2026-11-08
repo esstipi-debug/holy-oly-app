@@ -1,4 +1,6 @@
+import type { TFunction } from "i18next";
 import type { Macrocycle, SchoolDNA, SlotKind } from "@holy-oly/core";
+import i18n from "../../../i18n";
 import { ALL_RECIPES, instantiatePrescription, programmableName } from "@holy-oly/core";
 
 /**
@@ -13,15 +15,19 @@ export const SLOT_ORDER: readonly SlotKind[] = [
   "olimpico", "complejo", "tiron", "rodilla", "empuje", "bisagra", "metabolico",
 ];
 
-export const SLOT_LABEL: Record<SlotKind, string> = {
-  olimpico: "Levantamientos",
-  complejo: "Complejos",
-  tiron: "Tirones",
-  rodilla: "Sentadillas",
-  empuje: "Empujes / jerk",
-  bisagra: "Cadena posterior",
-  metabolico: "Accesorio funcional",
+/** Catalog key (`macros:mcompSlot*`) of each slot's group label. */
+export const SLOT_LABEL_KEY: Record<SlotKind, string> = {
+  olimpico: "macros:mcompSlotOlimpico",
+  complejo: "macros:mcompSlotComplejo",
+  tiron: "macros:mcompSlotTiron",
+  rodilla: "macros:mcompSlotRodilla",
+  empuje: "macros:mcompSlotEmpuje",
+  bisagra: "macros:mcompSlotBisagra",
+  metabolico: "macros:mcompSlotMetabolico",
 };
+
+/** `t` defaults to the global i18n instance (pure/testable); components pass theirs to re-render on a language change. */
+const globalT = (): TFunction => i18n.t.bind(i18n) as TFunction;
 
 /** id legible: la librería resuelve variantes y complejos; si no la conoce, humaniza el id
  *  (separa por punto/guion y capitaliza) — nunca se filtra un id crudo a la UI. */
@@ -35,13 +41,13 @@ export interface SignatureGroup { slot: SlotKind; label: string; names: string[]
 
 /** Movimientos firma de la escuela agrupados por slot (orden gesto→accesorio); cada grupo con
  *  sus nombres ordenados por preferencia de rotación (weight desc). Los slots vacíos se omiten. */
-export function signatureGroups(dna: SchoolDNA, nameOf: (id: string) => string = displayName): SignatureGroup[] {
+export function signatureGroups(dna: SchoolDNA, nameOf: (id: string) => string = displayName, t: TFunction = globalT()): SignatureGroup[] {
   const groups: SignatureGroup[] = [];
   for (const slot of SLOT_ORDER) {
     const items = dna.repertoire[slot];
     if (!items || items.length === 0) continue;
     const names = [...items].sort((a, b) => b.weight - a.weight).map((it) => nameOf(it.id));
-    groups.push({ slot, label: SLOT_LABEL[slot], names });
+    groups.push({ slot, label: t(SLOT_LABEL_KEY[slot]), names });
   }
   return groups;
 }
@@ -52,16 +58,16 @@ export function excludedNames(dna: SchoolDNA, nameOf: (id: string) => string = d
 }
 
 /** Carácter de dosis en una línea: dónde del corredor paran los % y cuándo aparecen los singles. */
-export function intensitySignature(dna: SchoolDNA): string {
+export function intensitySignature(dna: SchoolDNA, t: TFunction = globalT()): string {
   const bias = dna.dosage.mainBias === "high"
-    ? "Trabaja en el techo del corredor de cada fase"
+    ? t("macros:mcompBiasHigh")
     : dna.dosage.mainBias === "low"
-      ? "Porcentajes moderados — calidad y velocidad por serie"
-      : "Porcentajes medios del corredor de cada fase";
+      ? t("macros:mcompBiasLow")
+      : t("macros:mcompBiasMid");
   const sp = dna.dosage.singlesPhases;
   if (sp.length === 0) return bias;
   const early = sp.includes("base") || sp.includes("fuerza");
-  return bias + (early ? " · singles pesados desde temprano" : " · singles en el pico");
+  return bias + (early ? t("macros:mcompSinglesEarly") : t("macros:mcompSinglesPeak"));
 }
 
 export interface TypicalExercise { name: string; sets: number; reps: number; pct?: number }

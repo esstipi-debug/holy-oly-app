@@ -35,14 +35,14 @@ const exChip: CSSProperties = {
 export function MacroComposition({ dna }: { dna: SchoolDNA }) {
   const { t } = useTranslation("macros");
   const movName = useMovementName();
-  const groups = signatureGroups(dna, (id) => movName(id));
+  const groups = signatureGroups(dna, (id) => movName(id), t);
   const excluded = excludedNames(dna, (id) => movName(id));
 
   return (
     <div>
       <div style={intensityBox}>
         <span style={kicker}>{t("mcompSeal")}</span>
-        <span style={intensityText}>{intensitySignature(dna)}</span>
+        <span style={intensityText}>{intensitySignature(dna, t)}</span>
       </div>
 
       <div style={{ marginTop: 13, display: "flex", flexDirection: "column", gap: 11 }}>

@@ -17,16 +17,20 @@ const ms = (iso: string): number => new Date(`${iso}T00:00:00Z`).getTime();
 const DOW_BY_LOCALE: Record<string, readonly string[]> = {
   es: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"],
   en: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+  pt: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"],
 };
 /** Headers de una letra (Lunes-first) por idioma — «X» = miércoles en español. */
 const DOW_SHORT_BY_LOCALE: Record<string, readonly string[]> = {
   es: ["L", "M", "X", "J", "V", "S", "D"],
   en: ["M", "T", "W", "T", "F", "S", "S"],
+  pt: ["S", "T", "Q", "Q", "S", "S", "D"],
 };
 
-/** Colapsa el locale al eje de los nombres de día (es / en). */
-function dowLang(locale: string): "es" | "en" {
-  return locale.toLowerCase().startsWith("en") && locale.toLowerCase() !== "en-xa" ? "en" : "es";
+/** Colapsa el locale al eje de los nombres de día (es / en / pt). */
+function dowLang(locale: string): "es" | "en" | "pt" {
+  const l = locale.toLowerCase();
+  if (l.startsWith("pt")) return "pt";
+  return l.startsWith("en") && l !== "en-xa" ? "en" : "es";
 }
 const dowNames = (locale: string): readonly string[] => DOW_BY_LOCALE[dowLang(locale)]!;
 const dowShort = (locale: string): readonly string[] => DOW_SHORT_BY_LOCALE[dowLang(locale)]!;

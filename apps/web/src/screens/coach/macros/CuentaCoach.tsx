@@ -34,6 +34,7 @@ const label: CSSProperties = {
 export function CuentaCoach() {
   const { apiEnabled, user, logout } = useAuth();
   const { t } = useTranslation(["account", "common"]);
+  const skinName = (s: { id: string; nm: string }): string => (s.id === "bloomnight" ? t("skinBloomNight") : s.nm);
   const { skin, setSkin } = useCoachCtx();
   const { canInstall, showIosHint, promptInstall } = usePwaInstall();
   const [logoutError, setLogoutError] = useState<string | null>(null);
@@ -83,7 +84,7 @@ export function CuentaCoach() {
           <div style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--wl-muted)", marginTop: 8, lineHeight: 1.6 }}>
             {t("coachDataContact")}{" "}
             <a href="mailto:esstipi@gmail.com?subject=Mis%20datos%20(coach)" style={{ color: "var(--wl-accent)", fontWeight: 700 }}>
-              esstipi@gmail.com
+              {"esstipi@gmail.com"}
             </a>
           </div>
 
@@ -125,7 +126,7 @@ export function CuentaCoach() {
         {COACH_SKINS.map((s) => {
           const on = skin === s.id;
           return (
-            <button key={s.id} type="button" aria-label={t("skinAria", { nm: s.nm })} onClick={() => setSkin(s.id)}
+            <button key={s.id} type="button" aria-label={t("skinAria", { nm: skinName(s) })} onClick={() => setSkin(s.id)}
               style={{
                 display: "flex", flexDirection: "column", gap: 6, padding: 8, borderRadius: 12, cursor: "pointer",
                 background: "var(--wl-surface)",
@@ -134,7 +135,7 @@ export function CuentaCoach() {
               <span aria-hidden="true" style={{ display: "flex", height: 26, borderRadius: 6, overflow: "hidden" }}>
                 {s.sw.map((c, i) => <span key={i} style={{ flex: 1, background: c }} />)}
               </span>
-              <span style={{ fontFamily: "var(--mono)", fontSize: 9.5, lineHeight: 1.2, textAlign: "center", color: on ? "var(--wl-text)" : "var(--wl-muted)" }}>{s.nm}</span>
+              <span style={{ fontFamily: "var(--mono)", fontSize: 9.5, lineHeight: 1.2, textAlign: "center", color: on ? "var(--wl-text)" : "var(--wl-muted)" }}>{skinName(s)}</span>
             </button>
           );
         })}

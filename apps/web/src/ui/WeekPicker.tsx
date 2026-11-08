@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 export function WeekPicker({
   weeks,
   value,
@@ -7,6 +9,7 @@ export function WeekPicker({
   value: number;
   onChange: (week: number) => void;
 }) {
+  const { t } = useTranslation("common");
   return (
     <div
       style={{
@@ -40,7 +43,7 @@ export function WeekPicker({
               whiteSpace: "nowrap",
             }}
           >
-            S{w}
+            {t("weekShort", { n: w })}
           </button>
         );
       })}

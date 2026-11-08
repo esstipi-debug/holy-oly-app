@@ -56,7 +56,7 @@ export function AssignSheet({
    *  re-elegirlo de la lista (y no asignarle a otro por error). El coach puede cambiarlo igual. */
   preselectAtletaId?: string;
 }) {
-  const { t } = useTranslation(["macros", "coach", "common"]);
+  const { t } = useTranslation(["macros", "coach", "common", "domain"]);
   const [mode, setMode] = useState<"competencia" | "inicio">("competencia");
   const [atletaId, setAtletaId] = useState<string | null>(preselectAtletaId ?? null);
   const [startDate, setStartDate] = useState(today);

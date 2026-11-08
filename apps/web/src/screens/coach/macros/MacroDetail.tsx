@@ -106,7 +106,7 @@ export function MacroDetail() {
       <h1 style={titleStyle}>{t(`domain:macro.${macro.id}.name`)}</h1>
       <div style={tagsRow}>
         <span style={famTag}>{t(`domain:school.${macro.family}.name`)}</span>
-        <span style={lvTag}>{levelLabel(macro.level)}</span>
+        <span style={lvTag}>{levelLabel(macro.level, t)}</span>
         {macro.peaks && macro.peakWeek != null
           ? <span style={pkTag}>{t("mdPeakWeek", { week: macro.peakWeek })}</span>
           : <span style={lvTag}>{t("mdNoPeak")}</span>}

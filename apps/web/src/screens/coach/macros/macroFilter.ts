@@ -1,4 +1,9 @@
+import type { TFunction } from "i18next";
 import type { Macrocycle, MacrocycleFamily, MacrocycleLevel } from "@holy-oly/core";
+import i18n from "../../../i18n";
+
+/** `t` defaults to the global i18n instance (pure/testable); components pass theirs. */
+const globalT = (): TFunction => i18n.t.bind(i18n) as TFunction;
 
 /** Filter chips (a leading "Todos" + the catalog's own dimensions). */
 export const FAMILIES: (MacrocycleFamily | "Todos")[] = [
@@ -37,17 +42,18 @@ export function deriveRecovery(m: Macrocycle): number {
 }
 
 /** One-word focus label, derived from the load profile (ports the mockup's `focusW`). */
-export function focusTag(m: Macrocycle): string {
-  if (m.volume >= 5) return "volumen";
-  if (m.peaks && m.intensity >= 5) return "peaking";
-  if (m.intensity >= 5) return "intensidad";
-  if (m.intensity >= 4) return "fuerza";
-  return "técnico";
+export function focusTag(m: Macrocycle, t: TFunction = globalT()): string {
+  if (m.volume >= 5) return t("macros:mcFocusVolume");
+  if (m.peaks && m.intensity >= 5) return t("macros:mcFocusPeaking");
+  if (m.intensity >= 5) return t("macros:mcFocusIntensity");
+  if (m.intensity >= 4) return t("macros:mcFocusStrength");
+  return t("macros:mcFocusTechnical");
 }
 
-const LEVEL_LABEL: Record<MacrocycleLevel, string> = {
-  beginner: "Principiante", intermediate: "Intermedio", advanced: "Avanzado", elite: "Elite",
+const LEVEL_KEY: Record<MacrocycleLevel, string> = {
+  beginner: "macros:mcLevelBeginner", intermediate: "macros:mcLevelIntermediate",
+  advanced: "macros:mcLevelAdvanced", elite: "macros:mcLevelElite",
 };
-export function levelLabel(level: MacrocycleLevel): string {
-  return LEVEL_LABEL[level];
+export function levelLabel(level: MacrocycleLevel, t: TFunction = globalT()): string {
+  return t(LEVEL_KEY[level]);
 }

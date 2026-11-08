@@ -114,7 +114,7 @@ export function PlanCalendar({ macro, startDate, hoyWeek, comps, marks, perWeek,
     ? (
       <PlanDayDetail
         key={`${sel.week}-${sel.day}`}
-        title={t("calDayTitle", { date: dayDateLabel(startDate, sel.week, sel.day), week: sel.week })}
+        title={t("calDayTitle", { date: dayDateLabel(startDate, sel.week, sel.day, lang), week: sel.week })}
         phaseName={t(`domain:macro.${macro.id}.phase.${selPhase.key}.name`)} phaseTint={phaseColor(phaseIndexFor(sel.week))} focus={t(`domain:macro.${macro.id}.phase.${selPhase.key}.focus`)}
         {...(isCompDay ? { compName: selComp!.name } : { isRest: true })}
         exercises={[]} barKg={barKgForSexo(sexo ?? "M")}
@@ -132,7 +132,7 @@ export function PlanCalendar({ macro, startDate, hoyWeek, comps, marks, perWeek,
     : (
       <PlanDayDetail
         key={`${sel.week}-${sel.day}`}
-        title={t("calDayTitle", { date: dayDateLabel(startDate, sel.week, sel.day), week: sel.week })}
+        title={t("calDayTitle", { date: dayDateLabel(startDate, sel.week, sel.day, lang), week: sel.week })}
         sub={`${t("calSessionOfWeek", { n: sel.day + 1, total: perWeek })}${selCell.topPct != null ? ` · ${t("calTop", { pct: selCell.topPct })}` : ""} · ${t("calLifts", { count: selCell.lifts })}`}
         phaseName={t(`domain:macro.${macro.id}.phase.${selPhase.key}.name`)} phaseTint={phaseColor(phaseIndexFor(sel.week))} focus={t(`domain:macro.${macro.id}.phase.${selPhase.key}.focus`)}
         estado={estado} exercises={exercises} barKg={barKgForSexo(sexo ?? "M")}

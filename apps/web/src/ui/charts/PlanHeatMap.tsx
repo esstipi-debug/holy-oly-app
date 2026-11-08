@@ -128,7 +128,7 @@ export const PlanHeatMap = memo(function PlanHeatMap({ heat, hoy, selected, onSe
               fontFamily: "var(--mono)", fontSize: 8.5, textAlign: "center", lineHeight: "13px", height: 16,
               color: weekIsCompNoDay ? GOLD : "var(--wl-muted)", whiteSpace: "nowrap",
               borderBottom: `3px solid ${phaseColor(phaseIndexFor(w.week))}`,
-            }}>{isMilestone(w.week) ? `S${w.week}` : weekIsCompNoDay ? "🚩" : ""}</span>
+            }}>{isMilestone(w.week) ? t("common:weekShort", { n: w.week }) : weekIsCompNoDay ? "🚩" : ""}</span>
           );
         })}
         {heads.map((d, vp) => [
@@ -154,7 +154,7 @@ export const PlanHeatMap = memo(function PlanHeatMap({ heat, hoy, selected, onSe
             color: weekIsCompNoDay ? GOLD : "var(--wl-muted)",
             borderLeft: `3px solid ${phaseColor(phaseIndexFor(w.week))}`, paddingLeft: 4,
             whiteSpace: "nowrap",
-          }}>{isMilestone(w.week) ? `S${w.week}` : weekIsCompNoDay ? "🚩" : ""}</span>,
+          }}>{isMilestone(w.week) ? t("common:weekShort", { n: w.week }) : weekIsCompNoDay ? "🚩" : ""}</span>,
           ...dayOrder.map((off) => cell(w, off)),
         ];
       })}

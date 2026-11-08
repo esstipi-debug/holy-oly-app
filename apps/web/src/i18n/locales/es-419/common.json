@@ -59,5 +59,15 @@
     "noSimpler": "Sin variantes más simples.",
     "substituteWith": "Sustituir por",
     "noSubstitutes": "Sin sustitutos sugeridos."
-  }
+  },
+  "demoBannerText": "🔒 MODO DEMO · solo lectura — estás en el producto real, con datos de ejemplo.",
+  "demoBannerCta": "Crear mi cuenta gratis",
+  "demoBlockedToast": "Modo demo: solo lectura — crea tu cuenta para editar.",
+  "weekShort": "S{n}",
+  "mhTitle": "Historial de ciclos",
+  "mhEmpty": "Sin ciclos cerrados todavía.",
+  "mhCycles": "{count, plural, one {# ciclo} other {# ciclos}}",
+  "mhAdherence": "{pct}% adherencia",
+  "mhRowMeta": "{range} · {weeks} sem · {done}/{total} {total, plural, one {sesión} other {sesiones}}",
+  "mhRmEnd": "RM cierre · arr {sn} · env {cj} · sent {sq} · fr {fsq}"
 }

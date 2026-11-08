@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { useTranslation, Trans } from "react-i18next";
 import type { CycleView } from "./cycleView";
+import { useLocale } from "../../../i18n/useLocale";
 import { PHASE_FILL, phaseLabel } from "./cycleView";
 import { isoRangeLabel } from "../../../ui/charts/planDates";
 
@@ -13,6 +14,7 @@ const strong: CSSProperties = { color: "var(--wl-text)", fontWeight: 700 };
  */
 export function CycleTimeline({ view }: { view: CycleView }) {
   const { t } = useTranslation("atleta");
+  const { lang } = useLocale();
   const { lengthDays, dayInCycle, phaseToday, segments, nextWindow } = view;
   const pct = (d: number): number => (d / lengthDays) * 100;
   const hoyPct = ((dayInCycle + 0.5) / lengthDays) * 100;
@@ -32,7 +34,7 @@ export function CycleTimeline({ view }: { view: CycleView }) {
         <div style={{ display: "flex", marginTop: 4 }}>
           {segments.map((s) => (
             <div key={`l-${s.phase}`} style={{ width: `${pct(s.endDay) - pct(s.startDay)}%`, textAlign: "center", fontFamily: "var(--mono)", fontSize: 8, color: "var(--wl-muted)", whiteSpace: "nowrap", overflow: "hidden" }}>
-              {phaseLabel(s.phase)}
+              {phaseLabel(s.phase, t)}
             </div>
           ))}
         </div>
@@ -41,7 +43,7 @@ export function CycleTimeline({ view }: { view: CycleView }) {
         <Trans
           t={t}
           i18nKey="ctlSummary"
-          values={{ day: dayInCycle + 1, total: lengthDays, phase: phaseLabel(phaseToday) }}
+          values={{ day: dayInCycle + 1, total: lengthDays, phase: phaseLabel(phaseToday, t) }}
           components={{ strong: <span style={strong} /> }}
         />
         {nextWindow && (
@@ -50,7 +52,7 @@ export function CycleTimeline({ view }: { view: CycleView }) {
             <Trans
               t={t}
               i18nKey="ctlNextPeriod"
-              values={{ range: isoRangeLabel(nextWindow.periodStart, nextWindow.periodEnd) }}
+              values={{ range: isoRangeLabel(nextWindow.periodStart, nextWindow.periodEnd, lang) }}
               components={{ strong: <span style={strong} /> }}
             />
           </>

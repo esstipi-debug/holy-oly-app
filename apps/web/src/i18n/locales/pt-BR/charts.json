@@ -56,7 +56,8 @@
     "sub": "pontuação 0–100 vs o seu normal · itens",
     "forma": "Score de bem-estar (0–100) + 6 itens do questionário (fadiga, dor, estresse, humor, motivação, sono) como tendências.",
     "sirve": "Contexto subjetivo que complementa os sinais fisiológicos.",
-    "lectura": "O score se lê contra o seu próprio normal (faixa média±desvio); cada item vs a tendência dele."
+    "lectura": "O score se lê contra o seu próprio normal (faixa média±desvio); cada item vs a tendência dele.",
+    "itemsEmpty": "Quando você registrar seu dia a dia, vai ver aqui a tendência de cada item (fadiga, dor, sono…)."
   },
   "timeline": {
     "title": "Macrociclo · linha do tempo",

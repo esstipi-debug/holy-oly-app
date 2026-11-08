@@ -46,5 +46,8 @@
   "deleting": "Deleting…",
   "deleteConfirmBtn": "Yes, delete permanently",
   "deleteError": "Couldn’t delete the account. Try again.",
-  "logoutError": "Couldn’t log out. Try again."
+  "logoutError": "Couldn’t log out. Try again.",
+  "skinBloomNight": "Neon Bloom · Night",
+  "demoNoExport": "Export is only available with a real account (the demo has no account).",
+  "demoNoDelete": "Deletion is only available with a real account (the demo has no account)."
 }

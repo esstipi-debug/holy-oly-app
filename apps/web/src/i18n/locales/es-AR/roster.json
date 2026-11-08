@@ -15,5 +15,10 @@
   "tourStep2": "Tocá un atleta para abrir su detalle.",
   "tourStep3": "Mirá su año de datos: carga, recuperación, IMR vs fase.",
   "tourStep4": "Cambiale un peso o el plan, como coach.",
-  "tourStep5": "Tocá «Atleta» en el detalle y mirá cómo lo recibe, con los discos."
+  "tourStep5": "Tocá «Atleta» en el detalle y mirá cómo lo recibe, con los discos.",
+  "subDemoNoCharge": "En modo demo no se cobra. Creá tu cuenta gratis para suscribirte de verdad.",
+  "demoHint": {
+    "ds": "Triage en rojo: HRV abajo y carga arriba. El caso donde frenás una lesión antes de que pase.",
+    "mv": "Rumbo al Nacional: mirá el macro-timeline y la recuperación en el taper."
+  }
 }

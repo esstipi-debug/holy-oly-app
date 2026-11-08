@@ -91,6 +91,7 @@ export function ProgresoScreen({ client = meClient }: { client?: MeClient } = {}
   // El primer slide (Camino) es independiente del monitoreo y se autogestiona si no hay plan.
   const caminoSlide: CarouselSlide = {
     key: "camino",
+    label: t("caminoTitle"),
     node: <CaminoCard plan={planView?.plan ?? null} client={client} sexo={planView?.athlete.sexo} />,
   };
 
@@ -104,32 +105,36 @@ export function ProgresoScreen({ client = meClient }: { client?: MeClient } = {}
   if (series) {
     signalSlides.push({
       key: "carga",
+      label: t("progSignalCargaName"),
       node: (
-        <SignalCard name={t("progSignalCargaName")} sub={t("progSignalCargaSub")} display={cargaDisplay(series)} explain={EXPLAIN.carga}>
+        <SignalCard name={t("progSignalCargaName")} sub={t("progSignalCargaSub")} display={cargaDisplay(series, t)} explain={EXPLAIN.carga}>
           {chart("carga", <LoadChart series={series} bare />)}
         </SignalCard>
       ),
     });
     signalSlides.push({
       key: "recuperacion",
+      label: t("progSignalRecuperacionName"),
       node: (
-        <SignalCard name={t("progSignalRecuperacionName")} sub={t("progSignalRecuperacionSub")} display={recuperacionDisplay(series)} explain={EXPLAIN.recuperacion}>
+        <SignalCard name={t("progSignalRecuperacionName")} sub={t("progSignalRecuperacionSub")} display={recuperacionDisplay(series, t)} explain={EXPLAIN.recuperacion}>
           {chart("recuperacion", <RecoveryChart series={series} bare />)}
         </SignalCard>
       ),
     });
     signalSlides.push({
       key: "bienestar",
+      label: t("progSignalBienestarName"),
       node: (
-        <SignalCard name={t("progSignalBienestarName")} sub={t("progSignalBienestarSub")} display={bienestarDisplay(series)} explain={EXPLAIN.bienestar}>
+        <SignalCard name={t("progSignalBienestarName")} sub={t("progSignalBienestarSub")} display={bienestarDisplay(series, t)} explain={EXPLAIN.bienestar}>
           {chart("bienestar", <WellnessChart series={series} bare />)}
         </SignalCard>
       ),
     });
-    const peso = pesoDisplay(series);
+    const peso = pesoDisplay(series, t);
     if (peso) {
       signalSlides.push({
         key: "peso",
+        label: t("progSignalPesoName"),
         node: (
           <SignalCard name={t("progSignalPesoName")} sub={t("progSignalPesoSub")} display={peso} explain={EXPLAIN.peso}>
             {chart("peso", <WeightChart series={series} bare />)}

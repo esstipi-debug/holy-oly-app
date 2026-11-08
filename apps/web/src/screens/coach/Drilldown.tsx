@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { macroDuration } from "./macros/macroDisplay";
 import { useRepository } from "../../data/RepositoryProvider";
 import { MACROCYCLES, rosterStatus, weekOfDate, dateOfWeek, isTaperWeek, defaultStartDate, sessionsPerWeek, coachStreakRisk, type Atleta, type AthleteDailyView, type Competencia, type Macrocycle, type MonitorSeries, type SessionLog, type Plan } from "@holy-oly/core";
-import { ITEM_SHORT } from "./atletas/AtletaMiniCard";
+import { riskItemLabel } from "./atletas/AtletaMiniCard";
 import { ROSTER_META } from "../../data/seeds";
 import { Badge } from "../../ui/Badge";
 import { BackButton } from "../../ui/BackButton";
@@ -30,7 +30,7 @@ export function Drilldown() {
   // P1: la tab activa vive en `?tab=` (URL-as-state). Se deriva de la URL en cada render — sin estado
   // espejo — y se valida con toTab para que valores desconocidos caigan a Plan sin romper.
   const [params, setParams] = useSearchParams();
-  const { t } = useTranslation(["coach", "common"]);
+  const { t } = useTranslation(["coach", "common", "roster", "domain"]);
   const tab = toTab(params.get("tab"));
   const setTab = (next: TabKey): void => {
     const p = new URLSearchParams(params);
@@ -163,10 +163,10 @@ export function Drilldown() {
       {/* Riesgo predictivo coach-only (HR-1: jamás en superficie atleta). Línea de rationale. */}
       {risk && (
         <div role="status" style={{ marginTop: 10, padding: "8px 12px", borderRadius: 10, background: `color-mix(in srgb, var(--${risk.severity === "alert" ? "alert" : "warn"}) 12%, var(--wl-surface))`, border: `1px solid color-mix(in srgb, var(--${risk.severity === "alert" ? "alert" : "warn"}) 40%, transparent)`, fontFamily: "var(--mono)", fontSize: 10.5, color: "var(--wl-text)", lineHeight: 1.4 }}>
-          {`${ITEM_SHORT[risk.item] ?? risk.item} bajo ${risk.days} días seguidos`}
-          {risk.acwrSustained ? " · ACWR sostenido >1,3" : ""}
-          {risk.readinessBand === "red" || risk.readinessBand === "amber" ? ` · readiness ${risk.readinessBand}` : ""}
-          {risk.loadNote === "sobrecarga" ? " → riesgo de sobrecarga si no descarga." : "."}
+          {t("ddRiskLine", { item: riskItemLabel(t, risk.item), count: risk.days })}
+          {risk.acwrSustained ? t("ddRiskAcwr") : ""}
+          {risk.readinessBand === "red" || risk.readinessBand === "amber" ? t("ddRiskReadiness", { band: t(risk.readinessBand === "red" ? "ddBandRed" : "ddBandAmber") }) : ""}
+          {risk.loadNote === "sobrecarga" ? t("ddRiskOverloadEnd") : t("ddRiskEnd")}
         </div>
       )}
 

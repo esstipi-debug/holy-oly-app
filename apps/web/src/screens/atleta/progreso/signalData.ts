@@ -8,7 +8,14 @@
  * "Infinity%"); <2 muestras → sin delta ni banda; weeks<4 → no afirmar "4 sem"; max de [] → undefined;
  * opcionales (bodyweight) con `?.`. NUNCA se toca `series.rpe` (intocable: el atleta no ve RPE).
  */
+import type { TFunction } from "i18next";
 import { chronic, type MonitorSeries, type CellState } from "@holy-oly/core";
+import i18n from "../../../i18n";
+
+/** Copy comes from the `atleta` catalog (`sd*` keys). `t` defaults to the global i18n instance so the
+ *  pure derivations stay callable without React; components pass their own `t` to re-render on a
+ *  language change. */
+const globalT = (): TFunction => i18n.t.bind(i18n) as TFunction;
 
 export type SignalKey = "carga" | "recuperacion" | "bienestar" | "peso";
 export type DeltaDir = "up" | "down" | "flat";
@@ -65,35 +72,35 @@ const pct = (n: number): string => `${n >= 0 ? "+" : ""}${Math.round(n)}%`;
 const dirOf = (n: number | undefined): DeltaDir => (n == null ? "flat" : n > 0 ? "up" : n < 0 ? "down" : "flat");
 
 /* ── CARGA: carga aguda semanal vs tu tendencia (chronic, media móvil 4 sem) ── */
-export function cargaDisplay(s: MonitorSeries): SignalDisplay {
+export function cargaDisplay(s: MonitorSeries, t: TFunction = globalT()): SignalDisplay {
   const ult = lastFin(s.acute);
   const trend = lastFin(chronic(s.acute));
   const peak = maxFin(s.acute);
   // delta sólo con ≥2 semanas (necesita una tendencia real para comparar).
   const d = s.weeks >= 2 ? pctVs(ult, trend) : undefined;
-  const trendLabel = s.weeks >= 4 ? "Tendencia (4 sem)" : "Tu tendencia";
+  const trendLabel = s.weeks >= 4 ? t("atleta:sdTrend4w") : t("atleta:sdYourTrend");
   return {
     big: isNum(ult) ? String(Math.round(ult)) : "—",
     unit: "AU",
-    delta: d == null ? null : { dir: dirOf(d), text: pct(d), note: "vs tu tendencia", state: "none" },
+    delta: d == null ? null : { dir: dirOf(d), text: pct(d), note: t("atleta:sdVsTrend"), state: "none" },
     stats: [
-      { label: "Última", value: isNum(ult) ? `${Math.round(ult)} AU` : "—" },
+      { label: t("atleta:sdLast"), value: isNum(ult) ? `${Math.round(ult)} AU` : "—" },
       { label: trendLabel, value: isNum(trend) ? `${Math.round(trend)} AU` : "—" },
-      { label: "Tu pico", value: isNum(peak) ? `${Math.round(peak)} AU` : "—" },
+      { label: t("atleta:sdYourPeak"), value: isNum(peak) ? `${Math.round(peak)} AU` : "—" },
     ],
     read:
       d == null
-        ? "Tu primera lectura de carga — a medida que sumes semanas vas a ver tu tendencia."
+        ? t("atleta:sdCargaReadFirst")
         : d >= 12
-          ? "Tu carga viene por encima de tu tendencia: cuidá el descanso si se sostiene."
+          ? t("atleta:sdCargaReadHigh")
           : d <= -12
-            ? "Tu carga bajó respecto a tu tendencia — típico de una bajada o taper."
-            : "Tu carga viene en línea con tu tendencia.",
+            ? t("atleta:sdCargaReadLow")
+            : t("atleta:sdCargaReadFlat"),
   };
 }
 
 /* ── RECUPERACIÓN: HRV (hero) + FC reposo vs tu normal (bases almacenadas) ── */
-export function recuperacionDisplay(s: MonitorSeries): SignalDisplay {
+export function recuperacionDisplay(s: MonitorSeries, t: TFunction = globalT()): SignalDisplay {
   const hrv = lastFin(s.hrv);
   const rhr = lastFin(s.rhr);
   const dHrv = pctVs(hrv, s.hrvBase);
@@ -105,23 +112,23 @@ export function recuperacionDisplay(s: MonitorSeries): SignalDisplay {
     big: isNum(hrv) ? String(Math.round(hrv)) : "—",
     unit: "ms",
     delta:
-      dHrv == null ? null : { dir: dirOf(dHrv), text: pct(dHrv), note: "HRV vs tu normal", state },
+      dHrv == null ? null : { dir: dirOf(dHrv), text: pct(dHrv), note: t("atleta:sdHrvVsNormal"), state },
     stats: [
-      { label: "HRV", value: isNum(hrv) ? `${Math.round(hrv)} ms` : "—", sub: dHrv == null ? undefined : `${pct(dHrv)} vs normal`, state: isNum(hrv) ? (okHrv ? "ok" : "warn") : "none" },
-      { label: "FC reposo", value: isNum(rhr) ? `${Math.round(rhr)} lpm` : "—", sub: dRhr == null ? undefined : `${pct(dRhr)} vs normal`, state: isNum(rhr) ? (okRhr ? "ok" : "warn") : "none" },
-      { label: "Estado", value: state === "none" ? "—" : state === "ok" ? "En tu banda" : "Vigilar", state },
+      { label: "HRV", value: isNum(hrv) ? `${Math.round(hrv)} ms` : "—", sub: dHrv == null ? undefined : t("atleta:sdPctVsNormal", { pct: pct(dHrv) }), state: isNum(hrv) ? (okHrv ? "ok" : "warn") : "none" },
+      { label: t("atleta:sdRestHr"), value: isNum(rhr) ? t("atleta:sdBpm", { n: Math.round(rhr) }) : "—", sub: dRhr == null ? undefined : t("atleta:sdPctVsNormal", { pct: pct(dRhr) }), state: isNum(rhr) ? (okRhr ? "ok" : "warn") : "none" },
+      { label: t("atleta:sdStatus"), value: state === "none" ? "—" : state === "ok" ? t("atleta:sdInYourBand") : t("atleta:sdWatch"), state },
     ],
     read:
       state === "none"
-        ? "Cuando registres HRV y FC en reposo, vas a ver cómo venís recuperando."
+        ? t("atleta:sdRecReadNone")
         : state === "ok"
-          ? "Te mantenés en tu banda normal: venís recuperando bien."
-          : "HRV o FC fuera de tu normal — buen momento para aflojar.",
+          ? t("atleta:sdRecReadOk")
+          : t("atleta:sdRecReadWatch"),
   };
 }
 
 /* ── BIENESTAR: score 0–100 (hero) vs tu normal (media de la serie) ── */
-export function bienestarDisplay(s: MonitorSeries): SignalDisplay {
+export function bienestarDisplay(s: MonitorSeries, t: TFunction = globalT()): SignalDisplay {
   const score = lastFin(s.wellness);
   const m = mean(s.wellness);
   const sd = std(s.wellness);
@@ -140,23 +147,23 @@ export function bienestarDisplay(s: MonitorSeries): SignalDisplay {
     delta:
       diff == null
         ? null
-        : { dir: dirOf(diff), text: `${diff >= 0 ? "+" : ""}${Math.round(diff)}`, note: "vs tu normal", state: diff >= 0 ? "ok" : "warn" },
+        : { dir: dirOf(diff), text: `${diff >= 0 ? "+" : ""}${Math.round(diff)}`, note: t("atleta:sdVsYourNormal"), state: diff >= 0 ? "ok" : "warn" },
     stats: [
       { label: "Score", value: isNum(score) ? `${Math.round(score)}/100` : "—", state: dState },
-      { label: "Tu normal", value: normalStat },
-      { label: "Pico de la fase", value: isNum(peak) ? `${Math.round(peak)}/100` : "—" },
+      { label: t("atleta:sdYourNormal"), value: normalStat },
+      { label: t("atleta:sdPhasePeak"), value: isNum(peak) ? `${Math.round(peak)}/100` : "—" },
     ],
     read:
       diff == null
-        ? "Tu primera lectura de bienestar — con más días vas a ver tu tendencia."
+        ? t("atleta:sdWbReadFirst")
         : diff >= 0
-          ? "Tu bienestar está sobre tu normal."
-          : "Tu bienestar está por debajo de tu normal — atención al descanso.",
+          ? t("atleta:sdWbReadAbove")
+          : t("atleta:sdWbReadBelow"),
   };
 }
 
 /* ── PESO: peso corporal (hero) vs la banda de tu categoría. null sin bodyweight (slide ausente) ── */
-export function pesoDisplay(s: MonitorSeries): SignalDisplay | null {
+export function pesoDisplay(s: MonitorSeries, t: TFunction = globalT()): SignalDisplay | null {
   const wt = lastFin(s.bodyweight);
   if (!isNum(wt)) return null; // sin peso → no hay slide Peso (igual que el gate hasWeight de hoy)
   const band = s.weightBand;
@@ -169,18 +176,18 @@ export function pesoDisplay(s: MonitorSeries): SignalDisplay | null {
     unit: "kg",
     delta: !hasBand
       ? null
-      : { dir: "flat", text: inBand ? "En banda" : "Fuera", note: "tu categoría", state: inBand ? "ok" : "alert" },
+      : { dir: "flat", text: inBand ? t("atleta:sdWtInBand") : t("atleta:sdWtOut"), note: t("atleta:sdYourCategory"), state: inBand ? "ok" : "alert" },
     stats: [
-      { label: "Peso", value: `${wt.toFixed(1)} kg`, state: wState },
-      { label: "Banda", value: hasBand ? `${band![0]}–${band![1]} kg` : "—" },
-      { label: "Margen al límite", value: margin == null ? "—" : `${margin.toFixed(1)} kg`, state: margin == null ? "none" : margin >= 0 ? "ok" : "alert" },
+      { label: t("atleta:sdWtWeight"), value: `${wt.toFixed(1)} kg`, state: wState },
+      { label: t("atleta:sdWtBand"), value: hasBand ? `${band![0]}–${band![1]} kg` : "—" },
+      { label: t("atleta:sdWtMargin"), value: margin == null ? "—" : `${margin.toFixed(1)} kg`, state: margin == null ? "none" : margin >= 0 ? "ok" : "alert" },
     ],
     read: !hasBand
-      ? "Registrá tu categoría para ver el peso contra su banda."
+      ? t("atleta:sdWtReadNone")
       : inBand
-        ? "Estás dentro de la banda de tu categoría."
+        ? t("atleta:sdWtReadIn")
         : wt > band![1]!
-          ? "Estás por encima de la banda de tu categoría."
-          : "Estás por debajo de la banda de tu categoría.",
+          ? t("atleta:sdWtReadOver")
+          : t("atleta:sdWtReadUnder"),
   };
 }

@@ -35,10 +35,10 @@ export function PhaseAtletaDetail({ phase, macro, client, sexo, currentWeek }: {
   sexo?: "M" | "F";
   currentWeek: number;
 }) {
-  const { t } = useTranslation(["atleta", "common"]);
+  const { t } = useTranslation(["atleta", "common", "macros"]);
   const dna = macro ? dnaForFamily(macro.family) : undefined;
   const movName = useMovementName();
-  const groups = dna ? signatureGroups(dna, (id) => movName(id)) : [];
+  const groups = dna ? signatureGroups(dna, (id) => movName(id), t) : [];
   const excluded = dna ? excludedNames(dna, (id) => movName(id)) : [];
   const [showWhy, setShowWhy] = useState(false);
 

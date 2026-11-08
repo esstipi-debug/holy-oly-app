@@ -8,6 +8,8 @@ import { useTranslation } from "react-i18next";
 
 export interface CarouselSlide {
   key: string;
+  /** Accessible name of the slide dot (translated); falls back to the key. */
+  label?: string;
   node: ReactNode;
 }
 
@@ -122,7 +124,7 @@ export function ProgresoCarousel({ slides, storageKey }: { slides: CarouselSlide
               type="button"
               role="tab"
               aria-selected={k === i}
-              aria-label={s.key}
+              aria-label={s.label ?? s.key}
               onClick={() => go(k)}
               style={{
                 width: k === i ? 18 : 7, height: 7, borderRadius: 99, border: "none", cursor: "pointer", padding: 0,

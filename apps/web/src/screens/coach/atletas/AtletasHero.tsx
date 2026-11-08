@@ -5,7 +5,7 @@ import { LEGEND_NOISE } from "./legendNoise";
 /** Carta "modo leyenda" del mejor readiness del plantel (oro/holo/noise). El oro es
  *  identidad decorativa, NO color de estado. Tap → drill-down del atleta. */
 export function AtletasHero({ row, onPick }: { row: RosterRow; onPick: (id: string) => void }) {
-  const { t } = useTranslation("roster");
+  const { t } = useTranslation(["roster", "domain"]);
   const stats: [string, string][] = [
     ["ACWR", row.acwr != null ? row.acwr.toFixed(2) : "—"],
     [t("heroRecup"), row.rec != null ? `${row.rec}%` : "—"],
