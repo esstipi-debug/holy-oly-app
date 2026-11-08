@@ -10,6 +10,26 @@
       "title": "Si dormiste poco, recupera a la tarde",
       "body": "10-20 minutos de descanso profundo sin dormir (NSDR / yoga nidra) por la tarde ayudan a reponer parte del descanso que faltó, sin sustituir al sueño nocturno."
     },
+    "sueno-hora-fija": {
+      "topic": "Sueño",
+      "title": "La hora de despertar es tu ancla",
+      "body": "Despertarte siempre a una hora parecida —incluso los fines de semana— es lo que más estabiliza tu reloj interno; ordena el sueño incluso más que la hora a la que te acuestas."
+    },
+    "sueno-cafeina-tarde": {
+      "topic": "Sueño",
+      "title": "Corta la cafeína bien antes de dormir",
+      "body": "La cafeína de la tarde te puede dejar dormir igual, pero te roba profundidad de descanso sin que lo notes. Deja pasar varias horas (8-10) entre el último café y la cama."
+    },
+    "sueno-luz-manana": {
+      "topic": "Sueño",
+      "title": "La luz de la mañana mejora la noche",
+      "body": "Salir a la luz natural temprano no solo te despierta: adelanta tu reloj y hace que esa misma noche te duermas más fácil. Bastan unos minutos al aire libre."
+    },
+    "energia-cafeina-timing": {
+      "topic": "Energía",
+      "title": "Demora un poco el café al despertar",
+      "body": "Esperar una hora o dos desde que te levantas para el primer café suaviza el bajón de media mañana y te deja la cafeína para cuando de verdad la necesitas en el entreno."
+    },
     "estres-suspiro": {
       "topic": "Estrés",
       "title": "Suspiro fisiológico para bajar un cambio",

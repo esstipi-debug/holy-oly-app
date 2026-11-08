@@ -10,6 +10,26 @@
       "title": "Slept little? Recover in the afternoon",
       "body": "10-20 minutes of deep rest without sleeping (NSDR / yoga nidra) in the afternoon help restore some of the rest you missed, without replacing night sleep."
     },
+    "sueno-hora-fija": {
+      "topic": "Sleep",
+      "title": "Your wake-up time is your anchor",
+      "body": "Waking up at a similar time every day — weekends included — is what steadies your internal clock the most; it sets your sleep even more than the time you go to bed."
+    },
+    "sueno-cafeina-tarde": {
+      "topic": "Sleep",
+      "title": "Cut the caffeine well before bed",
+      "body": "Afternoon caffeine may still let you fall asleep, but it quietly steals depth from your rest. Leave several hours (8-10) between your last coffee and bedtime."
+    },
+    "sueno-luz-manana": {
+      "topic": "Sleep",
+      "title": "Morning light improves your night",
+      "body": "Getting out into natural light early does more than wake you up: it shifts your clock earlier, so you fall asleep more easily that same night. A few minutes outdoors is enough."
+    },
+    "energia-cafeina-timing": {
+      "topic": "Energy",
+      "title": "Delay your coffee a little after waking",
+      "body": "Waiting an hour or two after getting up for your first coffee softens the mid-morning slump and saves the caffeine for when you really need it in training."
+    },
     "estres-suspiro": {
       "topic": "Stress",
       "title": "Physiological sigh to dial it down",
