@@ -58,8 +58,6 @@ pnpm dev                 # React SPA → http://localhost:5173
 
 API + database (local integration): [`docs/superpowers/DEPLOY-LOCAL.md`](docs/superpowers/DEPLOY-LOCAL.md).
 
-Fullstack cloud deployment (Fly.io + Postgres): [`docs/superpowers/DEPLOY-FLY.md`](docs/superpowers/DEPLOY-FLY.md).
-
 Installable offline demo on Windows (local mode, no backend): `pwsh -File scripts/local-demo/setup.ps1`.
 
 ---
