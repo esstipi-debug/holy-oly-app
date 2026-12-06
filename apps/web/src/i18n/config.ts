@@ -2,8 +2,8 @@
  * i18n locale config — the single source of truth for which languages exist, the default,
  * and how a raw BCP-47 tag (navigator / stored choice) maps to one of our supported codes.
  *
- * Decision (owner-signed): `es-419` (neutral "tú") is the global default; `es-AR` (voseo) is a
- * variant overlay that inherits es-419 via fallback; `en` is full. `en-XA` is the QA pseudo-locale.
+ * Decision (owner-signed): `en` is the global default; `es-419` (neutral "tú") and `pt-BR` are
+ * full locales; `es-AR` (voseo) is a variant overlay that inherits es-419 via fallback. `en-XA` is the QA pseudo-locale.
  */
 
 /** User-facing locales. es-AR is auto-detected for AR browsers (not yet a toggle option). */
@@ -15,10 +15,10 @@ export const PSEUDO_LANG = "en-XA";
 export type LangOrPseudo = Lang | typeof PSEUDO_LANG;
 
 /** Global default + ultimate fallback. */
-export const DEFAULT_LANG: Lang = "es-419";
+export const DEFAULT_LANG: Lang = "en";
 
 /** Locales offered in the language toggle. es-AR rides on detection; en-XA is dev/QA only. */
-export const TOGGLE_LANGS: readonly Lang[] = ["es-419", "en", "pt-BR"];
+export const TOGGLE_LANGS: readonly Lang[] = ["en", "es-419", "pt-BR"];
 
 /** Everything i18next is allowed to resolve to. */
 export const SUPPORTED_LANGS: readonly LangOrPseudo[] = ["es-419", "es-AR", "en", "pt-BR", PSEUDO_LANG];

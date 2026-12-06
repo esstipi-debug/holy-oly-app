@@ -1,0 +1,35 @@
+name: Deploy (Fly.io)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+concurrency:
+  group: fly-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check FLY_API_TOKEN secret
+        id: check
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          if [ -z "$FLY_API_TOKEN" ]; then
+            echo "::warning title=Fly.io deploy skipped::FLY_API_TOKEN secret not set. See docs/superpowers/DEPLOY-FLY.md to connect Fly.io."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.configured == 'true'
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+        if: steps.check.outputs.configured == 'true'
+      - name: Deploy to Fly.io
+        if: steps.check.outputs.configured == 'true'
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl deploy --remote-only

@@ -112,6 +112,13 @@ describe("billing config guard (assertBillingProdConfig)", () => {
     expect(() => assertBillingProdConfig()).toThrowError(/MERCADOPAGO_ACCESS_TOKEN/);
   });
 
+  it("does NOT throw in production when BILLING_PROVIDER=disabled (portfolio/demo mode)", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("BILLING_PROVIDER", "disabled");
+
+    expect(() => assertBillingProdConfig()).not.toThrow();
+  });
+
   it("never throws outside production — dev + mock is allowed", () => {
     vi.stubEnv("NODE_ENV", "development");
     vi.stubEnv("BILLING_PROVIDER", "mock");
@@ -147,6 +154,12 @@ describe("checkout mock-fallback gate (mockCheckoutAllowed)", () => {
   it("is not reopened by BILLING_PROVIDER=mock in production", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("BILLING_PROVIDER", "mock");
+    expect(mockCheckoutAllowed()).toBe(false);
+  });
+
+  it("keeps mockCheckoutAllowed() false when BILLING_PROVIDER=disabled in production", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("BILLING_PROVIDER", "disabled");
     expect(mockCheckoutAllowed()).toBe(false);
   });
 });

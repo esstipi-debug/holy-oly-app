@@ -53,6 +53,8 @@ export function demoLoginEnabled(): boolean {
  * checkout unreachable. A visitor browses the real product; they can never write or be charged.
  */
 export async function demoLoginRoutes(app: FastifyInstance): Promise<void> {
+  app.get("/auth/demo/config", async () => ({ enabled: demoLoginEnabled() }));
+
   app.get<{ Querystring: { as?: string } }>(
     "/auth/demo",
     { config: { rateLimit: DEMO_LOGIN_RATE_LIMIT } },

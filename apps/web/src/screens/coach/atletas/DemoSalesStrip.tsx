@@ -29,7 +29,9 @@ export function DemoSalesStrip({ rows }: { rows: RosterRow[] }) {
             {r.cell === "none"
               ? <span style={{ fontFamily: "var(--mono)", fontSize: 9, color: "var(--wl-muted)", border: "1px solid color-mix(in srgb,var(--wl-text) 16%,transparent)", padding: "2px 7px", borderRadius: 99 }}>{t("common:readiness.none")}</span>
               : <Badge tone={r.cell}>{t(`common:readiness.${r.cell}`)}</Badge>}
-            <span style={{ flex: "1 1 60%", fontSize: 12, color: "var(--wl-muted)", lineHeight: 1.35 }}>{ROSTER_HINTS[r.id]}</span>
+            <span style={{ flex: "1 1 60%", fontSize: 12, color: "var(--wl-muted)", lineHeight: 1.35 }}>
+              {t(`rosterHints.${r.id}`, { defaultValue: ROSTER_HINTS[r.id] })}
+            </span>
           </div>
         ))}
       </div>

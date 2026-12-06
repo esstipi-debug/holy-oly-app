@@ -32,18 +32,17 @@ import {
 } from "./mercadopago";
 import { assertBillingProdConfig, billingProvider, mockCheckoutAllowed } from "./config";
 
-const PROVIDER = billingProvider();
-
 const CheckoutBodySchema = z.object({ planId: z.string().optional(), period: z.string().optional() }).optional();
 
 /** Coach billing status, checkout, and provider webhooks (E3–E5). */
 export async function billingRoutes(app: FastifyInstance): Promise<void> {
   // Fail fast: in production, refuse to register billing in mock mode (would charge $0).
   assertBillingProdConfig();
+  const provider = billingProvider();
 
   app.get("/billing/plans", async () => {
     const allPeriods: BillingPeriod[] = [...BillingPeriodSchema.options];
-    const isMp = PROVIDER === "mercadopago" && mercadoPagoConfigured();
+    const isMp = provider === "mercadopago" && mercadoPagoConfigured();
     return {
       plans: COACH_PLANS.map((p) => ({
         id: p.id,
@@ -66,7 +65,7 @@ export async function billingRoutes(app: FastifyInstance): Promise<void> {
   app.get("/billing/status", async (req, reply) => {
     const coachId = requireCoach(req, reply);
     if (!coachId) return;
-    const sub = await ensureCoachSubscription(prisma, coachId, PROVIDER);
+    const sub = await ensureCoachSubscription(prisma, coachId, provider);
     return {
       provider: sub.provider,
       status: sub.status,
@@ -83,10 +82,10 @@ export async function billingRoutes(app: FastifyInstance): Promise<void> {
     const body = CheckoutBodySchema.parse(req.body ?? {});
     const planId = parseCheckoutPlanId(body?.planId ?? "coach");
     const period = parseCheckoutPeriod(body?.period); // defaults to "semiannual" (pushed option)
-    await ensureCoachSubscription(prisma, coachId, PROVIDER);
+    await ensureCoachSubscription(prisma, coachId, provider);
     const origin = appOrigin();
 
-    if (PROVIDER === "mercadopago" && mercadoPagoConfigured()) {
+    if (provider === "mercadopago" && mercadoPagoConfigured()) {
       const coach = await prisma.coach.findUnique({
         where: { id: coachId },
         include: { user: { select: { email: true } } },
@@ -124,7 +123,11 @@ export async function billingRoutes(app: FastifyInstance): Promise<void> {
   });
 
   app.post("/billing/webhook", async (req, reply) => {
-    if (PROVIDER === "mercadopago" && mercadoPagoConfigured()) {
+    if (provider === "disabled") {
+      return reply.code(404).send({ error: "not found" });
+    }
+
+    if (provider === "mercadopago" && mercadoPagoConfigured()) {
       const body = req.body as MercadoPagoWebhookNotification;
       const dataId = body?.data?.id;
       const secret = process.env.MERCADOPAGO_WEBHOOK_SECRET ?? "";
@@ -177,7 +180,7 @@ export async function billingRoutes(app: FastifyInstance): Promise<void> {
     const existing = await prisma.webhookEvent.findUnique({ where: { id: evt.id } });
     if (existing) return { ok: true, duplicate: true };
     await prisma.$transaction(async (tx) => {
-      await tx.webhookEvent.create({ data: { id: evt.id, provider: PROVIDER } });
+      await tx.webhookEvent.create({ data: { id: evt.id, provider } });
       await applyMockWebhook(tx, evt);
     });
     return { ok: true };

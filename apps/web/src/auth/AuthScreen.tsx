@@ -4,8 +4,9 @@ import { Trans, useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useAuth } from "./AuthContext";
 import type { Role } from "./authClient";
-import { googleAuthEnabled, googleAuthStart } from "./authClient";
+import { googleAuthEnabled, googleAuthStart, demoLoginEnabled, demoLoginUrl } from "./authClient";
 import { HolyOlyIcon } from "../ui/HolyOlyIcon";
+import { LanguageToggle } from "../i18n/LanguageToggle";
 
 const input: CSSProperties = {
   width: "100%", boxSizing: "border-box", marginTop: 6, padding: "10px 12px", borderRadius: 10,
@@ -43,8 +44,14 @@ export function AuthScreen() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const [googleEnabled, setGoogleEnabled] = useState(false);
-  useEffect(() => { void googleAuthEnabled().then(setGoogleEnabled); }, []);
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [demoEnabled, setDemoEnabled] = useState(false);
+  useEffect(() => {
+    void googleAuthEnabled().then(setGoogleEnabled).catch(() => setGoogleEnabled(false));
+    void demoLoginEnabled().then(setDemoEnabled).catch(() => setDemoEnabled(false));
+  }, []);
+  const [mode, setMode] = useState<"login" | "signup">(() =>
+    searchParams.get("mode") === "signup" ? "signup" : "login",
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -244,6 +251,30 @@ export function AuthScreen() {
           style={{ width: "100%", marginTop: 10, padding: 8, border: 0, background: "transparent", color: "var(--wl-muted)", fontFamily: "var(--mono)", fontSize: 12, cursor: "pointer" }}>
           {mode === "login" ? t("login.switchToSignup") : t("signup.switchToLogin")}
         </button>
+
+        {demoEnabled && (
+          <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid color-mix(in srgb,var(--wl-text) 10%,transparent)" }}>
+            <div style={{ fontFamily: "var(--mono)", fontSize: 10, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--wl-muted)", textAlign: "center", marginBottom: 8 }}>
+              {t("demo.title")}
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <a
+                href={demoLoginUrl("coach")}
+                style={{ flex: 1, textAlign: "center", textDecoration: "none", padding: "9px 10px", borderRadius: 10, border: "1px solid color-mix(in srgb,var(--wl-accent) 45%,transparent)", color: "var(--wl-accent)", fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 13 }}
+              >
+                {t("demo.coach")}
+              </a>
+              <a
+                href={demoLoginUrl("atleta")}
+                style={{ flex: 1, textAlign: "center", textDecoration: "none", padding: "9px 10px", borderRadius: 10, border: "1px solid color-mix(in srgb,var(--wl-text) 18%,transparent)", color: "var(--wl-text)", fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 13 }}
+              >
+                {t("demo.athlete")}
+              </a>
+            </div>
+          </div>
+        )}
+
+        <LanguageToggle style={{ marginTop: 14 }} />
       </form>
     </div>
   );

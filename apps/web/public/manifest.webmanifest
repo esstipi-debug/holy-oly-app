@@ -1,8 +1,8 @@
 {
   "name": "Holy Oly",
   "short_name": "Holy Oly",
-  "description": "Macrociclos de halterofilia — coach ⇄ atleta.",
-  "lang": "es",
+  "description": "Olympic weightlifting macrocycles — coach ⇄ athlete.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
