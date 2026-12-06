@@ -20,6 +20,7 @@ const apps = Object.entries(d.applications);
 const fmtDate = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" }).format(
   d.publishDate,
 );
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
 <Base title={`${d.title} · Holy Oly`} description={d.summary} background="nebula">
@@ -97,6 +98,6 @@ const fmtDate = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric
       )
     }
 
-    <a class="backlink" href="/blog"><Icon name="arrow-left" /> Volver al blog</a>
+    <a class="backlink" href={`${base}/blog/`}><Icon name="arrow-left" /> Volver al blog</a>
   </article>
 </Base>

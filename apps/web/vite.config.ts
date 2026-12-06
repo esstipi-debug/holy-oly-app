@@ -28,6 +28,7 @@ function singlefileHtmlCleanup(): Plugin {
 export default defineConfig(({ mode }) => {
   const singlefile = mode === "singlefile";
   return {
+    base: process.env.VITE_BASE_PATH || "/",
     plugins: [react(), ...(singlefile ? [viteSingleFile(), singlefileHtmlCleanup()] : [])],
     server: { port: 8743 },
     build: {

@@ -7,6 +7,8 @@ interface ImportMetaEnv {
   readonly VITE_API_ENABLED?: string;
   /** "true" → hash routing for the `file://` single-file demo build. See app/routerMode.ts. */
   readonly VITE_HASH_ROUTER?: string;
+  /** Optional URL back to the landing page, shown in DemoRoleBar when deployed alongside apps/landing. */
+  readonly VITE_LANDING_URL?: string;
 }
 interface ImportMeta {
   readonly env: ImportMetaEnv;

@@ -1,0 +1,62 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/configure-pages@v5
+      - run: pnpm install --frozen-lockfile
+      - name: Build landing & science blog
+        env:
+          ASTRO_SITE: "https://esstipi-debug.github.io"
+          ASTRO_BASE: "/holy-oly-app"
+          PUBLIC_APP_URL: "/holy-oly-app/app/"
+          PUBLIC_LEAD_API: ""
+        run: pnpm --filter @holy-oly/landing build
+      - name: Build interactive web app (standalone demo)
+        env:
+          VITE_BASE_PATH: "/holy-oly-app/app/"
+          VITE_HASH_ROUTER: "true"
+          VITE_LANDING_URL: "/holy-oly-app/"
+        run: pnpm --filter @holy-oly/web build
+      - name: Assemble GitHub Pages artifact
+        run: |
+          rm -rf _site
+          cp -r apps/landing/dist _site
+          mkdir -p _site/app
+          cp -r apps/web/dist/. _site/app/
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
