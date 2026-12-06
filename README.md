@@ -25,6 +25,16 @@ Holy Oly connects the **coach** with their **roster** in one place: macrocycle p
 
 ---
 
+## Live Demo (GitHub Pages)
+
+Try the full portfolio showcase directly in your browser (client-side seeded state in `localStorage`, no signup required):
+
+- **Landing & Science Blog:** https://esstipi-debug.github.io/holy-oly-app/ · [Blog](https://esstipi-debug.github.io/holy-oly-app/blog/)
+- **Interactive App (Coach & Athlete Demo):** https://esstipi-debug.github.io/holy-oly-app/app/
+- **Athlete View (zero-friction check-in, guided workout & gamification):** https://esstipi-debug.github.io/holy-oly-app/app/#/atleta
+
+---
+
 ## Why it exists
 
 In weightlifting the problem is not “a lack of data”: it's **too many numbers with no frame**. Holy Oly prioritizes:
@@ -108,5 +118,5 @@ The active product lives in `apps/web` + `apps/api`.
 ---
 
 <p align="center">
-  <sub>Private repo · weightlifting · coach-athlete · mobile-first</sub>
+  <sub>Live demo on GitHub Pages · weightlifting · coach-athlete · mobile-first</sub>
 </p>

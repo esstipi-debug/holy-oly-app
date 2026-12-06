@@ -59,5 +59,11 @@
     "noSimpler": "Sin variantes más simples.",
     "substituteWith": "Sustituir por",
     "noSubstitutes": "Sin sustitutos sugeridos."
+  },
+  "demoBar": {
+    "aria": "Cambiar vista demo",
+    "coach": "Coach",
+    "athlete": "Atleta",
+    "landing": "← Inicio"
   }
 }

@@ -2,6 +2,9 @@
 // Port fiel de docs/marketing/landing-coach.html (fuente histórica, sin tocar) a Astro.
 // Página standalone: define su propio documento completo (no usa Base.astro del blog),
 // porque es un sistema visual propio (dark/gold) distinto del editorial del blog.
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const appUrl = import.meta.env.PUBLIC_APP_URL || `${base}/app/`;
+const leadApi = import.meta.env.PUBLIC_LEAD_API || "";
 ---
 
 <!doctype html>
@@ -377,14 +380,14 @@ footer{ border-top:1px solid var(--hair); padding:32px 0; }
       <span class="mark" id="markSmall"></span>
       <span class="word">HOLY OLY</span>
     </a>
-    <a class="nav-link" href="/blog">Blog</a>
+    <a class="nav-link" href={`${base}/blog/`}>Blog</a>
     <span class="spacer"></span>
     <div class="langsw" role="group" aria-label="Language">
       <button data-lang="es">ES</button>
       <button data-lang="en">EN</button>
       <button data-lang="pt">PT</button>
     </div>
-    <a class="btn btn--primary btn--sm" data-i18n="nav_cta" href="https://holy-oly.onrender.com">Probar gratis</a>
+    <a class="btn btn--primary btn--sm" data-i18n="nav_cta" href={appUrl}>Probar gratis</a>
   </div>
 </header>
 
@@ -398,7 +401,7 @@ footer{ border-top:1px solid var(--hair); padding:32px 0; }
         <h1 data-i18n="hero_h1">Indica la fecha de la competencia. <span class="grad">Holy Oly arma los ciclos</span> para que tu atleta llegue en Peak.</h1>
         <p class="lead" data-i18n="hero_lead">Periodización automática por escuela, carga y estrés de cada atleta, y todo tu equipo en un solo panel. Olvídate de las planillas.</p>
         <div class="cta-row">
-          <a class="btn btn--primary" data-i18n="cta_main" href="https://holy-oly.onrender.com">Crea tu cuenta gratis</a>
+          <a class="btn btn--primary" data-i18n="cta_main" href={appUrl}>Crea tu cuenta gratis</a>
           <a class="btn btn--ghost" data-i18n="cta_secondary" href="#pilares">Ver cómo funciona</a>
         </div>
         <p class="cta-note"><b data-i18n="cta_note_b">Gratis</b><span data-i18n="cta_note">durante la fase de prueba · sin tarjeta</span></p>
@@ -524,7 +527,7 @@ footer{ border-top:1px solid var(--hair); padding:32px 0; }
         <span class="kicker" data-i18n="final_kicker">Beta abierta</span>
         <h2 data-i18n="final_h2">Prueba la versión beta gratis</h2>
         <p class="section-lead" data-i18n="final_lead">Déjanos tu correo y te damos acceso. Arma tu primer ciclo completo hoy mismo, sin instalar nada.</p>
-        <form class="signup" id="leadForm" novalidate>
+        <form class="signup" id="leadForm" data-app-url={appUrl} data-lead-api={leadApi} novalidate>
           <input class="signup__field" type="email" name="email" required autocomplete="email" data-i18n-attr="placeholder" data-i18n="cta_email_ph" placeholder="tu@correo.com" aria-label="Correo electrónico" />
           <input class="signup__field" type="number" name="athletes" required min="1" max="10000" inputmode="numeric" data-i18n-attr="placeholder" data-i18n="cta_athletes_ph" placeholder="¿Cuántos atletas manejas?" aria-label="Cuántos atletas manejas" />
           <select class="signup__field signup__select" id="leadCountry" name="country" required aria-label="País de origen"></select>
@@ -1180,11 +1183,9 @@ var I18N = {
   }
 };
 
-/* ===== Lead capture (landing → API → registro de la app) ===== */
-// POST /leads es público y SIN cookies (CORS abierto), así que la landing puede vivir en otro
-// origen. Apunta estas dos constantes a tu API / app desplegada.
-var LEAD_API = 'https://holy-oly.onrender.com';
-var LEAD_REDIRECT_URL = 'https://holy-oly.onrender.com/login?mode=signup';
+/* ===== Lead capture (landing → API opcional → app) ===== */
+// Si data-lead-api está configurado, envía POST /leads antes de redirigir; en modo estático
+// (GitHub Pages), redirige directo a la app interactiva sin llamadas de red fallidas.
 
 // LatAm primero (luego Australia —mercado prioritario— y otros orígenes comunes). Las etiquetas
 // se localizan con Intl.DisplayNames; el value es el código ISO-3166 alpha-2 que se guarda crudo.
@@ -1213,6 +1214,10 @@ function initLeadForm(){
     if(!form.reportValidity()) return;
     var btn = form.querySelector('button[type="submit"]');
     if(btn){ btn.disabled = true; }
+    var leadApi = form.getAttribute('data-lead-api') || '';
+    var redirectUrl = form.getAttribute('data-app-url') || './app/';
+    var go = function(){ window.location.href = redirectUrl; };
+    if(!leadApi){ go(); return; }
     var payload = {
       email: (form.email.value||'').trim(),
       athletes: parseInt(form.athletes.value, 10),
@@ -1221,9 +1226,8 @@ function initLeadForm(){
     };
     // Fire-and-redirect: keepalive deja que el POST termine durante la navegación; nunca atrapamos
     // al usuario si el API está lento o caído.
-    var go = function(){ window.location.href = LEAD_REDIRECT_URL; };
     try{
-      fetch(LEAD_API + '/leads', {
+      fetch(leadApi + '/leads', {
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body: JSON.stringify(payload),

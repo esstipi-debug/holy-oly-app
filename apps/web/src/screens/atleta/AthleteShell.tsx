@@ -9,6 +9,7 @@ import { NavIcon } from "./primitives";
 // normal build) — keep the two in sync if the icon ever changes.
 import iconUrl from "../../assets/icon.svg";
 import { DemoBanner } from "../../ui/DemoBanner";
+import { DemoRoleBar } from "../../ui/DemoRoleBar";
 import "./atleta.css";
 
 export interface AtletaOutletCtx {
@@ -41,6 +42,7 @@ export function AthleteShell() {
 
   return (
     <div className={`ho-shell wl wl--${skin}`}>
+      <DemoRoleBar />
       <DemoBanner />
       <header className="ho-hobar">
         <img className="ho-hobar__logo" src={iconUrl} alt="" />
