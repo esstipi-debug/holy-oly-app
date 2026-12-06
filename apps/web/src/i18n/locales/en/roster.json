@@ -104,5 +104,15 @@
   "trendDown": "down",
   "trendFlat": "flat",
   "trendAria": "trend {dir} {mag}",
-  "trendTitle": "Δ readiness {delta} vs. previous week"
+  "trendTitle": "Δ readiness {delta} vs. previous week",
+  "rosterHints": {
+    "ds": "Red triage: low HRV and rising load. The case where you prevent an injury before it happens.",
+    "bg": "End-of-block overreach — another alert to read closely before next week.",
+    "mv": "Heading to Nationals: check the macro timeline and recovery during taper.",
+    "sm": "Advanced lifter, loaded near block end — monitor closely without halting.",
+    "cf": "Healthy block with cycle context (opt-in) — the female athlete differentiator.",
+    "ap": "Consistent athlete hitting sessions — the 'all green' baseline.",
+    "tl": "No data yet — the honest empty state (appears once HRV/load is logged).",
+    "kv": "The demo athlete: a full year of data + guided workout + victory celebration."
+  }
 }

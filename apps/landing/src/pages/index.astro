@@ -8,12 +8,12 @@ const leadApi = import.meta.env.PUBLIC_LEAD_API || "";
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title data-i18n="meta_title">Holy Oly — Periodización para coaches de levantamiento</title>
-<meta name="description" data-i18n-attr="content" data-i18n="meta_desc" content="Indica la fecha de la competencia y Holy Oly arma los ciclos para que tu atleta llegue en Peak. Periodización automática, carga y estrés de cada atleta, todo tu equipo en un panel." />
+<title data-i18n="meta_title">Holy Oly — Periodization for Olympic weightlifting coaches</title>
+<meta name="description" data-i18n-attr="content" data-i18n="meta_desc" content="Pick the competition date and Holy Oly builds the cycles so your athlete peaks on time. Automatic periodization, load and stress per athlete, your whole team in one view." />
 <meta name="theme-color" content="#0A0B0E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1214,9 +1214,11 @@ function initLeadForm(){
     if(!form.reportValidity()) return;
     var btn = form.querySelector('button[type="submit"]');
     if(btn){ btn.disabled = true; }
-    var leadApi = form.getAttribute('data-lead-api') || '';
+    var leadApi = (form.getAttribute('data-lead-api') || '').replace(/\/$/, '');
     var redirectUrl = form.getAttribute('data-app-url') || './app/';
-    var go = function(){ window.location.href = redirectUrl; };
+    var go = function(){
+      window.location.href = leadApi ? (leadApi + '/login?mode=signup') : redirectUrl;
+    };
     if(!leadApi){ go(); return; }
     var payload = {
       email: (form.email.value||'').trim(),
@@ -1260,8 +1262,7 @@ function setLang(lang){
 (function initLang(){
   var saved=null;
   try{ saved = localStorage.getItem('holyoly-lang'); }catch(e){}
-  var nav = (navigator.language || navigator.userLanguage || 'es').toLowerCase();
-  var auto = saved || (nav.indexOf('pt')===0 ? 'pt' : nav.indexOf('en')===0 ? 'en' : 'es');
+  var auto = saved || 'en';
   setLang(auto);
   fillDiscs();
   document.querySelectorAll('.langsw button').forEach(function(b){

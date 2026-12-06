@@ -17,6 +17,7 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY packages/core/package.json packages/core/package.json
 COPY apps/api/package.json apps/api/package.json
 COPY apps/web/package.json apps/web/package.json
+COPY apps/landing/package.json apps/landing/package.json
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm --filter @holy-oly/api exec prisma generate \

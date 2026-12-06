@@ -30,8 +30,8 @@ jobs:
         env:
           ASTRO_SITE: "https://esstipi-debug.github.io"
           ASTRO_BASE: "/holy-oly-app"
-          PUBLIC_APP_URL: "/holy-oly-app/app/"
-          PUBLIC_LEAD_API: ""
+          PUBLIC_APP_URL: ${{ vars.FLY_APP_URL || '/holy-oly-app/app/' }}
+          PUBLIC_LEAD_API: ${{ vars.FLY_APP_URL || '' }}
         run: pnpm --filter @holy-oly/landing build
       - name: Build interactive web app (standalone demo)
         env:

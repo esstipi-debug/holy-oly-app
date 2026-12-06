@@ -65,5 +65,12 @@
     "coach": "Coach",
     "athlete": "Athlete",
     "landing": "← Home"
+  },
+  "demoBanner": {
+    "text": "🔒 DEMO MODE · read-only — live product with seeded data.",
+    "switchToAthlete": "Switch to Athlete",
+    "switchToCoach": "Switch to Coach",
+    "signupCta": "Create free account",
+    "readOnlyToast": "Demo mode: read-only — create an account to edit."
   }
 }

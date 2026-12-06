@@ -75,12 +75,12 @@ describe("htmlLangFor", () => {
 });
 
 describe("locale constants", () => {
-  test("the global default is neutral Latin-American Spanish", () => {
-    expect(DEFAULT_LANG).toBe("es-419");
+  test("the global default is English", () => {
+    expect(DEFAULT_LANG).toBe("en");
   });
 
   test("the toggle exposes the three base languages (es-AR is auto-detected)", () => {
-    expect(TOGGLE_LANGS).toEqual(["es-419", "en", "pt-BR"]);
+    expect(TOGGLE_LANGS).toEqual(["en", "es-419", "pt-BR"]);
   });
 
   test("every supported user locale has a human label", () => {

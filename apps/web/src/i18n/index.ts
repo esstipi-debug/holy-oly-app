@@ -55,7 +55,7 @@ void i18n
   .use(initReactI18next)
   .init({
     fallbackLng: {
-      "es-AR": ["es-419"],
+      "es-AR": ["es-419", DEFAULT_LANG],
       "en-XA": ["en"],
       default: [DEFAULT_LANG],
     },
@@ -68,7 +68,8 @@ void i18n
     interpolation: { escapeValue: false }, // React already escapes; double-escaping mangles ICU
     detection: {
       // `?lng=en-XA` activates the QA pseudo-locale; `?lng=en` / `?lng=es-419` force a language.
-      order: ["querystring", "localStorage", "navigator"],
+      // Browser navigator language is omitted so first-time visitors always land on English.
+      order: ["querystring", "localStorage"],
       lookupQuerystring: "lng",
       lookupLocalStorage: STORAGE_KEY,
       caches: ["localStorage"],

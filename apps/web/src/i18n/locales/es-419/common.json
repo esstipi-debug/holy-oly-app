@@ -65,5 +65,12 @@
     "coach": "Coach",
     "athlete": "Atleta",
     "landing": "← Inicio"
+  },
+  "demoBanner": {
+    "text": "🔒 MODO DEMO · solo lectura — estás en el producto real, con datos de ejemplo.",
+    "switchToAthlete": "Ver como Atleta",
+    "switchToCoach": "Ver como Coach",
+    "signupCta": "Crear mi cuenta gratis",
+    "readOnlyToast": "Modo demo: solo lectura — crea tu cuenta para editar."
   }
 }

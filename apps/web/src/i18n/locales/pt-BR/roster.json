@@ -104,5 +104,15 @@
   "trendDown": "descendo",
   "trendFlat": "estável",
   "trendAria": "tendência {dir} {mag}",
-  "trendTitle": "Δ readiness {delta} vs. semana anterior"
+  "trendTitle": "Δ readiness {delta} vs. semana anterior",
+  "rosterHints": {
+    "ds": "Triagem em vermelho: HRV baixa e carga alta. O caso em que você freia uma lesão antes de acontecer.",
+    "bg": "Sobrecarga no fim do bloco — outro alerta para ler com atenção antes da próxima semana.",
+    "mv": "Rumo ao Nacional: veja a linha do macro e a recuperação no taper.",
+    "sm": "Avançada, um pouco carregada no fim do bloco — para vigiar sem parar.",
+    "cf": "Bloco saudável, com contexto de ciclo (opt-in) — o diferencial feminino.",
+    "ap": "Atleta consistente que cumpre o plano — o caso 'tudo no verde'.",
+    "tl": "Sem dados ainda — o estado vazio honesto (aparece ao registrar HRV/carga).",
+    "kv": "O atleta demo: um ano de dados + treino guiado + tela de vitória."
+  }
 }

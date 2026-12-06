@@ -27,7 +27,7 @@ describe("useLocale", () => {
 
   test("exposes the toggle language list", () => {
     const { result } = renderHook(() => useLocale(), { wrapper });
-    expect(result.current.languages).toEqual(["es-419", "en", "pt-BR"]);
+    expect(result.current.languages).toEqual(["en", "es-419", "pt-BR"]);
   });
 
   test("the pseudo-locale never yields an invalid selector value", async () => {

@@ -88,3 +88,14 @@ export function googleAuthStart(params: { intent: "login" | "signup"; role?: Rol
 export function completeGoogleSignup(role: Role, name?: string, acceptTerms?: boolean, sexo?: "M" | "F", weightKg?: number): Promise<void> {
   return authPost("/auth/google/complete", { role, name, acceptTerms: acceptTerms === true, sexo, weightKg });
 }
+
+export async function demoLoginEnabled(): Promise<boolean> {
+  const res = await fetch(`${BASE}/auth/demo/config`, { credentials: "include" });
+  if (!res.ok) return false;
+  const body = (await res.json()) as { enabled?: boolean };
+  return body.enabled === true;
+}
+
+export function demoLoginUrl(role: Role): string {
+  return `${BASE}/auth/demo?as=${role}`;
+}

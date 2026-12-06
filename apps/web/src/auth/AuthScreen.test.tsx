@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import i18n from "../i18n";
-import type { AuthUser } from "./authClient";
+import { demoLoginEnabled, type AuthUser } from "./authClient";
 
 // authErrorMessage now takes the auth `t`; test-setup preloads "auth" in es-419 (neutral "tú").
 const t = i18n.getFixedT("es-419", "auth");
@@ -11,7 +11,11 @@ const t = i18n.getFixedT("es-419", "auth");
 // El CTA de Google no es el sujeto de estos tests.
 vi.mock("./authClient", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./authClient")>();
-  return { ...actual, googleAuthEnabled: vi.fn(async () => false) };
+  return {
+    ...actual,
+    googleAuthEnabled: vi.fn(async () => false),
+    demoLoginEnabled: vi.fn(async () => false),
+  };
 });
 
 // W8: useAuth inyectable (patrón de home.onboarding.test.tsx). AuthScreen sólo lee user/loading
@@ -145,6 +149,15 @@ describe("AuthScreen", () => {
     await waitFor(() => expect(spy).toHaveBeenCalled());
     expect(spy).toHaveBeenCalledWith("a@b.com", "lawful-pass-9", "atleta", undefined, "", true, "F", undefined);
     await act(async () => {});
+  });
+
+  it("cuando demoLoginEnabled es true muestra los accesos a Demo Coach y Demo Atleta", async () => {
+    vi.mocked(demoLoginEnabled).mockResolvedValueOnce(true);
+    renderLogin();
+    const coachDemo = await screen.findByRole("link", { name: "Demo Coach" });
+    const atletaDemo = await screen.findByRole("link", { name: "Demo Atleta" });
+    expect(coachDemo).toHaveAttribute("href", "/auth/demo?as=coach");
+    expect(atletaDemo).toHaveAttribute("href", "/auth/demo?as=atleta");
   });
 });
 

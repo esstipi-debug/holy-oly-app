@@ -68,6 +68,7 @@ export function missingBillingProdConfig(): string[] {
  */
 export function assertBillingProdConfig(): void {
   if (!isProduction()) return;
+  if (billingProvider() === "disabled") return;
 
   const missing = missingBillingProdConfig();
   if (missing.length === 0) return;
