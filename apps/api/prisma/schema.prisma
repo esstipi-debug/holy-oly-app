@@ -384,6 +384,7 @@ model SessionActual {
   id          String   @id @default(uuid())
   athleteId   String
   athlete     Athlete  @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+  cycleOrdinal Int     @default(0) // 0 = active cycle; 1..N = archived MacroHistory.ordinal
   week        Int
   sessionIdx  Int
   order       Int
@@ -396,8 +397,9 @@ model SessionActual {
   doneAt      String?
   sets        Json?
 
-  @@unique([athleteId, week, sessionIdx, order])
+  @@unique([athleteId, cycleOrdinal, week, sessionIdx, order])
   @@index([athleteId, week])
+  @@index([athleteId, cycleOrdinal, week])
 }
 
 /// One prescribed exercise of an athlete's plan (SP2). Coach-owned; the athlete is read-only.

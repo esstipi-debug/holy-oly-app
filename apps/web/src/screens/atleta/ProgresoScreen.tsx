@@ -102,30 +102,36 @@ export function ProgresoScreen({ client = meClient }: { client?: MeClient } = {}
   // Slides de señales: sólo con serie (el hero/stats son semanales). Peso es condicional.
   const signalSlides: CarouselSlide[] = [];
   if (series) {
-    signalSlides.push({
-      key: "carga",
-      node: (
-        <SignalCard name={t("progSignalCargaName")} sub={t("progSignalCargaSub")} display={cargaDisplay(series, t)} explain={EXPLAIN.carga}>
-          {chart("carga", <LoadChart series={series} bare />)}
-        </SignalCard>
-      ),
-    });
-    signalSlides.push({
-      key: "recuperacion",
-      node: (
-        <SignalCard name={t("progSignalRecuperacionName")} sub={t("progSignalRecuperacionSub")} display={recuperacionDisplay(series, t)} explain={EXPLAIN.recuperacion}>
-          {chart("recuperacion", <RecoveryChart series={series} bare />)}
-        </SignalCard>
-      ),
-    });
-    signalSlides.push({
-      key: "bienestar",
-      node: (
-        <SignalCard name={t("progSignalBienestarName")} sub={t("progSignalBienestarSub")} display={bienestarDisplay(series, t)} explain={EXPLAIN.bienestar}>
-          {chart("bienestar", <WellnessChart series={series} bare />)}
-        </SignalCard>
-      ),
-    });
+    if (series.acute.some((v) => v > 0) || series.hrv.length > 0) {
+      signalSlides.push({
+        key: "carga",
+        node: (
+          <SignalCard name={t("progSignalCargaName")} sub={t("progSignalCargaSub")} display={cargaDisplay(series, t)} explain={EXPLAIN.carga}>
+            {chart("carga", <LoadChart series={series} bare />)}
+          </SignalCard>
+        ),
+      });
+    }
+    if (series.hrv.length > 0 && series.hrvBase > 0) {
+      signalSlides.push({
+        key: "recuperacion",
+        node: (
+          <SignalCard name={t("progSignalRecuperacionName")} sub={t("progSignalRecuperacionSub")} display={recuperacionDisplay(series, t)} explain={EXPLAIN.recuperacion}>
+            {chart("recuperacion", <RecoveryChart series={series} bare />)}
+          </SignalCard>
+        ),
+      });
+    }
+    if (series.wellness.length > 0) {
+      signalSlides.push({
+        key: "bienestar",
+        node: (
+          <SignalCard name={t("progSignalBienestarName")} sub={t("progSignalBienestarSub")} display={bienestarDisplay(series, t)} explain={EXPLAIN.bienestar}>
+            {chart("bienestar", <WellnessChart series={series} bare />)}
+          </SignalCard>
+        ),
+      });
+    }
     const peso = pesoDisplay(series, t);
     if (peso) {
       signalSlides.push({

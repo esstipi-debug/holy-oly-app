@@ -7,6 +7,6 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "node",
-    exclude: ["**/node_modules/**", "**/dist/**", "**/*.int.test.ts", "**/e2e/**"],
+    exclude: ["**/node_modules/**", "**/dist/**", "**/*.int.test.ts", "**/*.virgin.test.ts", "**/e2e/**"],
   },
 });

@@ -38,7 +38,7 @@ export function OnboardingCard({ title, steps, storageKey, storage = window.loca
       <section
         aria-label={t("onboarding.guideLabel")}
         data-testid="onboarding-card"
-        style={{ position: "fixed", left: "50%", transform: "translateX(-50%)", bottom: 16, width: "min(92vw, 400px)", zIndex: 50, background: "var(--wl-surface)", border: "1px solid color-mix(in srgb,var(--wl-text) 12%,transparent)", borderRadius: 12, padding: "14px 16px", boxShadow: "0 10px 30px rgba(0,0,0,.45)" }}
+        style={{ position: "fixed", left: "50%", transform: "translateX(-50%)", bottom: "calc(72px + env(safe-area-inset-bottom, 0px))", width: "min(92vw, 400px)", zIndex: 15, background: "var(--wl-surface)", border: "1px solid color-mix(in srgb,var(--wl-text) 12%,transparent)", borderRadius: 12, padding: "14px 16px", boxShadow: "0 10px 30px rgba(0,0,0,.45)" }}
       >
         <div style={{ fontFamily: "var(--wl-display)", fontSize: 11, letterSpacing: ".18em", textTransform: "uppercase", color: "var(--wl-muted)" }}>{t("onboarding.eyebrow")}</div>
         <div style={{ fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 17, margin: "4px 0 10px", lineHeight: 1.05 }}>{t(title)}</div>

@@ -39,11 +39,18 @@ async function main(): Promise<void> {
   console.log(`[verify] Postgres up on :${PORT}`);
 
   const env = { ...process.env, DATABASE_URL: URL };
+  const virginUrl = `postgresql://holyoly:holyoly@localhost:${PORT}/holyoly_virgin?schema=public`;
+  const virginEnv = { ...process.env, DATABASE_URL: virginUrl };
   try {
     run("pnpm exec prisma migrate deploy", env);
     run("pnpm exec tsx prisma/seed.ts", env);
     run("pnpm exec vitest run --config vitest.int.config.ts", env);
-    console.log("\n✅ Fase 1 verified against a real Postgres (embedded).");
+
+    await pg.createDatabase("holyoly_virgin");
+    run("pnpm exec prisma migrate deploy", virginEnv);
+    run("pnpm exec vitest run --config vitest.virgin.config.ts", virginEnv);
+
+    console.log("\n✅ Seeded + Virgin Postgres verified.");
   } finally {
     await pg.stop();
     rmSync(DATA_DIR, { recursive: true, force: true });

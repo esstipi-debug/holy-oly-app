@@ -8,7 +8,7 @@
  * Coach-visible y atleta-visible: es la constancia del propio atleta. NO es una señal de estado
  * (jamás entra al semáforo / readiness) y NO carga RM/RPE como métrica de juicio.
  */
-import type { MacroHistoryEntry, MacroHistoryRow, MacroHistoryView, Macrocycle, Plan, RM } from "../types";
+import type { MacroHistoryEntry, MacroHistoryRow, MacroHistoryView, Macrocycle, Plan, RM, SessionActual, SessionRegistro } from "../types";
 import { MACROCYCLES } from "../data/macrocycles";
 import { sessionsPerWeekFor } from "./recipeGen";
 import { RM_LIFTS } from "./rm";
@@ -43,6 +43,69 @@ function addDaysIso(iso: string, days: number): string {
 }
 function totalWeeksOf(macro: Macrocycle): number {
   return macro.phaseProfile[macro.phaseProfile.length - 1]?.weeks[1] ?? 12;
+}
+
+export interface CloseCycleInput {
+  prevPlan: Pick<Plan, "macroId" | "startDate" | "rms">;
+  prescribedSessions: readonly { week: number; sessionIdx: number }[];
+  activeActuals: readonly Pick<SessionActual, "week" | "sessionIdx" | "done" | "doneAt" | "sets">[];
+  registros: readonly Pick<SessionRegistro, "week" | "sessionIdx" | "fecha" | "estado">[];
+  nextOrdinal: number;
+  today: string;
+}
+
+/**
+ * Pure closed-cycle summary builder shared by Postgres (repo.ts) and offline (LocalRepository / LocalMeClient).
+ * Returns null if sessionsDone === 0 (never archives an untouched cycle as 0/N).
+ */
+export function buildClosedCycleRow(input: CloseCycleInput): MacroHistoryRow | null {
+  const doneKeys = new Set<string>();
+  const dates: string[] = [];
+
+  for (const a of input.activeActuals) {
+    const isDone = a.done || (a.sets?.some((s) => s.done) ?? false);
+    if (isDone) {
+      doneKeys.add(`${a.week}-${a.sessionIdx}`);
+      if (a.doneAt) dates.push(a.doneAt);
+    }
+  }
+  for (const r of input.registros) {
+    if (r.estado !== "anulado") {
+      doneKeys.add(`${r.week}-${r.sessionIdx}`);
+      if (r.fecha) dates.push(r.fecha);
+    }
+  }
+
+  const sessionsDone = doneKeys.size;
+  if (sessionsDone === 0) return null;
+
+  const macro = MACROCYCLES.find((m) => m.id === input.prevPlan.macroId);
+  const prescribedKeys = new Set<string>();
+  let maxPrescribedWeek = 0;
+  for (const p of input.prescribedSessions) {
+    prescribedKeys.add(`${p.week}-${p.sessionIdx}`);
+    if (p.week > maxPrescribedWeek) maxPrescribedWeek = p.week;
+  }
+
+  const naturalWeeks = macro ? totalWeeksOf(macro) : 12;
+  const weeks = Math.min(104, Math.max(1, maxPrescribedWeek || naturalWeeks));
+  const fallbackTotal = weeks * (macro ? sessionsPerWeekFor(macro) : 5);
+  const sessionsTotal = Math.max(sessionsDone, prescribedKeys.size > 0 ? prescribedKeys.size : fallbackTotal);
+
+  dates.sort();
+  const startDate = input.prevPlan.startDate ?? dates[0] ?? input.today;
+  const endDate = input.today >= startDate ? input.today : startDate;
+
+  return {
+    macroId: input.prevPlan.macroId,
+    ordinal: input.nextOrdinal,
+    startDate,
+    endDate,
+    weeks,
+    sessionsDone,
+    sessionsTotal,
+    rmEnd: input.prevPlan.rms,
+  };
 }
 
 /** Un ciclo a cerrar: qué macro y con qué adherencia se entrenó (rmEnd opcional al cerrar). */

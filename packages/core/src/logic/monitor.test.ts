@@ -7,7 +7,8 @@ import {
   weightBandState, imrStateForWeekSafe,
 } from "./monitor";
 import type { CellState } from "./monitor";
-import type { MonitorSeries } from "../types";
+import { deriveSeriesFromLogs } from "./deriveSeries";
+import type { DayLog, MonitorSeries, SessionActual } from "../types";
 import { MACROCYCLES } from "../data/macrocycles";
 
 // Mara — real arrays from _mockup/coach.html (the seed's reference athlete)
@@ -133,5 +134,65 @@ describe("imr-to-fase adapter", () => {
     expect(imrStateForWeek(75, ruso, 1)).toBe("warn");  // band[1]+3 → warn
     expect(imrStateForWeek(63, ruso, 1)).toBe("ok");    // exactly band[0]-2 → not <, ok
     expect(imrStateForWeek(62, ruso, 1)).toBe("warn");  // band[0]-3 → warn
+  });
+});
+
+describe("deriveSeriesFromLogs", () => {
+  it("returns undefined when dayLogs and done actuals are both empty", () => {
+    expect(deriveSeriesFromLogs({ dayLogs: [], actuals: [] })).toBeUndefined();
+    expect(
+      deriveSeriesFromLogs({
+        dayLogs: [],
+        actuals: [{ week: 1, sessionIdx: 0, order: 0, movementId: "arranque", done: false }],
+      }),
+    ).toBeUndefined();
+  });
+
+  it("derives honest wellness, load, bodyweight across leap year without inventing HRV/RHR/RPE", () => {
+    const dayLogs: DayLog[] = [
+      { date: "2028-02-28", fatiga: 2, dolor: 1, estres: 2, humor: 5, motivacion: 5, sueno: 4, weight: 63.4 },
+      { date: "2028-02-29", fatiga: 1, dolor: 1, estres: 1, humor: 5, motivacion: 5, sueno: 5, weight: 63.2 },
+    ];
+    const actuals: SessionActual[] = [
+      {
+        week: 1,
+        sessionIdx: 0,
+        order: 0,
+        cycleOrdinal: 1,
+        movementId: "arranque",
+        done: true,
+        doneAt: "2028-02-29",
+        sets: [{ kg: 70, reps: 2, done: true }, { kg: 75, reps: 2, done: true }],
+      },
+    ];
+    const s = deriveSeriesFromLogs({ dayLogs, actuals, weightBand: [61, 64] });
+    expect(s).toBeDefined();
+    expect(s!.weeks).toBe(1);
+    expect(s!.hrv).toEqual([]);
+    expect(s!.hrvBase).toBe(0);
+    expect(s!.rhr).toEqual([]);
+    expect(s!.rhrBase).toBe(0);
+    expect(s!.imr).toEqual([]);
+    expect(s!.rpe).toBeUndefined();
+    expect(s!.acute).toEqual([Math.round((70 * 2 + 75 * 2) / 50)]);
+    expect(s!.bodyweight).toEqual([63.3]);
+    expect(s!.weightBand).toEqual([61, 64]);
+    expect(s!.wellness[0]).toBeGreaterThanOrEqual(80);
+    expect(s!.recovery).toEqual(s!.wellness);
+    expect(rosterStatus(s)).toBe("ok");
+  });
+
+  it("degrades recovery to none if only workouts exist without check-ins", () => {
+    const s = deriveSeriesFromLogs({
+      dayLogs: [],
+      actuals: [
+        { week: 1, sessionIdx: 0, order: 0, movementId: "sentadilla", done: true, actualKg: 100, actualReps: 5, doneAt: "2028-02-29" },
+      ],
+    });
+    expect(s).toBeDefined();
+    expect(s!.acute).toEqual([10]);
+    expect(s!.wellness).toEqual([]);
+    expect(s!.recovery).toEqual([]);
+    expect(rosterStatus(s)).toBe("none");
   });
 });

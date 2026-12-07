@@ -31,7 +31,8 @@ export async function meRoutes(app: FastifyInstance): Promise<void> {
     if (!athleteId) return;
     const s = await repo.getSeries(prisma, athleteId);
     if (!s) return reply.code(404).send({ error: "no series" });
-    return s;
+    const { rpe: _dropRpe, ...athleteSafe } = s;
+    return athleteSafe;
   });
 
   app.get<{ Querystring: { date?: string } }>("/me/daylog", async (req, reply) => {

@@ -439,6 +439,7 @@ export const SessionActualSchema = z.object({
   week: z.number().int(),
   sessionIdx: z.number().int(),
   order: z.number().int(),
+  cycleOrdinal: z.number().int().nonnegative().optional(),
   movementId: z.string(),
   prescribedMovementId: z.string().optional(),
   done: z.boolean(),

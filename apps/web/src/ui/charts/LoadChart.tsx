@@ -14,7 +14,7 @@ export function LoadChart({ series, onPointClick, title, sub, explain, bare }: {
   const mx = Math.max(...acute, 1) * 1.1;
   const y = (v: number) => top + (1 - v / mx) * (bot - top);
   const x = (w: number) => 12 + (weeks <= 1 ? 0 : (w - 1) / (weeks - 1)) * (W - 24);
-  const bw = ((W - 24) / weeks) * 0.6;
+  const bw = ((W - 24) / Math.max(weeks, 1)) * 0.6;
   const maxAcute = Math.max(...acute);
 
   return (

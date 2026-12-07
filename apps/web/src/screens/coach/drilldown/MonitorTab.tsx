@@ -18,7 +18,10 @@ type Props = {
  *  atleta. Empty-state honesto cuando aún no hay monitoreo. */
 export function MonitorTab({ series, macro, onPointClick }: Props) {
   const { t } = useTranslation("coach");
-  if (!series) {
+  const hasLoad = Boolean(series && series.acute.some((v) => v > 0));
+  const hasImr = Boolean(series && macro && series.imr.length > 0);
+  const hasWeight = Boolean(series?.bodyweight && series.bodyweight.length > 0);
+  if (!series || (!hasLoad && !hasImr && !hasWeight)) {
     return (
       <div style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--wl-muted)", margin: "16px 0" }}>
         {t("monitorEmpty")}
@@ -27,10 +30,10 @@ export function MonitorTab({ series, macro, onPointClick }: Props) {
   }
   return (
     <div style={{ display: "grid", gap: 12 }}>
-      <AcwrChart series={series} onPointClick={onPointClick} />
-      <LoadChart series={series} onPointClick={onPointClick} />
-      {macro && <ImrFaseChart series={series} macro={macro} onPointClick={onPointClick} />}
-      {series.bodyweight && series.bodyweight.length > 0 && <WeightChart series={series} onPointClick={onPointClick} />}
+      {hasLoad && <AcwrChart series={series} onPointClick={onPointClick} />}
+      {hasLoad && <LoadChart series={series} onPointClick={onPointClick} />}
+      {hasImr && macro && <ImrFaseChart series={series} macro={macro} onPointClick={onPointClick} />}
+      {hasWeight && <WeightChart series={series} onPointClick={onPointClick} />}
     </div>
   );
 }

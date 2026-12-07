@@ -55,6 +55,19 @@ export function buildMePlanView(
     currentPhaseObj = phaseForWeek(macro, currentWeek);
   }
 
+  const comps = plan.comps
+    .filter((c) => {
+      if (plan.startDate != null && c.date != null) return c.date >= plan.startDate;
+      return c.week >= 1 && c.week <= totalWeeks;
+    })
+    .map((c) => ({
+      name: c.name,
+      week:
+        plan.startDate != null && c.date != null
+          ? Math.min(totalWeeks, Math.max(1, availableWeeksToComp(plan.startDate, c.date)))
+          : c.week,
+    }));
+
   return {
     athlete,
     plan: {
@@ -70,7 +83,7 @@ export function buildMePlanView(
       // (both imrPct[1]) — `imr` is the legacy ribbon field, `imrHi` reads as a pair with imrLo.
       // volRel/focus also power the sheet. All athlete-safe: intensity %, never RPE.
       phases,
-      comps: plan.comps.map((c) => ({ name: c.name, week: c.week })),
+      comps,
     },
   };
 }

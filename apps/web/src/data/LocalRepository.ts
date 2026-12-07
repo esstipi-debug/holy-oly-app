@@ -12,10 +12,11 @@ import {
   MACROCYCLES, ALL_RECIPES, instantiatePrescription, buildSessionViews, defaultStartDate, planHeat,
   prCandidates, RM_LIFTS, lutealNow, redactCycle, buildDailyView, DAILY_WINDOW_WEEKS, prilepinPreviewWeek, planNeedsRm,
   competenciaForPico, coachStreakRisk, buildAdaptivePlan, effectiveTotalWeeks, availableWeeksToComp,
-  weekIndexUnclamped, reinstantiableWeeks, dayLayoutFor, barKgForSexo, mergeActuals,
+  weekIndexUnclamped, reinstantiableWeeks, dayLayoutFor, barKgForSexo, mergeActuals, deriveSeriesFromLogs,
 } from "@holy-oly/core";
 import { JsonStore } from "./storage";
 import { KEYS } from "./keys";
+import { archiveAndResetLocalCycle, isActiveActual } from "./localCycleArchive";
 import { SEED_ROSTER, SEED_SERIES, SEED_CYCLE, SEED_MEDALS, SEED_COMPS, SEED_VERSION, SEED_PLAN_INPUTS, makeDayLogYear, makeMacroHistory } from "./seeds";
 
 /** Acople persistido en el demo offline (espejo de CompetitionEntry del API). */
@@ -135,8 +136,8 @@ export class LocalRepository implements Repository {
           parsedLogs.set(raw, dayLogs);
         }
       }
-      const series = MonitorSeriesSchema.safeParse(this.s.getOptional<unknown>(KEYS.series(a.id)));
-      const risk = coachStreakRisk(dayLogs, series.success ? series.data : undefined, today);
+      const series = await this.getSeries(a.id);
+      const risk = coachStreakRisk(dayLogs, series, today);
       if (risk) out[a.id] = risk;
     }
     return out;
@@ -150,18 +151,30 @@ export class LocalRepository implements Repository {
     return (await this.getRoster()).find((a) => a.id === id);
   }
   async getSeries(id: string): Promise<MonitorSeries | undefined> {
-    const r = MonitorSeriesSchema.safeParse(this.s.getOptional<unknown>(KEYS.series(id)));
-    return r.success ? r.data : undefined;
+    const raw = this.s.getOptional<unknown>(KEYS.series(id));
+    if (raw !== undefined) {
+      const r = MonitorSeriesSchema.safeParse(raw);
+      return r.success ? r.data : undefined;
+    }
+    const dl = DayLogsSchema.safeParse(this.s.getOptional<unknown>(KEYS.dayLog(id)));
+    const sa = SessionActualsSchema.safeParse(this.s.getOptional<unknown>(KEYS.sessionActuals(id)));
+    return deriveSeriesFromLogs({
+      dayLogs: dl.success ? dl.data : [],
+      actuals: sa.success ? sa.data : [],
+    });
   }
   async getPlan(id: string): Promise<Plan | undefined> {
     const r = PlanSchema.safeParse(this.s.getOptional<unknown>(KEYS.plan(id)));
     return r.success ? r.data : undefined;
   }
   async savePlan(plan: Plan): Promise<void> {
-    this.s.set(KEYS.plan(plan.atletaId), plan);
+    const setAt = new Date().toISOString().slice(0, 10);
+    archiveAndResetLocalCycle(this.s, plan.atletaId, setAt);
+
     const macro = MACROCYCLES.find((m) => m.id === plan.macroId);
     const storedComps = await this.getComps(plan.atletaId);
     const comps = storedComps.length > 0 ? storedComps : plan.comps;
+    this.s.set(KEYS.plan(plan.atletaId), { ...plan, comps });
     const compWeeks = this.compWeeksFor(plan.startDate, comps);
     const totalWeeks = macro ? effectiveTotalWeeks(macro, compWeeks) : 0;
     const phasePlan = macro ? buildAdaptivePlan(macro, compWeeks) : [];
@@ -173,10 +186,6 @@ export class LocalRepository implements Repository {
         }))
       : [];
     this.s.set(KEYS.prescription(plan.atletaId), rows);
-    // SP5: cada asignación fija los 4 RMs → baseline del historial (mirror del API).
-    // setAt = HOY (la fecha del acto de fijarlos, no el startDate — que con anclaje por compe
-    // cae en el pasado y retro-fechar mostraría falso-stale sobre RMs recién tipeados).
-    const setAt = new Date().toISOString().slice(0, 10);
     this.appendRmUpdates(plan.atletaId, RM_LIFTS.map((lift) => ({ lift, kg: plan.rms[lift], setAt, reason: "assign" as const })));
   }
   async getMedals(id: string): Promise<Medal[]> {
@@ -192,11 +201,17 @@ export class LocalRepository implements Repository {
   }
   async setComps(id: string, comps: Competencia[]): Promise<void> {
     this.s.set(KEYS.comps(id), comps);
-    // Mirror backend reperiodizeFuture (invariante D8): rewrite ONLY strictly future unprotected weeks.
     const plan = await this.getPlan(id);
-    if (!plan || !plan.startDate) return;
+    if (!plan) return;
+    if (!plan.startDate) {
+      this.s.set(KEYS.plan(id), { ...plan, comps });
+      return;
+    }
     const macro = MACROCYCLES.find((m) => m.id === plan.macroId);
-    if (!macro) return;
+    if (!macro) {
+      this.s.set(KEYS.plan(id), { ...plan, comps });
+      return;
+    }
     const today = new Date().toISOString().slice(0, 10);
     const compWeeks = this.compWeeksFor(plan.startDate, comps);
     const totalWeeks = effectiveTotalWeeks(macro, compWeeks);
@@ -213,7 +228,7 @@ export class LocalRepository implements Repository {
     const sa = SessionActualsSchema.safeParse(this.s.getOptional<unknown>(KEYS.sessionActuals(id)));
     const sr = SessionRegistrosSchema.safeParse(this.s.getOptional<unknown>(KEYS.sessionRegistros(id)));
     const protectedWeeks = new Set<number>([
-      ...(sa.success ? sa.data.map((r) => r.week) : []),
+      ...(sa.success ? sa.data.filter(isActiveActual).map((r) => r.week) : []),
       ...(sr.success ? sr.data.map((r) => r.week) : []),
       ...existing.filter((r) => r.coachEdited).map((r) => r.week),
     ]);
@@ -248,7 +263,7 @@ export class LocalRepository implements Repository {
     const phaseKey = this.phasePlanForRows(all, macro, plan, effectiveComps).phaseKeyAt(week);
     const layout = macro ? dayLayoutFor(macro, week, phaseKey) : null;
     const sa = SessionActualsSchema.safeParse(this.s.getOptional<unknown>(KEYS.sessionActuals(id)));
-    const actuals = sa.success ? sa.data.filter((a) => a.week === week) : [];
+    const actuals = sa.success ? sa.data.filter((a) => isActiveActual(a) && a.week === week) : [];
     const sr = SessionRegistrosSchema.safeParse(this.s.getOptional<unknown>(KEYS.sessionRegistros(id)));
     const regs = sr.success ? sr.data.filter((r) => r.week === week) : [];
     const fechaByIdx = new Map(regs.filter((r) => r.estado !== "anulado").map((r) => [r.sessionIdx, r.fecha]));
@@ -291,8 +306,7 @@ export class LocalRepository implements Repository {
     }), totalWeeks);
   }
 
-  /** PREVIEW del motor Prilepin (coach-only). Mirror del API repo.getPrilepinWeek: genera la
-   *  semana del motor desde plan+comps+serie, SIN persistir. `null` = sin datos honesto. */
+  /** PREVIEW del motor Prilepin (coach-only). */
   async getPrilepinWeek(id: string, week: number, lift: RmLift): Promise<EngineWeek | null> {
     const plan = await this.getPlan(id);
     if (!plan) return null;
@@ -318,7 +332,6 @@ export class LocalRepository implements Repository {
     if (!plan) throw new Error("sin plan");
     const rms = { ...plan.rms };
     for (const u of updates) rms[u.lift] = u.kg;
-    // Set directo del plan — NO savePlan (re-instanciaría y pisaría las ediciones del coach).
     this.s.set(KEYS.plan(id), { ...plan, rms });
     const today = new Date().toISOString().slice(0, 10);
     this.appendRmUpdates(id, updates.map((u) => ({ lift: u.lift, kg: u.kg, setAt: today, reason })));
@@ -327,15 +340,13 @@ export class LocalRepository implements Repository {
     const plan = await this.getPlan(id);
     if (!plan) return [];
     const r = SessionActualsSchema.safeParse(this.s.getOptional<unknown>(KEYS.sessionActuals(id)));
-    return prCandidates(r.success ? r.data : [], plan.rms);
+    return prCandidates(r.success ? r.data.filter(isActiveActual) : [], plan.rms);
   }
   async getRmHistory(id: string): Promise<RmUpdate[]> {
-    return [...this.rmRows(id)].reverse(); // append-order → más nuevo primero
+    return [...this.rmRows(id)].reverse();
   }
 
-  // ── Lazo diario (mirror del API repo.getDailyView). Check-ins crudos + adherencia reconciliada
-  //    (atleta > coach > none). El CRITERIO (ventana/dedup/reconciliación) vive en core
-  //    `buildDailyView` — espejo exacto del repo Http. El ciclo JAMÁS sale por acá. ──
+  // ── Lazo diario (mirror del API repo.getDailyView). ──
   async getDaily(id: string): Promise<AthleteDailyView> {
     const today = new Date().toISOString().slice(0, 10);
     const plan = await this.getPlan(id);
@@ -350,7 +361,7 @@ export class LocalRepository implements Repository {
       startDate: plan?.startDate ?? null,
       dayLogs: dl.success ? dl.data : [],
       prescription: this.prescriptionRows(id).map((r) => ({ week: r.week, sessionIdx: r.sessionIdx })),
-      actuals: sa.success ? sa.data : [],
+      actuals: sa.success ? sa.data.filter(isActiveActual) : [],
       marks: sl.success ? sl.data : [],
     });
   }

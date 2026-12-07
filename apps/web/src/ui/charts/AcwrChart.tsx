@@ -12,13 +12,19 @@ export function AcwrChart({ series, onPointClick }: { series: MonitorSeries; onP
   const lo = 0.5, hi = 1.7;
   const y = (v: number) => top + (1 - (v - lo) / (hi - lo)) * (bot - top);
   const x = (w: number) => 12 + (weeks <= 1 ? 0 : (w - 1) / (weeks - 1)) * (W - 24);
+  const lastAcwr = a.at(-1);
+  const validLast = lastAcwr != null && Number.isFinite(lastAcwr) ? lastAcwr : undefined;
+  const pts: [number, number][] = [];
+  a.forEach((v, i) => {
+    if (Number.isFinite(v)) pts.push([x(i + 1), y(v)]);
+  });
 
   return (
     <ChartCard
       title={t("acwr.title")}
       sub={t("acwr.sub")}
-      chip={a.at(-1) != null ? a.at(-1)!.toFixed(2) : undefined}
-      chipState={acwrStateSafe(a.at(-1) ?? NaN)}
+      chip={validLast != null ? validLast.toFixed(2) : undefined}
+      chipState={acwrStateSafe(validLast ?? NaN)}
       explain={{
         forma: t("acwr.forma"),
         sirve: t("acwr.sirve"),
@@ -53,13 +59,15 @@ export function AcwrChart({ series, onPointClick }: { series: MonitorSeries; onP
           strokeDasharray="3 2"
         />
         {/* ACWR line */}
-        <path
-          d={linePath(a.map((v, i) => [x(i + 1), y(v)]))}
-          style={{ fill: "none", stroke: "var(--wl-text)", strokeWidth: 2 } as React.CSSProperties}
-          strokeLinejoin="round"
-        />
+        {pts.length > 0 && (
+          <path
+            d={linePath(pts)}
+            style={{ fill: "none", stroke: "var(--wl-text)", strokeWidth: 2 } as React.CSSProperties}
+            strokeLinejoin="round"
+          />
+        )}
         {/* one dot per week */}
-        {a.map((v, i) => (
+        {a.map((v, i) => Number.isFinite(v) && (
           <circle
             key={i}
             cx={x(i + 1)}

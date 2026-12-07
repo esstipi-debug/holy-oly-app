@@ -133,18 +133,23 @@ export function Drilldown() {
       setSessionLog(await repo.getSessionLog(id)); // revert to the persisted truth
     }
   }
+  const activeComps: Competencia[] = plan?.startDate
+    ? comps
+        .filter((c) => !c.date || c.date >= plan.startDate!)
+        .map((c) => ({
+          ...c,
+          week: c.date ? Math.min(maxWeek, Math.max(1, availableWeeksToComp(plan.startDate!, c.date))) : c.week,
+        }))
+    : comps;
   const compLabel = (c: Competencia): string => c.date ?? t("compWeekLabel", { week: c.week });
   const compSummary =
-    comps.length === 0
+    activeComps.length === 0
       ? t("compSummaryNone")
-      : comps.length === 1
-        ? t("compSummaryOne", { name: comps[0]!.name, label: compLabel(comps[0]!) })
-        : t("compSummaryMany", { count: comps.length, list: [...comps].sort((a, b) => a.week - b.week).map(compLabel).join(", ") });
+      : activeComps.length === 1
+        ? t("compSummaryOne", { name: activeComps[0]!.name, label: compLabel(activeComps[0]!) })
+        : t("compSummaryMany", { count: activeComps.length, list: [...activeComps].sort((a, b) => a.week - b.week).map(compLabel).join(", ") });
 
-  // Monitor sólo tiene datos para atletas seed (no hay writer de MonitorSeries en runtime); para un
-  // atleta real `series` es undefined → ocultamos la tab Monitor y mostramos Plan directo, sin un tab
-  // strip con una tab que no puede poblarse. Los demos (con series) conservan las 2 tabs.
-  const showMonitor = series != null;
+  const showMonitor = series != null && (series.acute.some((v) => v > 0) || series.imr.length > 0 || (series.bodyweight?.length ?? 0) > 0);
   const effectiveTab: TabKey = showMonitor ? tab : "plan";
 
   return (
@@ -174,7 +179,7 @@ export function Drilldown() {
 
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12, padding: "10px 12px", borderRadius: 12, background: "var(--wl-surface)", border: "1px solid color-mix(in srgb,var(--wl-text) 8%,transparent)" }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: "var(--mono)", fontSize: 9, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--wl-muted)" }}>{t("compTarget", { count: comps.length })}</div>
+          <div style={{ fontFamily: "var(--mono)", fontSize: 9, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--wl-muted)" }}>{t("compTarget", { count: activeComps.length })}</div>
           <div style={{ fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 13, color: "var(--wl-text)", marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{compSummary}</div>
         </div>
         <button type="button" onClick={() => setCompOpen(true)}
@@ -222,7 +227,7 @@ export function Drilldown() {
                 startDate={startDate}
                 hoyWeek={hoyWeek}
                 perWeek={perWeek}
-                comps={comps}
+                comps={activeComps}
                 sessionLog={sessionLog}
                 today={today}
                 sexo={athlete.sexo}
@@ -248,7 +253,7 @@ export function Drilldown() {
           onClose={() => setSelectedWeek(null)}
           week={selectedWeek}
           dateISO={dateOfWeek(startDate, selectedWeek)}
-          isTaper={isTaperWeek(selectedWeek, comps)}
+          isTaper={isTaperWeek(selectedWeek, activeComps)}
           signals={weekSignals(series, macro, selectedWeek)}
           perWeek={perWeek}
           marks={sessionLog}

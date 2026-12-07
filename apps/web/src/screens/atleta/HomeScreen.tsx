@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { seriesState, type CellState, type DayLogInput, type DayLogView, type MePlanView, type MonitorSeries } from "@holy-oly/core";
+import { rosterStatus, type CellState, type DayLogInput, type DayLogView, type MePlanView, type MonitorSeries } from "@holy-oly/core";
 import { meClient, type MeClient } from "../../data/meClient";
 import type { CheckinVariant } from "./prefs";
 import { Titular } from "./hoy/Titular";
@@ -58,8 +58,12 @@ export function HomeScreen({ client = meClient, variant: variantProp, preview = 
 
   const onCheckinDone = useCallback(async (input: DayLogInput) => {
     await client.putDayLog(input);
-    const fresh = await client.getDayLog();
+    const [fresh, freshSeries] = await Promise.all([
+      client.getDayLog(),
+      client.getMeSeries().catch(() => undefined),
+    ]);
     setDaylog(fresh);
+    if (freshSeries !== undefined) setSeries(freshSeries);
   }, [client]);
 
   // Re-fetch tras crear el propio ciclo (self-coach): el plan recién creado enciende Hoy.
@@ -80,7 +84,7 @@ export function HomeScreen({ client = meClient, variant: variantProp, preview = 
 
   // Without an assigned plan there is no date anchor, so there is no honest "estado de hoy"
   // (never derive the current week from the series length). Show "none" until the coach assigns one.
-  const titularState: CellState = plan.plan && series ? seriesState(series, plan.plan.currentWeek) : "none";
+  const titularState: CellState = plan.plan && series ? rosterStatus(series) : "none";
   const checkedIn = daylog.entry !== null;
   const firstName = plan.athlete.nombre.split(" ")[0] || plan.athlete.nombre;
 
@@ -136,7 +140,7 @@ export function HomeScreen({ client = meClient, variant: variantProp, preview = 
       {checkinOpen && (
         <CheckIn variant={variant} initial={daylog.entry} lastWeight={series?.bodyweight?.at(-1)} onClose={() => setCheckinOpen(false)} onDone={onCheckinDone} />
       )}
-      {API_ENABLED && user && !preview && (
+      {API_ENABLED && user && !preview && !checkinOpen && !crearOpen && (
         <OnboardingCard
           title={ONBOARDING_TITLE_ATLETA}
           steps={ATLETA_STEPS}

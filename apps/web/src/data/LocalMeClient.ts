@@ -19,11 +19,12 @@ import {
   DayLogsSchema, SessionActualsSchema, SessionRegistrosSchema, CycleShareSchema, CycleStateSchema, MacroHistoryViewSchema,
   MACROCYCLES, planHeat, weekDoneSummary, dayLayoutFor, buildMeHeatDays, setTonnage, wellnessScore,
   buildAdaptivePlan, instantiatePrescription, effectiveTotalWeeks, availableWeeksToComp, mondayOf, ALL_RECIPES,
-  validateFechaEntreno, fechaConflict, unresolvedPriorDays, wellnessStreak,
+  validateFechaEntreno, fechaConflict, unresolvedPriorDays, wellnessStreak, deriveSeriesFromLogs,
 } from "@holy-oly/core";
 import { FechaOcupadaError, DiaBloqueadoError } from "./fechaError";
 import { JsonStore } from "./storage";
 import { KEYS } from "./keys";
+import { archiveAndResetLocalCycle, isActiveActual } from "./localCycleArchive";
 import type { MeClient } from "./meClient";
 
 /** The demo athlete ("me") — Kevin. The coach `LocalRepository` seeds his roster row, series,
@@ -63,6 +64,9 @@ export class LocalMeClient implements MeClient {
     const r = SessionActualsSchema.safeParse(this.s.getOptional<unknown>(KEYS.sessionActuals(this.id)));
     return r.success ? r.data : [];
   }
+  private activeActuals(): SessionActual[] {
+    return this.actuals().filter(isActiveActual);
+  }
   private registros(): SessionRegistro[] {
     const r = SessionRegistrosSchema.safeParse(this.s.getOptional<unknown>(KEYS.sessionRegistros(this.id)));
     return r.success ? r.data : [];
@@ -77,8 +81,20 @@ export class LocalMeClient implements MeClient {
 
   /** Titular series. undefined when there is none (mirrors the API 404). */
   async getMeSeries(): Promise<MonitorSeries | undefined> {
-    const r = MonitorSeriesSchema.safeParse(this.s.getOptional<unknown>(KEYS.series(this.id)));
-    return r.success ? r.data : undefined;
+    const raw = this.s.getOptional<unknown>(KEYS.series(this.id));
+    if (raw !== undefined) {
+      const r = MonitorSeriesSchema.safeParse(raw);
+      if (!r.success) return undefined;
+      const { rpe: _omit, ...athleteSafe } = r.data;
+      return athleteSafe;
+    }
+    const derived = deriveSeriesFromLogs({
+      dayLogs: this.dayLogs(),
+      actuals: this.actuals(),
+    });
+    if (!derived) return undefined;
+    const { rpe: _omit, ...athleteSafe } = derived;
+    return athleteSafe;
   }
 
   /** Today's entry (or `date`) + streak + logged days, all as of today. Mirrors repo.getDayLogView. */
@@ -129,6 +145,7 @@ export class LocalMeClient implements MeClient {
     if (!macro) throw new Error("unknown macro");
     const today = this.today();
     if (parsed.comp && parsed.comp.date < today) throw new Error("fecha pasada");
+    archiveAndResetLocalCycle(this.s, this.id, today);
     const startMonday = mondayOf(today);
     // Con compe: arranca el lunes y la escuela reescala para picar (modo "competencia"). Sin compe:
     // startDate ancla (modo "inicio"). El refine del schema garantiza una de las dos.
@@ -162,7 +179,7 @@ export class LocalMeClient implements MeClient {
     if (!plan) return [];
     const allRows = this.prescriptionRows();
     const rows = allRows.filter((r) => r.week === week);
-    const actuals = this.actuals().filter((a) => a.week === week);
+    const actuals = this.activeActuals().filter((a) => a.week === week);
     const barKg = barKgForSexo(this.athlete()?.sexo ?? "M");
     const macro = MACROCYCLES.find((m) => m.id === plan.macroId);
     const phaseKey = this.phasePlanFor(macro, plan, allRows).phaseKeyAt(week);
@@ -210,7 +227,7 @@ export class LocalMeClient implements MeClient {
     const allRows = this.prescriptionRows();
     const { totalWeeks } = this.phasePlanFor(macro, plan, allRows);
     if (totalWeeks === 0) return { semanas: [] };
-    const allActuals = this.actuals();
+    const allActuals = this.activeActuals();
     const barKg = barKgForSexo(this.athlete()?.sexo ?? "M");
     const semanas: RecorridoSemana[] = [];
     for (let week = 1; week <= totalWeeks; week++) {
@@ -244,7 +261,7 @@ export class LocalMeClient implements MeClient {
       let e = byDate.get(a.doneAt);
       if (!e) { e = { kg: 0, sessions: new Set() }; byDate.set(a.doneAt, e); }
       e.kg += kg;
-      e.sessions.add(`${a.week}-${a.sessionIdx}`);
+      e.sessions.add(`${a.cycleOrdinal ?? 0}-${a.week}-${a.sessionIdx}`);
     }
     const training: Record<string, { kg: number; sessions: number }> = {};
     for (const [iso, e] of byDate) training[iso] = { kg: Math.round(e.kg), sessions: e.sessions.size };
@@ -316,8 +333,9 @@ export class LocalMeClient implements MeClient {
       // Contrato público = { week, sessionIdx, fecha }; `estado` es interno (espejo del backend).
       if (conflict) throw new FechaOcupadaError({ week: conflict.week, sessionIdx: conflict.sessionIdx, fecha: conflict.fecha });
     }
-    const kept = this.actuals().filter((a) => !(a.week === week && a.sessionIdx === sessionIdx));
+    const kept = this.actuals().filter((a) => !isActiveActual(a) || !(a.week === week && a.sessionIdx === sessionIdx));
     const added: SessionActual[] = summarized.map(({ a, sum }) => ({
+      cycleOrdinal: 0,
       week, sessionIdx, order: a.order, movementId: a.movementId,
       prescribedMovementId: a.prescribedMovementId,
       done: sum.done, actualKg: sum.kg, actualReps: sum.reps, note: a.note,
@@ -339,7 +357,7 @@ export class LocalMeClient implements MeClient {
     this.assertDayUnlocked(week, sessionIdx, dayOf);
     this.s.set(
       KEYS.sessionActuals(this.id),
-      this.actuals().filter((a) => !(a.week === week && a.sessionIdx === sessionIdx)),
+      this.actuals().filter((a) => !isActiveActual(a) || !(a.week === week && a.sessionIdx === sessionIdx)),
     );
     const keptRegs = this.registros().filter((r) => !(r.week === week && r.sessionIdx === sessionIdx));
     this.s.set(

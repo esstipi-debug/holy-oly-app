@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { adherencePct, macroName, macroHistoryView, planNeedsRm, buildMacroHistoryRows, stepDownRm } from "./macroHistory";
+import { adherencePct, macroName, macroHistoryView, planNeedsRm, buildMacroHistoryRows, stepDownRm, buildClosedCycleRow } from "./macroHistory";
 import { MACROCYCLES } from "../data/macrocycles";
 import { sessionsPerWeekFor } from "./recipeGen";
 import type { MacroHistoryRow, Plan, RM } from "../types";
@@ -148,5 +148,49 @@ describe("planNeedsRm", () => {
   it("flags a plan missing or zeroing any of the four lifts", () => {
     expect(planNeedsRm(plan({ arranque: 78, envion: 98, sentadilla: 130, frente: 0 }))).toBe(true);
     expect(planNeedsRm(plan({ arranque: 78, envion: 98, sentadilla: 130 }))).toBe(true);
+  });
+});
+
+describe("buildClosedCycleRow", () => {
+  it("returns null when sessionsDone === 0 (never archives empty untouched plan)", () => {
+    const closed = buildClosedCycleRow({
+      prevPlan: { macroId: "coreano-5d", startDate: "2028-01-03", rms: RMS },
+      prescribedSessions: [{ week: 1, sessionIdx: 0 }, { week: 1, sessionIdx: 1 }],
+      activeActuals: [{ week: 1, sessionIdx: 0, done: false }],
+      registros: [{ week: 1, sessionIdx: 0, fecha: "2028-01-04", estado: "anulado" }],
+      nextOrdinal: 1,
+      today: "2028-02-29",
+    });
+    expect(closed).toBeNull();
+  });
+
+  it("summarizes distinct completed sessions and clamps endDate >= startDate", () => {
+    const closed = buildClosedCycleRow({
+      prevPlan: { macroId: "coreano-5d", startDate: "2028-01-03", rms: RMS },
+      prescribedSessions: [
+        { week: 1, sessionIdx: 0 }, { week: 1, sessionIdx: 1 },
+        { week: 12, sessionIdx: 0 }, { week: 12, sessionIdx: 1 },
+      ],
+      activeActuals: [
+        { week: 1, sessionIdx: 0, done: true, doneAt: "2028-01-03" },
+        { week: 1, sessionIdx: 0, done: true, doneAt: "2028-01-03" }, // same session, 2nd exercise -> still 1 session!
+        { week: 1, sessionIdx: 1, done: true, doneAt: "2028-01-05" },
+      ],
+      registros: [
+        { week: 1, sessionIdx: 0, fecha: "2028-01-03", estado: "hecho" },
+      ],
+      nextOrdinal: 2,
+      today: "2028-02-29",
+    });
+    expect(closed).toEqual({
+      macroId: "coreano-5d",
+      ordinal: 2,
+      startDate: "2028-01-03",
+      endDate: "2028-02-29",
+      weeks: 12,
+      sessionsDone: 2,
+      sessionsTotal: 4,
+      rmEnd: RMS,
+    });
   });
 });

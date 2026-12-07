@@ -67,4 +67,22 @@ describe("buildMePlanView", () => {
     expect(view.plan!.phases[view.plan!.phases.length - 1]!.to).toBe(8);
     expect(view.plan!.currentPhaseKey).toBe("peaking");
   });
+
+  it("filters out expired pre-startDate competitions and recomputes future comp weeks", () => {
+    const plan: Plan = {
+      atletaId: "mv",
+      macroId: "coreano-5d",
+      startWeek: 1,
+      startDate: "2028-02-28", // Leap-year cycle start
+      rms: { arranque: 80, envion: 100, sentadilla: 140, frente: 110 },
+      comps: [
+        { name: "OldCycle1Comp", week: 16, date: "2027-12-20" }, // Expired! Would exceed 12 wks if unfiltered
+        { name: "LeapTarget", week: 99, date: "2028-03-20" },     // Week 4 from 2028-02-28 across 2028-02-29
+      ],
+    };
+    const view = buildMePlanView(ATH, plan, "2028-02-29");
+    expect(view.plan!.totalWeeks).toBe(4);
+    expect(view.plan!.currentWeek).toBe(1);
+    expect(view.plan!.comps).toEqual([{ name: "LeapTarget", week: 4 }]);
+  });
 });

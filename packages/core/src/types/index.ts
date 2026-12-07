@@ -337,6 +337,8 @@ export interface SetActual { kg?: number; reps?: number; done: boolean; }
 
 export interface SessionActual {
   week: number; sessionIdx: number; order: number; movementId: string;
+  /** Cycle ordinal: 0 or undefined = active cycle; 1..N = archived MacroHistory ordinal. */
+  cycleOrdinal?: number;
   /** The plan's movement at that slot when recorded (SP4). SP3 rows omit this. */
   prescribedMovementId?: string;
   done: boolean; actualKg?: number; actualReps?: number; note?: string; doneAt?: string;

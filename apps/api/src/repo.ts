@@ -7,7 +7,7 @@ import type {
   MeRecorrido, RecorridoSemana, AthleteDailyView, EngineWeek, DayOf, MacroHistoryView, MacroHistoryRow, MeHeatDays,
   Competition, CompetitionInput, CompetitionListItem, CompetitionDetailView, CompetitionEntryView, CompetitionEntryInput,
 } from "@holy-oly/core";
-import { RMSchema, buildMePlanView, computeStreak, MACROCYCLES, ALL_RECIPES, instantiatePrescription, buildAdaptivePlan, effectiveTotalWeeks, availableWeeksToComp, weekIndexUnclamped, reinstantiableWeeks, buildSessionViews, mergeActuals, summarizeSets, barKgForSexo, SetActualsSchema, planHeat, prCandidates, RM_LIFTS, lutealNow, redactCycle, weekDoneSummary, buildDailyView, dailyFromDate, DAILY_WINDOW_WEEKS, prilepinPreviewWeek, dayLayoutFor, fechaConflict, unresolvedPriorDays, CYCLE_CONSENT_VERSION, macroHistoryView, competenciaForPico, buildMeHeatDays, setTonnage, wellnessScore, wellnessStreak, coachStreakRisk, type CoachRisk } from "@holy-oly/core";
+import { RMSchema, buildMePlanView, computeStreak, MACROCYCLES, ALL_RECIPES, instantiatePrescription, buildAdaptivePlan, effectiveTotalWeeks, availableWeeksToComp, weekIndexUnclamped, reinstantiableWeeks, buildSessionViews, mergeActuals, summarizeSets, barKgForSexo, SetActualsSchema, planHeat, prCandidates, RM_LIFTS, lutealNow, redactCycle, weekDoneSummary, buildDailyView, dailyFromDate, DAILY_WINDOW_WEEKS, prilepinPreviewWeek, dayLayoutFor, fechaConflict, unresolvedPriorDays, CYCLE_CONSENT_VERSION, macroHistoryView, buildClosedCycleRow, deriveSeriesFromLogs, competenciaForPico, buildMeHeatDays, setTonnage, wellnessScore, wellnessStreak, coachStreakRisk, type CoachRisk } from "@holy-oly/core";
 import { rowsToSeries } from "./db/mapping";
 import { decryptAtRest, encryptAtRest } from "./crypto-at-rest";
 
@@ -75,19 +75,32 @@ export async function getSeries(prisma: PrismaClient, athleteId: string): Promis
     where: { athleteId },
     include: { items: true },
   });
-  if (weeks.length === 0) return undefined;
-  const athlete = await prisma.athlete.findUnique({ where: { id: athleteId } });
-  const weekRows = weeks.map((w) => ({
-    week: w.week, acute: w.acute, hrv: w.hrv, hrvBase: w.hrvBase, rhr: w.rhr, rhrBase: w.rhrBase,
-    imr: w.imr, wellness: w.wellness, recovery: w.recovery,
-    compliance: w.compliance, rpe: w.rpe, bodyweight: w.bodyweight,
-  }));
-  const itemRows = weeks.flatMap((w) => w.items.map((it) => ({ week: w.week, key: it.key, value: it.value })));
+  const athlete = await prisma.athlete.findUnique({
+    where: { id: athleteId },
+    select: { weightBandLo: true, weightBandHi: true },
+  });
   const band: [number, number] | undefined =
     athlete?.weightBandLo != null && athlete.weightBandHi != null
       ? [athlete.weightBandLo, athlete.weightBandHi]
       : undefined;
-  return rowsToSeries(weekRows, itemRows, band);
+  if (weeks.length > 0) {
+    const weekRows = weeks.map((w) => ({
+      week: w.week, acute: w.acute, hrv: w.hrv, hrvBase: w.hrvBase, rhr: w.rhr, rhrBase: w.rhrBase,
+      imr: w.imr, wellness: w.wellness, recovery: w.recovery,
+      compliance: w.compliance, rpe: w.rpe, bodyweight: w.bodyweight,
+    }));
+    const itemRows = weeks.flatMap((w) => w.items.map((it) => ({ week: w.week, key: it.key, value: it.value })));
+    return rowsToSeries(weekRows, itemRows, band);
+  }
+  const [dayRows, actualRows] = await Promise.all([
+    prisma.dayLog.findMany({ where: { athleteId }, orderBy: { date: "asc" } }),
+    prisma.sessionActual.findMany({ where: { athleteId } }),
+  ]);
+  return deriveSeriesFromLogs({
+    dayLogs: dayRows.map(toDayLog),
+    actuals: actualRows.map(toSessionActual),
+    weightBand: band,
+  });
 }
 
 export async function getMedals(prisma: PrismaClient, athleteId: string): Promise<Medal[]> {
@@ -192,23 +205,62 @@ export async function deleteMyCycle(prisma: PrismaClient, athleteId: string): Pr
 // ── Writes (Fase 4). Inverse of the reads above; mirror LocalRepository's semantics so the
 // two Repository implementations stay swappable. The caller (server.ts) authorizes first. ──
 
+async function lockAthlete(tx: Prisma.TransactionClient, athleteId: string): Promise<void> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${athleteId}))`;
+}
+
 /**
- * Upsert the athlete's plan (replace, keyed by athleteId @unique). Writes only the Plan scalar
- * fields + rms; competitions live in the Competencia table (owned by setComps, reconciled in M5),
- * so plan.comps is intentionally ignored here.
+ * Upsert the athlete's plan (replace, keyed by athleteId @unique). Archives any completed previous cycle
+ * into MacroHistory (if sessionsDone > 0) and isolates active-cycle state (cycleOrdinal, SessionRegistro, SessionMark).
  */
 export async function savePlan(prisma: PrismaClient, athleteId: string, plan: Plan, today: string): Promise<void> {
-  // rms is a plain {lift: number} object → JSON-safe; the double cast satisfies Prisma's Json input
-  // type (RM has no string index signature to overlap InputJsonValue directly).
   const data = { macroId: plan.macroId, startWeek: plan.startWeek, startDate: plan.startDate ?? null, rms: plan.rms as unknown as Prisma.InputJsonValue };
   await prisma.$transaction(async (tx) => {
+    await lockAthlete(tx, athleteId);
+    const prevPlan = await tx.plan.findUnique({ where: { athleteId } });
+    if (prevPlan) {
+      const [prevPrescribed, prevActuals, prevRegistros, maxHist] = await Promise.all([
+        tx.prescribedExercise.findMany({ where: { athleteId }, select: { week: true, sessionIdx: true } }),
+        tx.sessionActual.findMany({ where: { athleteId, cycleOrdinal: 0 } }),
+        tx.sessionRegistro.findMany({ where: { athleteId } }),
+        tx.macroHistory.aggregate({ where: { athleteId }, _max: { ordinal: true } }),
+      ]);
+      const nextOrdinal = (maxHist._max.ordinal ?? 0) + 1;
+      const prevRms = RMSchema.safeParse(prevPlan.rms);
+      const closed = prevRms.success
+        ? buildClosedCycleRow({
+            prevPlan: { macroId: prevPlan.macroId, startDate: prevPlan.startDate ?? undefined, rms: prevRms.data },
+            prescribedSessions: prevPrescribed,
+            activeActuals: prevActuals.map(toSessionActual),
+            registros: prevRegistros.map((r) => ({ week: r.week, sessionIdx: r.sessionIdx, fecha: r.fecha, estado: r.estado as "hecho" | "anulado" })),
+            nextOrdinal,
+            today,
+          })
+        : null;
+      if (closed) {
+        await tx.macroHistory.create({
+          data: {
+            athleteId,
+            macroId: closed.macroId,
+            ordinal: closed.ordinal,
+            startDate: closed.startDate,
+            endDate: closed.endDate,
+            weeks: closed.weeks,
+            sessionsDone: closed.sessionsDone,
+            sessionsTotal: closed.sessionsTotal,
+            rmEnd: closed.rmEnd as unknown as Prisma.InputJsonValue,
+          },
+        });
+        await tx.sessionActual.updateMany({ where: { athleteId, cycleOrdinal: 0 }, data: { cycleOrdinal: nextOrdinal } });
+      } else {
+        await tx.sessionActual.deleteMany({ where: { athleteId, cycleOrdinal: 0 } });
+      }
+    }
+    await tx.sessionRegistro.deleteMany({ where: { athleteId } });
+    await tx.sessionMark.deleteMany({ where: { athleteId } });
+
     await tx.plan.upsert({ where: { athleteId }, create: { athleteId, ...data }, update: data });
     await instantiateForPlan(tx, athleteId, plan);
-    // SP5: cada asignación fija los 4 RMs → baseline del historial. `setAt = today` (la fecha del
-    // ACTO de fijarlos): con el anclaje por compe el startDate cae en el pasado de forma rutinaria
-    // y retro-fechar el baseline mostraría "fijado hace N sem" sobre RMs recién tipeados (falso-stale)
-    // además de romper el invariante "última RmUpdate por lift == Plan.rms" al re-asignar.
-    // startDate queda SOLO como fallback de rmVigencia para planes pre-SP5 (sin historial).
     await tx.rmUpdate.createMany({
       data: RM_LIFTS.map((lift) => ({ athleteId, lift, kg: plan.rms[lift], setAt: today, reason: "assign" })),
     });
@@ -239,13 +291,7 @@ export async function setComps(prisma: PrismaClient, athleteId: string, comps: C
 }
 
 /**
- * v2 — re-periodización FUTURA-ONLY (invariante D8, CRITICAL). Cuando el coach cambia/agrega compes con
- * el atleta YA en marcha, re-instancia la prescripción a la forma nueva PERO sólo las semanas que es
- * seguro reescribir: estrictamente futuras y sin rastro inmutable. JAMÁS el `deleteMany` global —
- * el pasado, lo registrado y lo editado por el coach se preservan byte a byte (su `phaseKey` persistido
- * es su verdad). Coherente con la doctrina de `updateRms` (no re-instancia; el kg se deriva en lectura).
- * Sin plan / sin macro / sin `startDate` → no-op (no hay periodización anclada a fecha que recalcular).
- * Corre dentro de la transacción de `setComps` (lectura coherente de actuals/registros/ediciones).
+ * v2 — re-periodización FUTURA-ONLY (invariante D8, CRITICAL).
  */
 async function reperiodizeFuture(tx: Prisma.TransactionClient, athleteId: string, comps: Competencia[], today: string): Promise<void> {
   const planRow = await tx.plan.findUnique({ where: { athleteId } });
@@ -254,22 +300,16 @@ async function reperiodizeFuture(tx: Prisma.TransactionClient, athleteId: string
   const start = planRow.startDate;
   if (!macro || start == null) return;
 
-  // Forma nueva: semanas-hasta-cada-compe DERIVADAS de la fecha (verdad anclada a fecha), no del `week`.
-  // Sin compes → buildAdaptivePlan natural → el futuro se ESTIRA de vuelta al largo del macro.
   const compWeeks = comps.map((c) => c.date).filter((d): d is string => d != null && d >= start).map((d) => availableWeeksToComp(start, d));
   const totalWeeks = effectiveTotalWeeks(macro, compWeeks);
   const phasePlan = buildAdaptivePlan(macro, compWeeks);
   const phaseByWeek = new Map(phasePlan.map((p) => [p.week, p.phaseKey]));
   const newRowsByWeek = groupByWeek(instantiatePrescription(ALL_RECIPES, macro, totalWeeks, phasePlan));
 
-  // currentWeek SIN clamp superior: recortar al largo NUEVO (más corto si la compe se acercó) ocultaría
-  // semanas ya vividas → re-escribiría el pasado. `weekIndexUnclamped` = cuánto avanzó de verdad el atleta.
   const currentWeek = weekIndexUnclamped(start, today);
 
-  // Rastro inmutable (D8): semanas con ≥1 actual (pueden ser backdated, §2b), ≥1 registro, o edición
-  // manual del coach (cualquier sesión de la semana editada → se preserva la semana entera).
   const existing = await tx.prescribedExercise.findMany({ where: { athleteId }, select: { week: true, coachEdited: true } });
-  const actualRows = await tx.sessionActual.findMany({ where: { athleteId }, select: { week: true } });
+  const actualRows = await tx.sessionActual.findMany({ where: { athleteId, cycleOrdinal: 0 }, select: { week: true } });
   const registroRows = await tx.sessionRegistro.findMany({ where: { athleteId }, select: { week: true } });
   const protectedWeeks = new Set<number>([
     ...actualRows.map((r) => r.week),
@@ -278,10 +318,9 @@ async function reperiodizeFuture(tx: Prisma.TransactionClient, athleteId: string
   ]);
   const candidateWeeks = [...new Set<number>([...existing.map((r) => r.week), ...newRowsByWeek.keys()])];
 
-  // La regla pura (core) decide qué reescribir; acá sólo aplicamos delete+recreate sobre esas semanas.
   for (const week of reinstantiableWeeks({ candidateWeeks, currentWeek, protectedWeeks })) {
     await tx.prescribedExercise.deleteMany({ where: { athleteId, week } });
-    const rows = newRowsByWeek.get(week) ?? []; // [] → semana más allá del plan nuevo: queda borrada (plan encogido).
+    const rows = newRowsByWeek.get(week) ?? [];
     if (rows.length > 0) {
       await tx.prescribedExercise.createMany({ data: rows.map((r) => toPrescribedCreate(athleteId, r, phaseByWeek.get(week) ?? null)) });
     }
@@ -393,7 +432,7 @@ function toPrescribedCreate(athleteId: string, r: PrescriptionRow, phaseKey: str
 
 /** Fila cruda de SessionActual → tipo de core (compartido por getPrescriptionWeek y SP5). */
 interface SessionActualRow {
-  week: number; sessionIdx: number; order: number; movementId: string; done: boolean;
+  week: number; sessionIdx: number; order: number; cycleOrdinal?: number; movementId: string; done: boolean;
   prescribedMovementId: string | null; actualKg: number | null; actualReps: number | null;
   note: string | null; doneAt: string | null; sets: unknown;
 }
@@ -401,6 +440,7 @@ function toSessionActual(a: SessionActualRow): SessionActual {
   const parsedSets = a.sets != null ? SetActualsSchema.safeParse(a.sets) : null;
   return {
     week: a.week, sessionIdx: a.sessionIdx, order: a.order, movementId: a.movementId, done: a.done,
+    ...(a.cycleOrdinal != null ? { cycleOrdinal: a.cycleOrdinal } : {}),
     prescribedMovementId: a.prescribedMovementId ?? undefined,
     actualKg: a.actualKg ?? undefined, actualReps: a.actualReps ?? undefined,
     note: a.note ?? undefined, doneAt: a.doneAt ?? undefined,
@@ -475,7 +515,7 @@ export async function getPrescriptionWeek(prisma: PrismaClient, athleteId: strin
     where: { athleteId, week }, orderBy: [{ sessionIdx: "asc" }, { order: "asc" }],
   });
   const rows: PrescriptionRow[] = dbRows.map(toPrescriptionRow);
-  const actualRows = await prisma.sessionActual.findMany({ where: { athleteId, week } });
+  const actualRows = await prisma.sessionActual.findMany({ where: { athleteId, cycleOrdinal: 0, week } });
   const actuals: SessionActual[] = actualRows.map(toSessionActual);
   // Actuals matched to exercises POSITIONALLY (order == view index). A coach edit that reorders a session after actuals are recorded can misalign them — acceptable for SP3 (revisit in SP4).
   const athlete = await prisma.athlete.findUnique({ where: { id: athleteId }, select: { sexo: true } });
@@ -528,7 +568,7 @@ export async function getMeRecorrido(prisma: PrismaClient, athleteId: string): P
   const macro = MACROCYCLES.find((m) => m.id === plan.macroId);
   const [dbRows, actualRows, athlete] = await Promise.all([
     prisma.prescribedExercise.findMany({ where: { athleteId }, orderBy: [{ sessionIdx: "asc" }, { order: "asc" }] }),
-    prisma.sessionActual.findMany({ where: { athleteId } }),
+    prisma.sessionActual.findMany({ where: { athleteId, cycleOrdinal: 0 } }),
     prisma.athlete.findUnique({ where: { id: athleteId }, select: { sexo: true } }),
   ]);
   const totalWeeks = phasePlanFromRows(dbRows, macro, plan).totalWeeks;
@@ -575,7 +615,7 @@ export async function getMeHeatDays(prisma: PrismaClient, athleteId: string, tod
     let e = byDate.get(a.doneAt);
     if (!e) { e = { kg: 0, sessions: new Set() }; byDate.set(a.doneAt, e); }
     e.kg += kg;
-    e.sessions.add(`${a.week}-${a.sessionIdx}`);
+    e.sessions.add(`${r.cycleOrdinal}-${a.week}-${a.sessionIdx}`);
   }
   const training: Record<string, { kg: number; sessions: number }> = {};
   for (const [iso, e] of byDate) training[iso] = { kg: Math.round(e.kg), sessions: e.sessions.size };
@@ -646,7 +686,7 @@ export async function getDailyView(
     prisma.prescribedExercise.findMany({
       where: { athleteId }, select: { week: true, sessionIdx: true },
     }),
-    prisma.sessionActual.findMany({ where: { athleteId } }),
+    prisma.sessionActual.findMany({ where: { athleteId, cycleOrdinal: 0 } }),
     prisma.sessionMark.findMany({ where: { athleteId } }),
   ]);
 
@@ -723,12 +763,7 @@ async function assertDayUnlocked(
 }
 
 /** Replace one session's athlete actuals + su registro de fecha (spec 2026-06-12 D1/D3).
- *  Transaccional. `fecha` = fecha REAL del entreno (la ruta ya validó ≤ hoy): estampa doneAt
- *  en filas done (las ediciones ya no corren la procedencia) y aplica la regla 1×fecha con
- *  la excepción AM/PM intra-semana vía dayLayoutFor (core). 0 filas done → el registro se
- *  borra y la fecha se libera (D11).
- *  Asume escritor único por atleta (app móvil, sin retries concurrentes en vuelo): dos
- *  transacciones simultáneas con la misma fecha podrían pasar el chequeo (read-committed). */
+ *  Serialized per athlete via advisory xact lock so concurrent double-submits can't bypass 1×fecha. */
 export async function setSessionActuals(
   prisma: PrismaClient, athleteId: string, week: number, sessionIdx: number,
   actuals: ExerciseActualInput[],
@@ -736,20 +771,16 @@ export async function setSessionActuals(
 ): Promise<void> {
   const plan = await getPlan(prisma, athleteId);
   const macro = plan ? MACROCYCLES.find((m) => m.id === plan.macroId) : undefined;
-  // Layout AM/PM desde el phaseKey PERSISTIDO de la semana (única fuente, §2b); recae al recalculado
-  // sólo si la fila es pre-migración 99.
   const phaseKey = (await weekPhaseKey(prisma, athleteId, week)) ?? adaptivePhasePlan(macro, plan).phaseKeyAt(week);
   const layout = macro ? dayLayoutFor(macro, week, phaseKey) : null;
-  // dayOf se deriva antes de la tx: TOCTOU inofensivo — si el coach re-asigna el macro en
-  // vuelo, a lo sumo la excepción AM/PM de ESTA escritura usa el layout viejo (no corrompe).
   const dayOf: DayOf = (idx) => layout?.[idx]?.day ?? idx + 1;
   const summarized = actuals.map((a) => ({
     a, sum: a.sets && a.sets.length > 0 ? summarizeSets(a.sets) : { done: a.done, kg: a.kg, reps: a.reps },
   }));
   const anyDone = summarized.some(({ sum }) => sum.done);
   await prisma.$transaction(async (tx) => {
+    await lockAthlete(tx, athleteId);
     if (anyDone) {
-      // Secuencia de días: no se puede completar el día N sin los anteriores resueltos.
       await assertDayUnlocked(tx, athleteId, week, sessionIdx, dayOf);
       const registros = await tx.sessionRegistro.findMany({
         where: { athleteId, fecha }, select: { week: true, sessionIdx: true, fecha: true, estado: true },
@@ -758,14 +789,13 @@ export async function setSessionActuals(
         registros.map((r) => ({ ...r, estado: r.estado as "hecho" | "anulado" })),
         week, sessionIdx, fecha, dayOf,
       );
-      // Contrato público del conflicto = { week, sessionIdx, fecha } — `estado` es interno, no se filtra.
       if (conflict) throw new FechaOcupadaError({ week: conflict.week, sessionIdx: conflict.sessionIdx, fecha: conflict.fecha });
     }
-    await tx.sessionActual.deleteMany({ where: { athleteId, week, sessionIdx } });
+    await tx.sessionActual.deleteMany({ where: { athleteId, cycleOrdinal: 0, week, sessionIdx } });
     if (summarized.length > 0) {
       await tx.sessionActual.createMany({
         data: summarized.map(({ a, sum }) => ({
-          athleteId, week, sessionIdx, order: a.order, movementId: a.movementId,
+          athleteId, cycleOrdinal: 0, week, sessionIdx, order: a.order, movementId: a.movementId,
           prescribedMovementId: a.prescribedMovementId ?? null,
           done: sum.done,
           actualKg: sum.kg ?? null, actualReps: sum.reps ?? null, note: a.note ?? null,
@@ -775,7 +805,6 @@ export async function setSessionActuals(
       });
     }
     if (anyDone) {
-      // Completar SIEMPRE deja la sesión en 'hecho' (revierte un anulado previo, secuencia de días).
       await tx.sessionRegistro.upsert({
         where: { athleteId_week_sessionIdx: { athleteId, week, sessionIdx } },
         create: { athleteId, week, sessionIdx, fecha, estado: "hecho" },
@@ -787,24 +816,19 @@ export async function setSessionActuals(
   });
 }
 
-/** Secuencia de días (2026-06-13): ANULAR una sesión (el atleta falló/canceló). Transaccional.
- *  Gate-checked (los días anteriores deben estar resueltos). Borra las filas SessionActual (sin
- *  volumen) y marca el registro `estado="anulado"` (no ocupa fecha; `fecha` = hoy, irrelevante). */
+/** Secuencia de días (2026-06-13): ANULAR una sesión (el atleta falló/canceló). */
 export async function anularSession(
   prisma: PrismaClient, athleteId: string, week: number, sessionIdx: number, fecha: string,
 ): Promise<void> {
   const plan = await getPlan(prisma, athleteId);
   const macro = plan ? MACROCYCLES.find((m) => m.id === plan.macroId) : undefined;
-  // Layout AM/PM desde el phaseKey PERSISTIDO de la semana (única fuente, §2b); recae al recalculado
-  // sólo si la fila es pre-migración 99.
   const phaseKey = (await weekPhaseKey(prisma, athleteId, week)) ?? adaptivePhasePlan(macro, plan).phaseKeyAt(week);
   const layout = macro ? dayLayoutFor(macro, week, phaseKey) : null;
-  // dayOf se deriva antes de la tx: TOCTOU inofensivo (mismo trato que setSessionActuals) — si el
-  // coach re-asigna el macro en vuelo, a lo sumo la agrupación de días de ESTE anular usa el layout viejo.
   const dayOf: DayOf = (idx) => layout?.[idx]?.day ?? idx + 1;
   await prisma.$transaction(async (tx) => {
+    await lockAthlete(tx, athleteId);
     await assertDayUnlocked(tx, athleteId, week, sessionIdx, dayOf);
-    await tx.sessionActual.deleteMany({ where: { athleteId, week, sessionIdx } });
+    await tx.sessionActual.deleteMany({ where: { athleteId, cycleOrdinal: 0, week, sessionIdx } });
     await tx.sessionRegistro.upsert({
       where: { athleteId_week_sessionIdx: { athleteId, week, sessionIdx } },
       create: { athleteId, week, sessionIdx, fecha, estado: "anulado" },
@@ -859,7 +883,7 @@ export async function updateRms(prisma: PrismaClient, athleteId: string, updates
 export async function getPrCandidates(prisma: PrismaClient, athleteId: string): Promise<PrCandidate[]> {
   const plan = await getPlan(prisma, athleteId);
   if (!plan) return [];
-  const rows = await prisma.sessionActual.findMany({ where: { athleteId } });
+  const rows = await prisma.sessionActual.findMany({ where: { athleteId, cycleOrdinal: 0 } });
   return prCandidates(rows.map(toSessionActual), plan.rms);
 }
 

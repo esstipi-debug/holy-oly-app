@@ -53,7 +53,7 @@ export function WeightChart({ series, onPointClick, title, sub, explain, bare }:
         )}
         {wt.length > 0 && lastWt != null && (
           <circle
-            cx={x(weeks)}
+            cx={x(Math.min(weeks, wt.length))}
             cy={y(lastWt)}
             r={3.4}
             style={{ fill: STATUS[weightBandState(lastWt, band)] } as React.CSSProperties}
