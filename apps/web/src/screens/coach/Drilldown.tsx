@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRepository } from "../../data/RepositoryProvider";
-import { MACROCYCLES, rosterStatus, weekOfDate, dateOfWeek, isTaperWeek, defaultStartDate, sessionsPerWeek, coachStreakRisk, type Atleta, type AthleteDailyView, type Competencia, type Macrocycle, type MonitorSeries, type SessionLog, type Plan } from "@holy-oly/core";
+import { MACROCYCLES, rosterStatus, weekOfDate, dateOfWeek, isTaperWeek, defaultStartDate, sessionsPerWeek, coachStreakRisk, effectiveTotalWeeks, availableWeeksToComp, type Atleta, type AthleteDailyView, type Competencia, type Macrocycle, type MonitorSeries, type SessionLog, type Plan } from "@holy-oly/core";
 import { ITEM_SHORT } from "./atletas/AtletaMiniCard";
 import { ROSTER_META } from "../../data/seeds";
+import { localizeMetodo } from "./rosterMetodo";
 import { Badge } from "../../ui/Badge";
 import { BackButton } from "../../ui/BackButton";
 import { SegmentedToggle } from "../../ui/SegmentedToggle";
@@ -29,7 +30,7 @@ export function Drilldown() {
   // P1: la tab activa vive en `?tab=` (URL-as-state). Se deriva de la URL en cada render — sin estado
   // espejo — y se valida con toTab para que valores desconocidos caigan a Plan sin romper.
   const [params, setParams] = useSearchParams();
-  const { t } = useTranslation(["coach", "common"]);
+  const { t } = useTranslation(["coach", "common", "roster", "macros", "domain"]);
   const tab = toTab(params.get("tab"));
   const setTab = (next: TabKey): void => {
     const p = new URLSearchParams(params);
@@ -103,7 +104,10 @@ export function Drilldown() {
   const cell = rosterStatus(series);
   const estadoLabel = cell === "alert" ? t("common:readiness.alert") : cell === "warn" ? t("common:readiness.warn") : cell === "ok" ? t("common:readiness.ok") : t("common:readiness.none");
 
-  const maxWeek = macro?.phaseProfile.at(-1)?.weeks[1] ?? 16;
+  const compWeeks = plan?.startDate
+    ? comps.map((c) => c.date).filter((d): d is string => d != null && d >= plan.startDate!).map((d) => availableWeeksToComp(plan.startDate!, d))
+    : [];
+  const maxWeek = macro ? Math.max(effectiveTotalWeeks(macro, compWeeks), 1) : 16;
   // Effective plan start date: real one once M5 sets it; until then anchor today to the current
   // series week so macro weeks map to real calendar dates (and competitions can be picked by date).
   const today = new Date().toISOString().slice(0, 10);
@@ -150,7 +154,7 @@ export function Drilldown() {
         <div>
           <div style={{ fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 22, lineHeight: 1 }}>{athlete.nombre}</div>
           <div style={{ fontFamily: "var(--mono)", fontSize: 10.5, color: "var(--wl-muted)", marginTop: 6 }}>
-            {metodo}{macro ? ` · ${macro.duration}` : ""}
+            {localizeMetodo(t, metodo, macro?.id ?? plan?.macroId)}{macro ? ` · ${t("macros:mcDurationWeeks", { count: parseInt(macro.duration, 10) || 12 })}` : ""}
           </div>
         </div>
         {cell === "none"
@@ -161,10 +165,10 @@ export function Drilldown() {
       {/* Riesgo predictivo coach-only (HR-1: jamás en superficie atleta). Línea de rationale. */}
       {risk && (
         <div role="status" style={{ marginTop: 10, padding: "8px 12px", borderRadius: 10, background: `color-mix(in srgb, var(--${risk.severity === "alert" ? "alert" : "warn"}) 12%, var(--wl-surface))`, border: `1px solid color-mix(in srgb, var(--${risk.severity === "alert" ? "alert" : "warn"}) 40%, transparent)`, fontFamily: "var(--mono)", fontSize: 10.5, color: "var(--wl-text)", lineHeight: 1.4 }}>
-          {`${ITEM_SHORT[risk.item] ?? risk.item} bajo ${risk.days} días seguidos`}
-          {risk.acwrSustained ? " · ACWR sostenido >1,3" : ""}
-          {risk.readinessBand === "red" || risk.readinessBand === "amber" ? ` · readiness ${risk.readinessBand}` : ""}
-          {risk.loadNote === "sobrecarga" ? " → riesgo de sobrecarga si no descarga." : "."}
+          {t("roster:drillRiskLine", { item: t(`roster:itemShort.${risk.item}`, { defaultValue: ITEM_SHORT[risk.item] ?? risk.item }), days: risk.days })}
+          {risk.acwrSustained ? t("roster:drillRiskAcwr") : ""}
+          {risk.readinessBand === "red" || risk.readinessBand === "amber" ? t("roster:drillRiskBand", { band: risk.readinessBand }) : ""}
+          {risk.loadNote === "sobrecarga" ? t("roster:drillRiskOverloadNote") : "."}
         </div>
       )}
 
@@ -174,7 +178,7 @@ export function Drilldown() {
           <div style={{ fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 13, color: "var(--wl-text)", marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{compSummary}</div>
         </div>
         <button type="button" onClick={() => setCompOpen(true)}
-          style={{ flex: "0 0 auto", padding: "7px 14px", borderRadius: 10, border: 0, background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>{t("assign")}</button>
+          style={{ flex: "0 0 auto", padding: "7px 14px", borderRadius: 10, border: 0, background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>{t("assign")}</button>
       </div>
 
       {!API_ENABLED && (
@@ -191,16 +195,16 @@ export function Drilldown() {
       {asAthlete ? (
         <div style={{ marginTop: 14 }}>
           {/* Full athlete Home (greeting · estado · constancia · camino), then the money-shot
-              prescription with discs. Both read the same id-scoped client → the coach's edit shows. */}
+              prescription with discs. Session preview delegates to repo.getPrescriptionWeek. */}
           <HomeScreen client={previewClient} variant="tap" preview />
-          <AtletaPreview athleteId={id} week={hoyWeek} sexo={athlete.sexo} client={previewClient} />
+          <AtletaPreview athleteId={id} week={hoyWeek} sexo={athlete.sexo} client={{ getMeSessions: loadWeek }} />
         </div>
       ) : (
         <>
           {/* Tira de tabs sticky: SÓLO si Monitor tiene datos (series). Sin series → Plan directo, sin
               un tab strip con una tab que no puede poblarse. zIndex 10 < BottomNav (20). */}
           {showMonitor && (
-            <div style={{ position: "sticky", top: 0, zIndex: 10, margin: "12px -13px 0", padding: "8px 13px", background: "var(--wl-bg)", borderBottom: "1px solid color-mix(in srgb,var(--wl-text) 8%,transparent)" }}>
+            <div style={{ position: "sticky", top: API_ENABLED ? 0 : 40, zIndex: 10, margin: "12px -13px 0", padding: "8px 13px", background: "var(--wl-bg)", borderBottom: "1px solid color-mix(in srgb,var(--wl-text) 8%,transparent)" }}>
               <SegmentedToggle ariaLabel={t("athleteSection")} options={[["plan", t("tabPlan")], ["monitor", t("tabMonitor")]] as const} value={effectiveTab} onChange={setTab} size="lg" />
             </div>
           )}

@@ -12,6 +12,9 @@ import {
   htmlLangFor,
 } from "./config";
 import { pseudoize } from "./pseudo";
+import enCommon from "./locales/en/common.json";
+import enRoster from "./locales/en/roster.json";
+import enDomain from "./locales/en/domain.json";
 
 /**
  * Single i18next instance for the whole web app.
@@ -64,6 +67,14 @@ void i18n
     load: "currentOnly",
     ns: ["common"],
     defaultNS: "common",
+    resources: {
+      en: {
+        common: enCommon,
+        roster: enRoster,
+        domain: enDomain,
+      },
+    },
+    partialBundledLanguages: true,
     postProcess: ["pseudo"],
     interpolation: { escapeValue: false }, // React already escapes; double-escaping mangles ICU
     detection: {

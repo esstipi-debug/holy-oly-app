@@ -14,8 +14,8 @@ import type {
 } from "@holy-oly/core";
 import {
   buildMePlanView, computeStreak, mergeActuals, buildSessionViews, summarizeSets, barKgForSexo,
-  DayLogInputSchema, PutMeSessionInputSchema, PutMeCycleInputSchema,
-  MonitorSeriesSchema, PlanSchema, RosterSchema, PrescriptionRowsSchema,
+  DayLogInputSchema, PutMeSessionInputSchema, PutMeCycleInputSchema, SelfPlanInputSchema, RM_LIFTS,
+  MonitorSeriesSchema, PlanSchema, RosterSchema, PrescriptionRowsSchema, RmUpdatesSchema,
   DayLogsSchema, SessionActualsSchema, SessionRegistrosSchema, CycleShareSchema, CycleStateSchema, MacroHistoryViewSchema,
   MACROCYCLES, planHeat, weekDoneSummary, dayLayoutFor, buildMeHeatDays, setTonnage, wellnessScore,
   buildAdaptivePlan, instantiatePrescription, effectiveTotalWeeks, availableWeeksToComp, mondayOf, ALL_RECIPES,
@@ -101,38 +101,72 @@ export class LocalMeClient implements MeClient {
     return { entry, streak: computeStreak(next.map((l) => l.date), today) };
   }
 
+  private phasePlanFor(macro: (typeof MACROCYCLES)[number] | undefined, plan: Plan | undefined, rows: readonly PrescriptionRow[]) {
+    const persisted = new Map<number, string>();
+    let maxWeek = 0;
+    for (const r of rows) {
+      if (r.phaseKey != null && !persisted.has(r.week)) persisted.set(r.week, r.phaseKey);
+      if (r.week > maxWeek) maxWeek = r.week;
+    }
+    const compWeeks = macro && plan?.startDate != null
+      ? plan.comps.map((c) => c.date).filter((d): d is string => d != null && d >= plan.startDate!).map((d) => availableWeeksToComp(plan.startDate!, d))
+      : [];
+    const adapted = macro ? buildAdaptivePlan(macro, compWeeks) : [];
+    const byWeek = new Map(adapted.map((p) => [p.week, p.phaseKey]));
+    const fallbackTotal = macro ? effectiveTotalWeeks(macro, compWeeks) : 0;
+    return {
+      phaseKeyAt: (w: number) => persisted.get(w) ?? byWeek.get(w),
+      totalWeeks: Math.max(maxWeek, fallbackTotal),
+    };
+  }
+
   /** Self-coach (atleta autoentrenado): el atleta crea su propio plan. Espejo de
    *  repo.savePlan + instantiateForPlan — persiste el Plan (con comps embebidas) y la prescripción
    *  instanciada con las MISMAS funciones puras del server. Sólo input/persistencia: jamás devuelve RM. */
   async createMyPlan(input: SelfPlanInput): Promise<void> {
-    const macro = MACROCYCLES.find((m) => m.id === input.macroId);
+    const parsed = SelfPlanInputSchema.parse(input);
+    const macro = MACROCYCLES.find((m) => m.id === parsed.macroId);
     if (!macro) throw new Error("unknown macro");
     const today = this.today();
+    if (parsed.comp && parsed.comp.date < today) throw new Error("fecha pasada");
     const startMonday = mondayOf(today);
     // Con compe: arranca el lunes y la escuela reescala para picar (modo "competencia"). Sin compe:
     // startDate ancla (modo "inicio"). El refine del schema garantiza una de las dos.
-    const startDate = input.comp ? startMonday : input.startDate!;
-    const comps: Competencia[] = input.comp
-      ? [{ name: input.comp.name, week: availableWeeksToComp(startMonday, input.comp.date), date: input.comp.date }]
+    const startDate = parsed.comp ? startMonday : parsed.startDate!;
+    const comps: Competencia[] = parsed.comp
+      ? [{ name: parsed.comp.name, week: availableWeeksToComp(startMonday, parsed.comp.date), date: parsed.comp.date }]
       : [];
     const compWeeks = comps.map((c) => c.date).filter((d): d is string => d != null).map((d) => availableWeeksToComp(startDate, d));
     const totalWeeks = effectiveTotalWeeks(macro, compWeeks);
     const phasePlan = buildAdaptivePlan(macro, compWeeks);
-    const rows: PrescriptionRow[] = instantiatePrescription(ALL_RECIPES, macro, totalWeeks, phasePlan);
-    const plan: Plan = { atletaId: this.id, macroId: input.macroId, startWeek: 1, startDate, rms: input.rms, comps };
+    const phaseByWeek = new Map(phasePlan.map((p) => [p.week, p.phaseKey]));
+    const rows: PrescriptionRow[] = instantiatePrescription(ALL_RECIPES, macro, totalWeeks, phasePlan).map((r) => ({
+      ...r,
+      ...(phaseByWeek.get(r.week) ? { phaseKey: phaseByWeek.get(r.week)! } : {}),
+    }));
+    const plan: Plan = { atletaId: this.id, macroId: parsed.macroId, startWeek: 1, startDate, rms: parsed.rms, comps };
+    this.s.set(KEYS.comps(this.id), comps);
     this.s.set(KEYS.plan(this.id), plan);
     this.s.set(KEYS.prescription(this.id), rows);
+    const existingRms = RmUpdatesSchema.safeParse(this.s.getOptional<unknown>(KEYS.rmUpdates(this.id)));
+    const nextRms = [
+      ...(existingRms.success ? existingRms.data : []),
+      ...RM_LIFTS.map((lift) => ({ lift, kg: parsed.rms[lift], setAt: today, reason: "assign" as const })),
+    ];
+    this.s.set(KEYS.rmUpdates(this.id), nextRms);
   }
 
   /** A week's sessions (kg from plan RMs) merged with actuals, with day/turno/fecha. Mirrors server. */
   async getMeSessions(week: number): Promise<SessionView[]> {
     const plan = this.plan();
     if (!plan) return [];
-    const rows = this.prescriptionRows().filter((r) => r.week === week);
+    const allRows = this.prescriptionRows();
+    const rows = allRows.filter((r) => r.week === week);
     const actuals = this.actuals().filter((a) => a.week === week);
     const barKg = barKgForSexo(this.athlete()?.sexo ?? "M");
     const macro = MACROCYCLES.find((m) => m.id === plan.macroId);
-    const layout = macro ? dayLayoutFor(macro, week) : null;
+    const phaseKey = this.phasePlanFor(macro, plan, allRows).phaseKeyAt(week);
+    const layout = macro ? dayLayoutFor(macro, week, phaseKey) : null;
     const weekRegs = this.registros().filter((r) => r.week === week);
     // Secuencia de días: un día ANULADO no lleva fecha (no se entrenó) — sólo el flag `anulado`.
     const fechaByIdx = new Map(weekRegs.filter((r) => r.estado !== "anulado").map((r) => [r.sessionIdx, r.fecha]));
@@ -150,13 +184,14 @@ export class LocalMeClient implements MeClient {
     const plan = this.plan();
     if (!plan) return [];
     const macro = MACROCYCLES.find((m) => m.id === plan.macroId);
-    const totalWeeks = macro ? (macro.phaseProfile[macro.phaseProfile.length - 1]?.weeks[1] ?? 0) : 0;
+    const allRows = this.prescriptionRows();
+    const { phaseKeyAt, totalWeeks } = this.phasePlanFor(macro, plan, allRows);
     if (totalWeeks === 0) return [];
     // Adjuntar `day` por semana (caché de layout para no recomputar por fila).
     const layoutCache = new Map<number, { day: number; turno?: "AM" | "PM" }[] | null>();
-    const rows = this.prescriptionRows().map((r) => {
+    const rows = allRows.map((r) => {
       if (!layoutCache.has(r.week)) {
-        layoutCache.set(r.week, macro ? dayLayoutFor(macro, r.week) : null);
+        layoutCache.set(r.week, macro ? dayLayoutFor(macro, r.week, phaseKeyAt(r.week)) : null);
       }
       const layout = layoutCache.get(r.week) ?? null;
       const day = layout?.[r.sessionIdx]?.day;
@@ -172,9 +207,9 @@ export class LocalMeClient implements MeClient {
     const plan = this.plan();
     if (!plan) return { semanas: [] };
     const macro = MACROCYCLES.find((m) => m.id === plan.macroId);
-    const totalWeeks = macro ? (macro.phaseProfile[macro.phaseProfile.length - 1]?.weeks[1] ?? 0) : 0;
-    if (totalWeeks === 0) return { semanas: [] };
     const allRows = this.prescriptionRows();
+    const { totalWeeks } = this.phasePlanFor(macro, plan, allRows);
+    if (totalWeeks === 0) return { semanas: [] };
     const allActuals = this.actuals();
     const barKg = barKgForSexo(this.athlete()?.sexo ?? "M");
     const semanas: RecorridoSemana[] = [];
@@ -195,7 +230,10 @@ export class LocalMeClient implements MeClient {
   async getMeHeatDays(): Promise<MeHeatDays> {
     const plan = this.plan();
     const macro = plan ? MACROCYCLES.find((m) => m.id === plan.macroId) : undefined;
-    const totalWeeks = macro ? macro.phaseProfile[macro.phaseProfile.length - 1]?.weeks[1] : undefined;
+    const compWeeks = plan?.startDate != null
+      ? plan.comps.map((c) => c.date).filter((d): d is string => d != null && d >= plan.startDate!).map((d) => availableWeeksToComp(plan.startDate!, d))
+      : [];
+    const totalWeeks = macro ? effectiveTotalWeeks(macro, compWeeks) : undefined;
 
     const byDate = new Map<string, { kg: number; sessions: Set<string> }>();
     for (const a of this.actuals()) {
@@ -330,15 +368,15 @@ export class LocalMeClient implements MeClient {
   /** Registro propio del ciclo + si la atleta ya activó (consintió). Mirror de repo.getMyCycle:
    *  sin flag de consentimiento → consented=false (la UI muestra el gate de activación, §3). */
   async getMeCycle(): Promise<MeCycleView> {
+    const sexo = this.athlete()?.sexo ?? "F";
     const consented = this.s.getOptional<unknown>(KEYS.cycleConsented(this.id)) === true;
     const share = CycleShareSchema.safeParse(this.s.getOptional<unknown>(KEYS.cycleShare(this.id)));
     const state = CycleStateSchema.safeParse(this.s.getOptional<unknown>(KEYS.cycleState(this.id)));
-    // Demo offline: la atleta es femenina para que el ciclo (female-only, owner 2026-06-14) se vea.
-    if (!share.success) return { sexo: "F", share: "none", state: "regular", consented };
+    if (sexo !== "F" || !share.success) return { sexo, share: "none", state: "regular", consented };
     const start = this.s.getOptional<unknown>(KEYS.cycleStart(this.id));
     const len = Number(this.s.getOptional<unknown>(KEYS.cycleLen(this.id)));
     return {
-      sexo: "F",
+      sexo,
       share: share.data,
       state: state.success ? state.data : "regular",
       ...(typeof start === "string" && /^\d{4}-\d{2}-\d{2}$/.test(start) ? { lastPeriodStart: start } : {}),
@@ -350,6 +388,10 @@ export class LocalMeClient implements MeClient {
   /** Upsert del registro (mirrors repo.putMyCycle; el "cifrado" no aplica en local — es SU storage).
    *  `consent:true` marca el opt-in (1ª activación). El enforcement legal autoritativo está en el API. */
   async putMeCycle(input: CycleData, consent?: boolean): Promise<void> {
+    const sexo = this.athlete()?.sexo ?? "F";
+    if (sexo !== "F") throw new Error("cycle_female_only");
+    const alreadyConsented = this.s.getOptional<unknown>(KEYS.cycleConsented(this.id)) === true;
+    if (!alreadyConsented && consent !== true) throw new Error("cycle_consent_required");
     const parsed = PutMeCycleInputSchema.parse(input); // mirror del 400-on-invalid del API
     if (consent === true) this.s.set(KEYS.cycleConsented(this.id), true);
     this.s.set(KEYS.cycleShare(this.id), parsed.share);

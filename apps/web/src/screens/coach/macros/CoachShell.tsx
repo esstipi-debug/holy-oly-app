@@ -29,9 +29,9 @@ export function CoachShell() {
       <DemoRoleBar />
       <DemoBanner />
       {/* Clear the fixed BottomNav (~55px) so the last element of any coach screen stays tappable. */}
-      <div style={{ paddingBottom: "calc(76px + env(safe-area-inset-bottom, 0px))" }}>
+      <main style={{ paddingBottom: "calc(76px + env(safe-area-inset-bottom, 0px))" }}>
         <Outlet context={ctx} />
-      </div>
+      </main>
       <BottomNav />
     </div>
   );

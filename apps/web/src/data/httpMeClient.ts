@@ -8,11 +8,13 @@ import {
   type MePlanView, type MeRecorrido, type MonitorSeries, type DayLogView, type DayLogResult, type DayLogInput, type SessionView, type WeekHeat, type CycleData, type MeCycleView, type PutMeSessionInput, type MacroHistoryView, type MeHeatDays, type SelfPlanInput,
 } from "@holy-oly/core";
 import { FechaOcupadaError, DiaBloqueadoError } from "./fechaError";
+import { notifyReadOnly } from "../ui/readOnlyNotice";
 
 const BASE = import.meta.env.VITE_API_URL ?? "";
 
 async function fail(res: Response): Promise<never> {
-  const body = (await res.json().catch(() => null)) as { error?: string } | null;
+  const body = (await res.json().catch(() => null)) as { error?: string; code?: string } | null;
+  if (res.status === 403 && body?.code === "demo_read_only") notifyReadOnly();
   throw new Error(body?.error ?? `request failed (${res.status})`);
 }
 

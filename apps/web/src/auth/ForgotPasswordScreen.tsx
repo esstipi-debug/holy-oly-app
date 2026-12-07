@@ -42,7 +42,7 @@ export function ForgotPasswordScreen() {
             <label style={{ fontFamily: "var(--mono)", fontSize: 10, color: "var(--wl-muted)", marginTop: 12, display: "block" }}>{t("fields.email")}</label>
             <input style={input} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             {error && <div role="alert" style={{ marginTop: 12, color: "var(--wl-danger)", fontFamily: "var(--mono)", fontSize: 11 }}>{error}</div>}
-            <button type="submit" disabled={busy} style={{ width: "100%", marginTop: 16, padding: 12, borderRadius: 12, border: 0, background: "var(--wl-accent)", color: "var(--wl-bg)", fontWeight: 800, cursor: busy ? "default" : "pointer" }}>
+            <button type="submit" disabled={busy} style={{ width: "100%", marginTop: 16, padding: 12, borderRadius: 12, border: 0, background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontWeight: 800, cursor: busy ? "default" : "pointer" }}>
               {busy ? "..." : t("forgot.submit")}
             </button>
           </>

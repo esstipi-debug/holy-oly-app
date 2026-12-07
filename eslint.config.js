@@ -37,27 +37,21 @@ export default tseslint.config(
     // (Fase 1 adds auth/ + ui/charts, etc.); it is intentionally not global because the
     // un-migrated app still has inline Spanish. `jsx-text-only` flags visible text nodes only
     // (attributes/aria are handled as strings get extracted in their phase).
-    files: [
-      "apps/web/src/ui/Loading.tsx",
-      "apps/web/src/ui/RetryButton.tsx",
-      "apps/web/src/i18n/LanguageToggle.tsx",
-      "apps/web/src/i18n/MovementLangToggle.tsx",
-      "apps/web/src/auth/**/*.tsx",
-      "apps/web/src/onboarding/**/*.tsx",
-      "apps/web/src/ui/charts/**/*.tsx",
-      "apps/web/src/ui/VerifyEmailBanner.tsx",
-      "apps/web/src/ui/Medal.tsx",
-      "apps/web/src/ui/SubstituteSheet.tsx",
+    files: ["apps/web/src/**/*.tsx"],
+    // Test fixtures and non-localized reference/legal views are excluded from the literal guard.
+    ignores: [
+      "**/*.test.tsx",
+      "**/*.test.ts",
+      "apps/web/src/ui/Gallery.tsx",
+      "apps/web/src/screens/legal/**/*.tsx",
     ],
-    // Test fixtures legitimately render placeholder literals (<div>LANDING</div>) — not user copy.
-    ignores: ["**/*.test.tsx", "**/*.test.ts"],
     plugins: { i18next },
     rules: {
       // jsx-text-only catches visible text nodes; ignore non-letter glyphs (✓ ✗ — · → % S{w} etc.)
       // and the single-letter weekday/week markers that are deliberately language-neutral.
       "i18next/no-literal-string": [
         "error",
-        { mode: "jsx-text-only", words: { exclude: ["^[^\\p{L}]*$", "^[A-Z]$"] } },
+        { mode: "jsx-text-only", words: { exclude: ["^[^A-Za-zÀ-ÖØ-öø-ÿ]*$", "^[A-Z]$"] } },
       ],
     },
   },

@@ -22,7 +22,7 @@ export function Toast({ message, show, bottomOffset = 78 }: {
         maxWidth: 362,
         margin: "0 auto",
         background: "var(--wl-accent)",
-        color: "var(--wl-bg)",
+        color: "var(--wl-on-accent, var(--wl-bg))",
         fontFamily: "var(--wl-display)",
         fontWeight: 700,
         fontSize: 13,

@@ -1,9 +1,8 @@
 import { useTranslation, Trans } from "react-i18next";
 import type { CellState } from "@holy-oly/core";
-import { STATUS } from "../../../ui/status";
 
-// Color = estado (the ONLY place color = estado on Hoy) — derivado de la paleta oficial ui/status.ts.
-const ST: Record<"ok" | "warn" | "alert", string> = { ok: STATUS.ok, warn: STATUS.warn, alert: STATUS.alert };
+// Color = estado (the ONLY place color = estado on Hoy) — reads CSS tokens so light skins can darken them.
+const ST: Record<"ok" | "warn" | "alert", string> = { ok: "var(--ok)", warn: "var(--warn)", alert: "var(--alert)" };
 const ST_KEY: Record<"ok" | "warn" | "alert", { st: string; msg: string }> = {
   ok: { st: "titularOkSt", msg: "titularOkMsg" },
   warn: { st: "titularWarnSt", msg: "titularWarnMsg" },
@@ -32,7 +31,7 @@ export function Titular({ state }: { state: CellState }) {
   return (
     <div className="ho-titular" style={{ background: `color-mix(in srgb, ${col} 14%, transparent)`, borderColor: `color-mix(in srgb, ${col} 45%, transparent)` }}>
       <div className="ho-titular__row">
-        <span className="ho-titular__dot" style={{ background: col, boxShadow: `0 0 18px ${col}99` }} />
+        <span className="ho-titular__dot" style={{ background: col, boxShadow: `0 0 18px color-mix(in srgb, ${col} 60%, transparent)` }} />
         <div>
           <div className="ho-titular__lbl">{t("titularLbl")}</div>
           <div className="ho-titular__st" style={{ color: col }}>{t(k.st)}</div>

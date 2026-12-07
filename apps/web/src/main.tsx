@@ -14,6 +14,17 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined);
 }
 
+// Flip the non-blocking Google Fonts stylesheet to "all" from this external module script
+// so Helmet CSP `script-src 'self'` remains strict (no inline `onload=` handler).
+const gfonts = document.getElementById("ho-gfonts");
+if (gfonts instanceof HTMLLinkElement) {
+  if (gfonts.sheet) {
+    gfonts.media = "all";
+  } else {
+    gfonts.addEventListener("load", () => { gfonts.media = "all"; }, { once: true });
+  }
+}
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <I18nextProvider i18n={i18n}>

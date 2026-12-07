@@ -50,7 +50,7 @@ export function ResumenDia({
           <div key={i} style={{ background: "var(--wl-surface)", borderRadius: 16, padding: "13px 15px", border: "1px solid color-mix(in srgb,var(--wl-text) 7%,transparent)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
               <span style={{ fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 16, color: "var(--wl-text)" }}>{r.movementName}</span>
-              <span style={{ fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 20, color: "var(--wl-text)" }}>{r.kg != null ? r.kg : "—"}<span style={{ fontSize: 11, color: "var(--wl-muted)", fontWeight: 600 }}> kg</span>{r.pct != null && <span style={{ fontSize: 12, color: "var(--wl-accent)", fontWeight: 700, marginLeft: 5 }}>{r.pct}%</span>}</span>
+              <span style={{ fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 20, color: "var(--wl-text)" }}>{r.kg != null ? r.kg : "—"}<span style={{ fontSize: 11, color: "var(--wl-muted)", fontWeight: 600 }}>{" kg"}</span>{r.pct != null && <span style={{ fontSize: 12, color: "var(--wl-accent)", fontWeight: 700, marginLeft: 5 }}>{r.pct}%</span>}</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginTop: 11 }}>
               {r.kg != null ? <DiscRow kg={r.kg} barKg={barKg} /> : <span />}

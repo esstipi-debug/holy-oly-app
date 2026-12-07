@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { DayLogInputSchema, PutMeCycleInputSchema, PutMeSessionInputSchema, validateFechaEntreno, SelfPlanInputSchema, MACROCYCLES, availableWeeksToComp, mondayOf } from "@holy-oly/core";
+import { DayLogInputSchema, IsoDateSchema, PutMeCycleInputSchema, PutMeSessionInputSchema, validateFechaEntreno, SelfPlanInputSchema, MACROCYCLES, availableWeeksToComp, mondayOf } from "@holy-oly/core";
 import { prisma } from "../db/client";
 import { requireAthlete } from "../auth/guards";
 import { SESSION_COOKIE, cookieOpts } from "../auth/routes";
@@ -38,7 +38,7 @@ export async function meRoutes(app: FastifyInstance): Promise<void> {
     const athleteId = requireAthlete(req, reply);
     if (!athleteId) return;
     const { date } = req.query;
-    if (date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    if (date !== undefined && !IsoDateSchema.safeParse(date).success) {
       return reply.code(400).send({ error: "invalid date format" });
     }
     return repo.getDayLogView(prisma, athleteId, todayISO(), date);

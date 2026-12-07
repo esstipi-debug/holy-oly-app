@@ -4,6 +4,7 @@ import type { PrCandidate, RM, RmLift } from "@holy-oly/core";
 import { RM_LIFTS } from "@holy-oly/core";
 import { BottomSheet } from "../../../ui/BottomSheet";
 import { isoDateLabel } from "../../../ui/charts/planDates";
+import { useMovementName } from "../../../i18n/useMovementName";
 
 /** Etiquetas de los 4 RM de la casa (ns coach). Hook para que sigan el idioma activo; lo reusan
  *  RmSection, PrilepinSection y ComplexAnalysis (centraliza lo que antes era el const RM_LABELS). */
@@ -44,6 +45,7 @@ export function RmEditSheet({ open, mode, rms, onClose, onSave }: {
 }) {
   const { t } = useTranslation(["coach", "common"]);
   const RM_LABELS = useRmLabels();
+  const mvName = useMovementName();
   const [draft, setDraft] = useState<Draft>(() => toDraft(rms));
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -97,7 +99,7 @@ export function RmEditSheet({ open, mode, rms, onClose, onSave }: {
       </div>
       {mode.kind === "pr" && (
         <div style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--wl-muted)", marginTop: 6 }}>
-          {mode.candidate.movementName} · {t("rmLifted", { kg: mode.candidate.kg, when: mode.candidate.doneAt ? isoDateLabel(mode.candidate.doneAt) : t("compWeekLabel", { week: mode.candidate.week }) })}
+          {mvName(mode.candidate.movementId, mode.candidate.movementName)} · {t("rmLifted", { kg: mode.candidate.kg, when: mode.candidate.doneAt ? isoDateLabel(mode.candidate.doneAt) : t("compWeekLabel", { week: mode.candidate.week }) })}
           <br />{t("rmFinalNote")}
         </div>
       )}
@@ -126,7 +128,7 @@ export function RmEditSheet({ open, mode, rms, onClose, onSave }: {
           {t("common:cancel")}
         </button>
         <button type="button" disabled={!canSave} onClick={() => void submit()}
-          style={{ flex: 1, minHeight: 44, borderRadius: 10, border: 0, background: canSave ? "var(--wl-accent)" : "color-mix(in srgb,var(--wl-text) 12%,transparent)", color: canSave ? "var(--wl-bg)" : "var(--wl-muted)", fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 13, cursor: canSave ? "pointer" : "default" }}>
+          style={{ flex: 1, minHeight: 44, borderRadius: 10, border: 0, background: canSave ? "var(--wl-accent)" : "color-mix(in srgb,var(--wl-text) 12%,transparent)", color: canSave ? "var(--wl-on-accent, var(--wl-bg))" : "var(--wl-muted)", fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 13, cursor: canSave ? "pointer" : "default" }}>
           {saving ? t("common:saving") : t("common:save")}
         </button>
       </div>

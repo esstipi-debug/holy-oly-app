@@ -18,14 +18,19 @@ export interface HeatSpec {
   summary(cells: HeatDayCell[]): string;
 }
 
-const t1 = (kg: number): string => (kg / 1000).toFixed(1).replace(".", ",");
+export type HeatTFn = (key: string, vars?: Record<string, string | number>) => string;
+
+const t1 = (kg: number, dotDecimal: boolean): string => {
+  const s = (kg / 1000).toFixed(1);
+  return dotDecimal ? s : s.replace(".", ",");
+};
 const mean = (xs: number[]): number => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : 0);
 const past = (cells: HeatDayCell[]): HeatDayCell[] => cells.filter((d) => !d.future);
 
-function cargaSpec(): HeatSpec {
+function cargaSpec(t?: HeatTFn, dotDecimal = false): HeatSpec {
   return {
-    legendLo: "descanso",
-    legendHi: "+ volumen",
+    legendLo: t ? t("heatCargaLo") : "descanso",
+    legendHi: t ? t("heatCargaHi") : "+ volumen",
     level: (d) => {
       if (d.future) return -1;
       if (!d.trained) return 0;
@@ -34,23 +39,30 @@ function cargaSpec(): HeatSpec {
     },
     // NUNCA RPE: sólo tonelaje + nº de sesiones (HR-1).
     value: (d) => {
-      if (d.future) return "Próxima competencia";
-      if (!d.trained) return "Descanso";
-      return `${t1(d.kg)} t · ${d.sessions} ${d.sessions === 1 ? "sesión" : "sesiones"}`;
+      if (d.future) return t ? t("heatNextComp") : "Próxima competencia";
+      if (!d.trained) return t ? t("heatRest") : "Descanso";
+      const ton = t1(d.kg, dotDecimal);
+      return t
+        ? t("heatSessions", { ton, count: d.sessions })
+        : `${ton} t · ${d.sessions} ${d.sessions === 1 ? "sesión" : "sesiones"}`;
     },
     summary: (cells) => {
       const ds = past(cells).filter((d) => d.trained);
       const tot = ds.reduce((a, d) => a + d.kg, 0);
-      return ds.length ? `${ds.length} días entrenados · ${t1(tot)} t movidas — tocá un día` : "Sin entrenos registrados en esta ventana";
+      if (!ds.length) return t ? t("heatCargaEmpty") : "Sin entrenos registrados en esta ventana";
+      const ton = t1(tot, dotDecimal);
+      return t
+        ? t("heatCargaSum", { days: ds.length, ton })
+        : `${ds.length} días entrenados · ${ton} t movidas — tocá un día`;
     },
   };
 }
 
-function recuperacionSpec(base?: number): HeatSpec {
+function recuperacionSpec(base?: number, t?: HeatTFn): HeatSpec {
   const rel = (hrv: number): number => (base != null ? hrv - base : 0);
   return {
-    legendLo: "− recup.",
-    legendHi: "+ recup.",
+    legendLo: t ? t("heatRecLo") : "− recup.",
+    legendHi: t ? t("heatRecHi") : "+ recup.",
     level: (d) => {
       if (d.future) return -1;
       if (d.hrv == null) return 0;
@@ -58,44 +70,52 @@ function recuperacionSpec(base?: number): HeatSpec {
       return r >= 3 ? 4 : r >= 0 ? 3 : r >= -4 ? 2 : 1;
     },
     value: (d) => {
-      if (d.future) return "Próxima competencia";
-      if (d.hrv == null) return "Sin registro";
-      return `HRV ${d.hrv} ms${d.rhr != null ? ` · FC ${d.rhr} lpm` : ""}`;
+      if (d.future) return t ? t("heatNextComp") : "Próxima competencia";
+      if (d.hrv == null) return t ? t("heatNoLog") : "Sin registro";
+      const hrvText = t ? t("heatRecVal", { hrv: d.hrv }) : `HRV ${d.hrv} ms`;
+      const rhrText = d.rhr != null ? (t ? t("heatRecRhr", { rhr: d.rhr }) : ` · FC ${d.rhr} lpm`) : "";
+      return `${hrvText}${rhrText}`;
     },
     summary: (cells) => {
       const hs = past(cells).map((d) => d.hrv).filter((v): v is number => v != null);
-      return hs.length ? `HRV media ${mean(hs)} ms en la ventana — tocá un día` : "Tu recuperación semanal aparece dentro del macro";
+      if (!hs.length) return t ? t("heatRecEmpty") : "Tu recuperación semanal aparece dentro del macro";
+      return t
+        ? t("heatRecSum", { mean: mean(hs) })
+        : `HRV media ${mean(hs)} ms en la ventana — tocá un día`;
     },
   };
 }
 
-function bienestarSpec(): HeatSpec {
+function bienestarSpec(t?: HeatTFn): HeatSpec {
   return {
-    legendLo: "bajo",
-    legendHi: "alto",
+    legendLo: t ? t("heatBienLo") : "bajo",
+    legendHi: t ? t("heatBienHi") : "alto",
     level: (d) => {
       if (d.future) return -1;
       if (d.wellness == null) return 0;
       return d.wellness >= 82 ? 4 : d.wellness >= 74 ? 3 : d.wellness >= 66 ? 2 : 1;
     },
     value: (d) => {
-      if (d.future) return "Próxima competencia";
-      if (d.wellness == null) return "Sin registro";
-      return `Bienestar ${d.wellness}/100`;
+      if (d.future) return t ? t("heatNextComp") : "Próxima competencia";
+      if (d.wellness == null) return t ? t("heatNoLog") : "Sin registro";
+      return t ? t("heatBienVal", { score: d.wellness }) : `Bienestar ${d.wellness}/100`;
     },
     summary: (cells) => {
       const ws = past(cells).map((d) => d.wellness).filter((v): v is number => v != null);
-      return ws.length ? `Bienestar medio ${mean(ws)}/100 — tocá un día` : "Registrá tu día a día para ver tu bienestar";
+      if (!ws.length) return t ? t("heatBienEmpty") : "Registrá tu día a día para ver tu bienestar";
+      return t
+        ? t("heatBienSum", { mean: mean(ws) })
+        : `Bienestar medio ${mean(ws)}/100 — tocá un día`;
     },
   };
 }
 
-function pesoSpec(band?: [number, number]): HeatSpec {
+function pesoSpec(band?: [number, number], t?: HeatTFn): HeatSpec {
   const lo = band?.[0];
   const hi = band?.[1];
   return {
-    legendLo: "lejos",
-    legendHi: "en banda",
+    legendLo: t ? t("heatPesoLo") : "lejos",
+    legendHi: t ? t("heatPesoHi") : "en banda",
     level: (d) => {
       if (d.future) return -1;
       if (d.bw == null) return 0;
@@ -106,28 +126,39 @@ function pesoSpec(band?: [number, number]): HeatSpec {
       return 1;
     },
     value: (d) => {
-      if (d.future) return "Próxima competencia";
-      if (d.bw == null) return "Sin registro";
+      if (d.future) return t ? t("heatNextComp") : "Próxima competencia";
+      if (d.bw == null) return t ? t("heatNoLog") : "Sin registro";
       if (lo == null || hi == null) return `${d.bw.toFixed(1)} kg`;
       const inb = d.bw >= lo && d.bw <= hi;
-      return `${d.bw.toFixed(1)} kg${inb ? " · en banda" : d.bw > hi ? " · sobre banda" : " · bajo banda"}`;
+      const suffix = inb
+        ? (t ? t("heatPesoInBand") : " · en banda")
+        : d.bw > hi
+          ? (t ? t("heatPesoOver") : " · sobre banda")
+          : (t ? t("heatPesoUnder") : " · bajo banda");
+      return `${d.bw.toFixed(1)} kg${suffix}`;
     },
     summary: (cells) => {
       const ds = past(cells).filter((d) => d.bw != null);
-      if (!ds.length) return "Registrá tu peso en el check-in para verlo acá";
-      if (lo == null || hi == null) return `${ds.length} días con peso registrado — tocá un día`;
+      if (!ds.length) return t ? t("heatPesoEmpty") : "Registrá tu peso en el check-in para verlo acá";
+      if (lo == null || hi == null) {
+        return t
+          ? t("heatPesoSumLogged", { count: ds.length })
+          : `${ds.length} días con peso registrado — tocá un día`;
+      }
       const inBand = ds.filter((d) => d.bw! >= lo && d.bw! <= hi).length;
-      return `${inBand} días en banda en la ventana — tocá un día`;
+      return t
+        ? t("heatPesoSumInBand", { count: inBand })
+        : `${inBand} días en banda en la ventana — tocá un día`;
     },
   };
 }
 
 /** Devuelve el HeatSpec de una señal, parametrizado con las bases reales del atleta. */
-export function heatSpecFor(key: SignalKey, data: MeHeatDays): HeatSpec {
+export function heatSpecFor(key: SignalKey, data: MeHeatDays, t?: HeatTFn, dotDecimal = false): HeatSpec {
   switch (key) {
-    case "carga": return cargaSpec();
-    case "recuperacion": return recuperacionSpec(data.hrvBase);
-    case "bienestar": return bienestarSpec();
-    case "peso": return pesoSpec(data.weightBand);
+    case "carga": return cargaSpec(t, dotDecimal);
+    case "recuperacion": return recuperacionSpec(data.hrvBase, t);
+    case "bienestar": return bienestarSpec(t);
+    case "peso": return pesoSpec(data.weightBand, t);
   }
 }

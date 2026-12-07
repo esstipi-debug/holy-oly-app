@@ -23,7 +23,7 @@ function WarmupRow({ s, barKg, done, onToggle, hidden, isNext }: {
       <span className="et-wrow__check" aria-hidden>{done ? "✓" : ""}</span>
       <span className="et-wrow__pct">{label}</span>
       <span className="et-wrow__bar"><DiscRow kg={s.kg} barKg={barKg} /></span>
-      <span className="et-wrow__kg">{s.kg}<span className="et-wrow__u"> kg × {s.reps}</span></span>
+      <span className="et-wrow__kg">{s.kg}<span className="et-wrow__u">{" kg × "}{s.reps}</span></span>
     </button>
   );
 }

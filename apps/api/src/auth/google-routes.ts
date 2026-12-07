@@ -129,10 +129,13 @@ export async function googleAuthRoutes(app: FastifyInstance): Promise<void> {
 
     const existingByEmail = await prisma.user.findUnique({ where: { email: profile.email } });
     if (existingByEmail) {
+      if (!profile.emailVerified) {
+        return reply.redirect(webRedirect("/login?error=google_email_unverified"));
+      }
       await prisma.oAuthAccount.create({
         data: { provider: GOOGLE_PROVIDER, providerUserId: profile.sub, userId: existingByEmail.id },
       });
-      if (profile.emailVerified && !existingByEmail.emailVerified) {
+      if (!existingByEmail.emailVerified) {
         await prisma.user.update({ where: { id: existingByEmail.id }, data: { emailVerified: true } });
       }
       await issueSession(reply, existingByEmail.id);

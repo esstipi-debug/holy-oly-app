@@ -97,4 +97,11 @@ describe("billing (E3–E5 mock)", () => {
     expect(second.statusCode).toBe(200);
     expect((second.json() as { duplicate?: boolean }).duplicate).toBe(true);
   });
+
+  it("returns 400 (not 500) on invalid checkout body or unknown planId", async () => {
+    const badType = await app.inject({ method: "POST", url: "/billing/checkout", headers: coachH, payload: { planId: 12345 } });
+    expect(badType.statusCode).toBe(400);
+    const badPlan = await app.inject({ method: "POST", url: "/billing/checkout", headers: coachH, payload: { planId: "bogus" } });
+    expect(badPlan.statusCode).toBe(400);
+  });
 });

@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import type { SchoolDNA } from "@holy-oly/core";
 import { signatureGroups, excludedNames, intensitySignature } from "./composition";
+import { useMovementName } from "../../../i18n/useMovementName";
 
 const intensityBox: CSSProperties = {
   display: "flex", flexDirection: "column", gap: 3, background: "var(--wl-surface)", borderRadius: "var(--wl-radius)",
@@ -33,14 +34,15 @@ const exChip: CSSProperties = {
  */
 export function MacroComposition({ dna }: { dna: SchoolDNA }) {
   const { t } = useTranslation("macros");
-  const groups = signatureGroups(dna);
-  const excluded = excludedNames(dna);
+  const mvName = useMovementName();
+  const groups = signatureGroups(dna, t, mvName);
+  const excluded = excludedNames(dna, mvName);
 
   return (
     <div>
       <div style={intensityBox}>
         <span style={kicker}>{t("mcompSeal")}</span>
-        <span style={intensityText}>{intensitySignature(dna)}</span>
+        <span style={intensityText}>{intensitySignature(dna, t)}</span>
       </div>
 
       <div style={{ marginTop: 13, display: "flex", flexDirection: "column", gap: 11 }}>

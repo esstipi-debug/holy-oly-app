@@ -61,7 +61,7 @@ export function CompetitionFormSheet({ open, onClose, initial, onSubmit }: {
 
       <button type="button" disabled={busy || !canSave} onClick={() => void save()}
         style={{ width: "100%", marginTop: 14, padding: 12, borderRadius: 12, border: 0, cursor: busy || !canSave ? "default" : "pointer",
-          background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 14, opacity: busy || !canSave ? 0.6 : 1 }}>
+          background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 14, opacity: busy || !canSave ? 0.6 : 1 }}>
         {busy ? "..." : initial ? t("formSaveChanges") : t("formCreate")}
       </button>
       <button type="button" onClick={onClose}

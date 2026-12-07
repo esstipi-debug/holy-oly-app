@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { WELLNESS_ITEMS, goodness, type DayLog, type DayLogInput, type WellnessAnswers } from "@holy-oly/core";
+import { useFocusTrap } from "../../ui/useFocusTrap";
 import type { CheckinVariant } from "./prefs";
 import { Face, Check } from "./primitives";
 
@@ -76,7 +77,7 @@ function WeightStep({ value, onChange }: { value: number; onChange: (v: number) 
         <button className="ho-wt__step" onClick={() => step(-0.1)} aria-label={t("ciLess")}>−</button>
         <div style={{ textAlign: "center" }}>
           <div className="ho-wt__val">{value.toFixed(1)}</div>
-          <div className="ho-wt__unit">kg</div>
+          <div className="ho-wt__unit">{"kg"}</div>
         </div>
         <button className="ho-wt__step" onClick={() => step(0.1)} aria-label={t("ciMore")}>+</button>
       </div>
@@ -108,9 +109,17 @@ export function CheckIn({ variant, initial, lastWeight, onClose, onDone }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const advTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const dialogRef = useFocusTrap(true);
 
   const go = (n: number): void => { clearTimeout(advTimer.current); setStep(n); setMax((m) => Math.max(m, n)); };
   useEffect(() => () => clearTimeout(advTimer.current), []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === "Escape" && !busy) { e.preventDefault(); onClose(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [busy, onClose]);
 
   const pickTap = (item: Item, p: number): void => {
     setAnswers((a) => ({ ...a, [item.field]: p }));
@@ -139,7 +148,7 @@ export function CheckIn({ variant, initial, lastWeight, onClose, onDone }: {
 
   if (finished) {
     return (
-      <div className="ho-checkin">
+      <div className="ho-checkin" ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("ciAria")}>
         <div className="ho-cidone">
           <div className="ho-cidone__ring"><Check size={42} /></div>
           <div className="ho-cidone__h">{t("ciDoneTitle")}</div>
@@ -154,7 +163,7 @@ export function CheckIn({ variant, initial, lastWeight, onClose, onDone }: {
   const item = onWeight ? null : items[step]!;
 
   return (
-    <div className="ho-checkin" role="dialog" aria-label={t("ciAria")}>
+    <div className="ho-checkin" ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("ciAria")}>
       <div className="ho-ci__top">
         <button className="ho-ci__close" onClick={step === 0 ? onClose : () => go(step - 1)} aria-label={t("ciBackAria")}>{step === 0 ? "✕" : "‹"}</button>
         <div className="ho-ci__seg">

@@ -113,7 +113,7 @@ function CelDia({ d }: { d: CelData }) {
         {lifts.map((l, i) => (
           <Hex key={i} x={POS3[i]!.x} y={POS3[i]!.y} w={112} cls="hex--mov">
             <span className="hex-mov__nm">{abbr(l.nm)}</span>
-            <span className="hex-mov__kg">{l.top}<i>kg</i></span>
+            <span className="hex-mov__kg">{l.top}<i>{"kg"}</i></span>
             <div className="hex-mov__scheme"><span className="hex-mov__sets">{l.sets}×{l.reps}</span>{l.pct != null && <span className="hex-mov__pct">{l.pct}%</span>}</div>
             <div className="hex-mov__discs"><DiscRow kg={l.top} barKg={d.barKg} size={14} /></div>
           </Hex>
@@ -129,7 +129,7 @@ function CelDia({ d }: { d: CelData }) {
             <div className="cel-resumen__row" key={i}>
               <span className="cel-resumen__chk" aria-hidden>{MiniCheck}</span>
               <div className="cel-resumen__body">
-                <div className="cel-resumen__l1"><span className="cel-resumen__nm">{l.nm}</span><span className="cel-resumen__kg">{l.top}<i>kg</i></span></div>
+                <div className="cel-resumen__l1"><span className="cel-resumen__nm">{l.nm}</span><span className="cel-resumen__kg">{l.top}<i>{"kg"}</i></span></div>
                 <div className="cel-resumen__l2">
                   <span className="cel-resumen__sets">{l.sets} × {l.reps}</span>
                   {l.pct != null && <span className="cel-resumen__pct">{l.pct}%</span>}

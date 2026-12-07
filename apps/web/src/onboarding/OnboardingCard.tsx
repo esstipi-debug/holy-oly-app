@@ -53,7 +53,7 @@ export function OnboardingCard({ title, steps, storageKey, storage = window.loca
         <button
           type="button"
           onClick={dismiss}
-          style={{ minHeight: 44, width: "100%", marginTop: 12, borderRadius: 9, border: 0, background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}
+          style={{ minHeight: 44, width: "100%", marginTop: 12, borderRadius: 9, border: 0, background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}
         >
           {t("onboarding.dismiss")}
         </button>

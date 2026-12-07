@@ -1,5 +1,6 @@
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import { useFocusTrap } from "./useFocusTrap";
+import { Loading } from "./Loading";
 
 // Scroll-lock con sheets ANIDADOS (SessionEditor abre MovementPicker encima): contador a nivel
 // módulo — sólo el PRIMER sheet abierto guarda/pisa el overflow del body y sólo el ÚLTIMO en
@@ -76,7 +77,9 @@ export function BottomSheet({
           boxSizing: "border-box",
         }}
       >
-        {children}
+        <Suspense fallback={<Loading style={{ padding: 16, fontFamily: "var(--mono)" }} />}>
+          {children}
+        </Suspense>
       </div>
     </div>
   );

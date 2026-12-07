@@ -114,5 +114,20 @@
     "ap": "Consistent athlete hitting sessions — the 'all green' baseline.",
     "tl": "No data yet — the honest empty state (appears once HRV/load is logged).",
     "kv": "The demo athlete: a full year of data + guided workout + victory celebration."
-  }
+  },
+  "subDemoNotice": "Billing is disabled in demo mode. Create your free account to subscribe.",
+  "cubanoIntShort": "Cuban Int.",
+  "itemShort": {
+    "sueno": "Sleep",
+    "estres": "Stress",
+    "fatiga": "Fatigue",
+    "dolor": "Pain",
+    "motivacion": "Motiv."
+  },
+  "riskOverloadChip": "Overload risk",
+  "riskItemDaysChip": "{item} {days}d",
+  "drillRiskLine": "{item} low {days} days in a row",
+  "drillRiskAcwr": " · sustained ACWR >1.3",
+  "drillRiskBand": " · readiness {band}",
+  "drillRiskOverloadNote": " → overload risk unless deloading."
 }

@@ -133,7 +133,7 @@ export function CompetitionDetail() {
       {actionErr && <div role="alert" style={{ marginTop: 10, color: "var(--wl-danger)", fontFamily: "var(--mono)", fontSize: 11 }}>{actionErr}</div>}
 
       <button type="button" onClick={() => setShowAcoplar(true)}
-        style={{ width: "100%", marginTop: 18, padding: 12, borderRadius: 12, border: 0, background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 14, cursor: "pointer" }}>
+        style={{ width: "100%", marginTop: 18, padding: 12, borderRadius: 12, border: 0, background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 14, cursor: "pointer" }}>
         {t("addAthletes")}
       </button>
       <button type="button" onClick={onDelete} disabled={busy}

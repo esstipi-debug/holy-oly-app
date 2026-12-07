@@ -41,7 +41,10 @@ export function MacroCatalog() {
   const [days, setDays] = useState("Todos");
   const [query, setQuery] = useState("");
 
-  const list = useMemo(() => macroFilter(MACROCYCLES, { family, days, query }), [family, days, query]);
+  const list = useMemo(
+    () => macroFilter(MACROCYCLES, { family, days, query }, (m) => `${t(`domain:macro.${m.id}.name`)} ${t(`domain:school.${m.family}.name`)}`),
+    [family, days, query, t],
+  );
 
   return (
     <div style={page}>

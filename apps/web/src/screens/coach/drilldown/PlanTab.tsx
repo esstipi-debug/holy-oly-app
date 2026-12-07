@@ -42,7 +42,7 @@ export function PlanTab({
   const navigate = useNavigate();
   const { t } = useTranslation("coach");
   return (
-    <div style={{ display: "grid", gap: 10 }}>
+    <div style={{ display: "grid", gap: 10, minWidth: 0 }}>
       {/* Sin macro asignado: cerrar el lazo de onboarding. Los RM se cargan al asignar un macro
           (AssignSheet en el catálogo), no en el drill-down → CTA directo a /coach/macros. */}
       {!macro && (
@@ -52,7 +52,7 @@ export function PlanTab({
             {t("noMacroSub")}
           </div>
           <button type="button" onClick={() => navigate(`/coach/macros?atleta=${encodeURIComponent(athleteId)}`)}
-            style={{ marginTop: 12, padding: "10px 16px", borderRadius: 10, border: 0, background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 13.5, cursor: "pointer" }}>
+            style={{ marginTop: 12, padding: "10px 16px", borderRadius: 10, border: 0, background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 13.5, cursor: "pointer" }}>
             {t("assignMacro")}
           </button>
         </div>

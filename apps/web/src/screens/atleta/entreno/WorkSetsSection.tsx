@@ -35,7 +35,7 @@ function WorkSetRow({ i, n, s, barKg, hidden, isNext, onToggle, onPatch }: {
           {s.kg != null && <span className="et-set__bar"><DiscRow kg={s.kg} barKg={barKg} size={30} /></span>}
         </span>
         <span className="et-set__nums">
-          <span className="et-set__kg">{s.kg != null ? s.kg : "—"}<span className="et-set__u"> kg</span></span>
+          <span className="et-set__kg">{s.kg != null ? s.kg : "—"}<span className="et-set__u">{" kg"}</span></span>
           <span className="et-set__reps">{s.reps != null ? `× ${t("wsReps", { count: s.reps })}` : "—"}</span>
         </span>
       </button>

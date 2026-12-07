@@ -53,8 +53,8 @@ export interface HeatDayInput {
   totalWeeks?: number;
   /** por fecha ISO → { kg de trabajo, nº de sesiones } */
   training?: Record<string, { kg: number; sessions: number }>;
-  /** check-in por día: score de bienestar 0–100 + peso opcional */
-  daylogs?: { date: string; wellness: number; bw: number | null }[];
+  /** check-in por día: score de bienestar 0–100 (o null si solo hay peso) + peso opcional */
+  daylogs?: { date: string; wellness: number | null; bw: number | null }[];
   /** competencias con fecha */
   comps?: { iso: string; name: string; note: string }[];
   /** arrays SEMANALES del macro (índice = semana-1) */
@@ -73,7 +73,7 @@ export function buildMeHeatDays(input: HeatDayInput): MeHeatDays {
   const todayMs = ms(input.today);
 
   const training = input.training ?? {};
-  const dayMap = new Map<string, { wellness: number; bw: number | null }>();
+  const dayMap = new Map<string, { wellness: number | null; bw: number | null }>();
   for (const d of input.daylogs ?? []) dayMap.set(d.date, { wellness: d.wellness, bw: d.bw });
   const compMap = new Map<string, { name: string; note: string }>();
   for (const c of input.comps ?? []) compMap.set(c.iso, { name: c.name, note: c.note });

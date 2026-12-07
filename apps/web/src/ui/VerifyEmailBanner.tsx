@@ -30,7 +30,7 @@ export function VerifyEmailBanner({ sub }: { sub?: string }) {
         type="button"
         disabled={resend === "sending" || resend === "sent"}
         onClick={() => void onResend()}
-        style={{ marginTop: 8, padding: "8px 12px", borderRadius: 10, border: 0, background: "var(--wl-accent)", color: "var(--wl-bg)", fontWeight: 700, cursor: resend === "sending" || resend === "sent" ? "default" : "pointer", opacity: resend === "sending" ? 0.45 : 1 }}
+        style={{ marginTop: 8, padding: "8px 12px", borderRadius: 10, border: 0, background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontWeight: 700, cursor: resend === "sending" || resend === "sent" ? "default" : "pointer", opacity: resend === "sending" ? 0.45 : 1 }}
       >
         {/* role="status": el éxito del reenvío se ANUNCIA (lector de pantalla), no sólo cambia el texto del botón. */}
         {resend === "sending" ? t("verifyEmail.sending") : resend === "sent" ? <span role="status">{t("verifyEmail.sent")}</span> : t("verifyEmail.resend")}

@@ -42,7 +42,7 @@ export function DemoBanner() {
     } catch {
       /* leave the demo anyway */
     }
-    window.location.href = "/login?mode=signup";
+    window.location.href = `${import.meta.env.BASE_URL}login?mode=signup`;
   };
 
   return (
@@ -60,7 +60,7 @@ export function DemoBanner() {
           flexWrap: "wrap",
           padding: "8px 14px",
           background: "var(--wl-accent)",
-          color: "var(--wl-bg)",
+          color: "var(--wl-on-accent, var(--wl-bg))",
           fontFamily: "var(--wl-display)",
           fontWeight: 700,
           fontSize: 12.5,

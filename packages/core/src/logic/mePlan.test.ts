@@ -51,4 +51,20 @@ describe("buildMePlanView", () => {
     expect(buildMePlanView(ATH, plan, "2026-06-03").plan!.totalWeeks).toBe(16);
     expect(buildMePlanView(ATH, plan, "2026-06-03").plan!.startDate).toBeUndefined();
   });
+
+  it("adapts totalWeeks and phases when a dated competition compresses or stretches the macro", () => {
+    const plan: Plan = {
+      atletaId: "mv",
+      macroId: "ruso-5d",
+      startWeek: 1,
+      startDate: "2026-03-02", // Monday
+      rms: { arranque: 80, envion: 100, sentadilla: 140, frente: 110 },
+      comps: [{ name: "Regional", week: 8, date: "2026-04-25" }], // week 8 instead of natural 16
+    };
+    const view = buildMePlanView(ATH, plan, "2026-04-21"); // week 8
+    expect(view.plan!.totalWeeks).toBe(8);
+    expect(view.plan!.currentWeek).toBe(8);
+    expect(view.plan!.phases[view.plan!.phases.length - 1]!.to).toBe(8);
+    expect(view.plan!.currentPhaseKey).toBe("peaking");
+  });
 });

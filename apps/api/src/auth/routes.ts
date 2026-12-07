@@ -151,17 +151,24 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     const parsed = ResetPasswordSchema.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: "invalid input" });
     const tokenId = tokenIdFromRaw(parsed.data.token);
-    const row = await prisma.passwordResetToken.findUnique({ where: { id: tokenId } });
-    if (!row || row.usedAt || row.expiresAt.getTime() < Date.now()) {
+    const passwordHash = await hashPassword(parsed.data.password);
+    const now = new Date();
+    const userId = await prisma.$transaction(async (tx) => {
+      const claimed = await tx.passwordResetToken.updateMany({
+        where: { id: tokenId, usedAt: null, expiresAt: { gt: now } },
+        data: { usedAt: now },
+      });
+      if (claimed.count !== 1) return null;
+      const row = await tx.passwordResetToken.findUnique({ where: { id: tokenId }, select: { userId: true } });
+      if (!row) return null;
+      await tx.user.update({ where: { id: row.userId }, data: { passwordHash } });
+      return row.userId;
+    });
+    if (!userId) {
       return reply.code(400).send({ error: "invalid or expired token" });
     }
-    const passwordHash = await hashPassword(parsed.data.password);
-    await prisma.$transaction(async (tx) => {
-      await tx.user.update({ where: { id: row.userId }, data: { passwordHash } });
-      await tx.passwordResetToken.update({ where: { id: tokenId }, data: { usedAt: new Date() } });
-    });
-    await invalidateSessionsByUserId(prisma, row.userId);
-    await recordAudit(prisma, { action: "password.reset", actorUserId: row.userId, ip: req.ip });
+    await invalidateSessionsByUserId(prisma, userId);
+    await recordAudit(prisma, { action: "password.reset", actorUserId: userId, ip: req.ip });
     return { ok: true };
   });
 
@@ -169,15 +176,22 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     const parsed = VerifyEmailSchema.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: "invalid input" });
     const tokenId = tokenIdFromRaw(parsed.data.token);
-    const row = await prisma.emailVerificationToken.findUnique({ where: { id: tokenId } });
-    if (!row || row.usedAt || row.expiresAt.getTime() < Date.now()) {
+    const now = new Date();
+    const userId = await prisma.$transaction(async (tx) => {
+      const claimed = await tx.emailVerificationToken.updateMany({
+        where: { id: tokenId, usedAt: null, expiresAt: { gt: now } },
+        data: { usedAt: now },
+      });
+      if (claimed.count !== 1) return null;
+      const row = await tx.emailVerificationToken.findUnique({ where: { id: tokenId }, select: { userId: true } });
+      if (!row) return null;
+      await tx.user.update({ where: { id: row.userId }, data: { emailVerified: true } });
+      return row.userId;
+    });
+    if (!userId) {
       return reply.code(400).send({ error: "invalid or expired token" });
     }
-    await prisma.$transaction(async (tx) => {
-      await tx.user.update({ where: { id: row.userId }, data: { emailVerified: true } });
-      await tx.emailVerificationToken.update({ where: { id: tokenId }, data: { usedAt: new Date() } });
-    });
-    await recordAudit(prisma, { action: "email.verify", actorUserId: row.userId, ip: req.ip });
+    await recordAudit(prisma, { action: "email.verify", actorUserId: userId, ip: req.ip });
     return { ok: true };
   });
 

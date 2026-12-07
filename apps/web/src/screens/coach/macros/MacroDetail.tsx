@@ -40,7 +40,7 @@ const sec: CSSProperties = {
 };
 const assignBtn: CSSProperties = {
   width: "100%", padding: 14, borderRadius: 14, border: 0, cursor: "pointer",
-  background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 15,
+  background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 15,
 };
 
 export function MacroDetail() {
@@ -105,7 +105,7 @@ export function MacroDetail() {
       <h1 style={titleStyle}>{t(`domain:macro.${macro.id}.name`)}</h1>
       <div style={tagsRow}>
         <span style={famTag}>{t(`domain:school.${macro.family}.name`)}</span>
-        <span style={lvTag}>{levelLabel(macro.level)}</span>
+        <span style={lvTag}>{levelLabel(macro.level, t)}</span>
         {macro.peaks && macro.peakWeek != null
           ? <span style={pkTag}>{t("mdPeakWeek", { week: macro.peakWeek })}</span>
           : <span style={lvTag}>{t("mdNoPeak")}</span>}
@@ -123,7 +123,7 @@ export function MacroDetail() {
             </p>
             {dna.sources.length > 0 && (
               <p style={{ fontFamily: "var(--mono)", fontSize: 9.5, color: "var(--wl-muted)", margin: "8px 0 0", lineHeight: 1.45 }}>
-                {dna.sources.slice(0, 2).join(" · ")}
+                {t(`domain:school.${dna.family}.sources`, { defaultValue: dna.sources.slice(0, 2).join(" · ") })}
               </p>
             )}
           </div>

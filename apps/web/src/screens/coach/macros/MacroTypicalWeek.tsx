@@ -2,6 +2,7 @@ import { useMemo, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import type { Macrocycle } from "@holy-oly/core";
 import { typicalWeek } from "./composition";
+import { useMovementName } from "../../../i18n/useMovementName";
 
 const chipRow: CSSProperties = { display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 };
 const chipBase: CSSProperties = {
@@ -9,7 +10,7 @@ const chipBase: CSSProperties = {
   cursor: "pointer", border: "1px solid color-mix(in srgb,var(--wl-text) 16%,transparent)", background: "transparent",
 };
 const chipActive: CSSProperties = {
-  ...chipBase, color: "var(--wl-bg)", background: "var(--wl-accent)", borderColor: "var(--wl-accent)", fontWeight: 700,
+  ...chipBase, color: "var(--wl-on-accent, var(--wl-bg))", background: "var(--wl-accent)", borderColor: "var(--wl-accent)", fontWeight: 700,
 };
 const chipIdle: CSSProperties = { ...chipBase, color: "var(--wl-muted)" };
 const note: CSSProperties = { fontFamily: "var(--mono)", fontSize: 9.5, color: "var(--wl-muted)", marginBottom: 8 };
@@ -38,9 +39,10 @@ const kgNote: CSSProperties = { fontFamily: "var(--mono)", fontSize: 9.5, color:
  */
 export function MacroTypicalWeek({ macro }: { macro: Macrocycle }) {
   const { t } = useTranslation(["macros", "domain"]);
+  const mvName = useMovementName();
   const phases = macro.phaseProfile;
   const [sel, setSel] = useState(() => phases[0]?.key ?? "");
-  const sessions = useMemo(() => typicalWeek(macro, sel), [macro, sel]);
+  const sessions = useMemo(() => typicalWeek(macro, sel, mvName), [macro, sel, mvName]);
   if (!sessions) return null;
 
   const selPhase = phases.find((p) => p.key === sel);

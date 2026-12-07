@@ -121,3 +121,18 @@ test("API falla → estado de error con volver al inicio", async () => {
   fireEvent.click(screen.getByRole("button", { name: /volver al inicio/i }));
   await waitFor(() => expect(screen.getByText("HOY")).toBeInTheDocument());
 });
+
+test("atleta mujer usa barra de 15 kg en los discos (45 kg → disco 15 por lado, no 10)", async () => {
+  const femaleViews: SessionView[] = [{
+    week: 8, sessionIdx: 0,
+    exercises: [
+      { movementId: "arranque", movementName: "Arranque", sets: 1, reps: 1, pct: 60, targetKg: 45,
+        actual: actual({ movementId: "arranque", movementName: "Arranque", sets: [{ kg: 45, reps: 1, done: true }] }) },
+    ],
+  }];
+  vi.spyOn(me, "getMeSessions").mockResolvedValue(femaleViews);
+  const { container } = renderVictoria();
+  expect(await screen.findByText("¡Entreno guardado!")).toBeInTheDocument();
+  const discTexts = Array.from(container.querySelectorAll("svg text")).map((n) => n.textContent);
+  expect(discTexts).toContain("15");
+});

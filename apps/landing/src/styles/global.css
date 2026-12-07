@@ -2,8 +2,8 @@
   --paper: #faf8f3;
   --paper-2: #ffffff;
   --ink: #1b1a16;
-  --muted: #6c6a61;
-  --faint: #97948a;
+  --muted: #59574f;
+  --faint: #66635b;
   --line: #e7e3d8;
   --accent: #0f6e56;
   --accent-ink: #0a4f3f;
@@ -23,7 +23,7 @@
   --paper-2: #201d16;
   --ink: #f1ede2;
   --muted: #a8a294;
-  --faint: #78735f;
+  --faint: #9b957f;
   --line: #34301f;
   --accent: #33c592;
   --accent-ink: #7fe6bd;
@@ -123,7 +123,7 @@ a { color: inherit; }
 .featured .panel .glyph { font-family: var(--font-display); font-size: 7rem; opacity: 0.92; line-height: 1; }
 .featured .panel .tag {
   position: absolute; top: 16px; left: 16px;
-  background: rgba(255,255,255,0.16); color: #fff;
+  background: rgba(0,0,0,0.28); color: #fff;
   font-size: 12px; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.04em;
 }
 .featured h2 {
@@ -201,5 +201,9 @@ a { color: inherit; }
 
 @media (max-width: 720px) {
   .featured { grid-template-columns: 1fr; gap: 24px; }
-  .nav { display: none; }
+  .bar-right { gap: 12px; }
+  .nav { gap: 12px; font-size: 13.5px; }
+}
+@media (max-width: 520px) {
+  .brand span { display: none; }
 }

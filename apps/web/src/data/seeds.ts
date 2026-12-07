@@ -1,7 +1,7 @@
 import { recoverySeries, buildMacroHistoryRows, macroHistoryView, stepDownRm, type Atleta, type Competencia, type Medal, type MonitorSeries, type CycleShare, type CycleState, type RM, type DayLog, type MacroHistoryView, type MacroHistoryCycleSpec } from "@holy-oly/core";
 
 /** Bump when SEED_* shapes change so already-seeded browsers re-seed (M4a medals → v2; M4c macroIds + comps → v4; A-offline Kevin + plan/daylog seeds → v5; macro-history + planes ds/lr/sm/ap → v8). */
-export const SEED_VERSION = 8; // bump → demo localStorage re-seeds (macro history + planes del resto del plantel)
+export const SEED_VERSION = 9; // bump → demo localStorage re-seeds (female-only cycle, macro history & roster plans)
 
 /** Clamp to an integer in [lo, hi] — keeps generated telemetry inside the domain's valid ranges. */
 const clampInt = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, Math.round(v)));
@@ -191,9 +191,7 @@ const cycleDaysAgo = (n: number): string => new Date(Date.now() - n * 86_400_000
 export const SEED_CYCLE: Record<string, { share: CycleShare; state: CycleState; lastPeriodStart?: string; cycleLengthDays?: number }> = {
   // Día ~20 de un ciclo de 28 → en ventana lútea hoy y con pre-período proyectado cerca (demo visible).
   mv: { share: "full", state: "regular", lastPeriodStart: cycleDaysAgo(20), cycleLengthDays: 28 },
-  // Kevin = la identidad atleta del demo standalone (LocalMeClient) → su overlay también se ve.
-  kv: { share: "full", state: "regular", lastPeriodStart: cycleDaysAgo(20), cycleLengthDays: 28 },
-  // Default elsewhere is share "min"/state "regular" (LocalRepository fills the gap).
+  // Default elsewhere is share "min"/state "regular" (LocalRepository fills the gap for F).
 };
 
 export const SEED_MEDALS: Record<string, Medal[]> = {

@@ -115,4 +115,27 @@ describe("read-only gate — demo sessions can browse but never mutate", () => {
     // Bad credentials → 401, NOT a demo_read_only 403. Proves the gate only fires for demo sessions.
     expect(res.statusCode).not.toBe(403);
   });
+
+  it("enforces demo_read_only in NODE_ENV=production even when DEMO_LOGIN_ENABLED is unset", async () => {
+    const prevNodeEnv = process.env.NODE_ENV;
+    delete process.env.DEMO_LOGIN_ENABLED;
+    const user = await prisma.user.findUnique({ where: { email: "coach@holyoly.dev" } });
+    expect(user).toBeTruthy();
+    const { createSession } = await import("./session");
+    const { token } = await createSession(prisma, user!.id, 60_000);
+    process.env.NODE_ENV = "production";
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: "/competitions",
+        headers: { cookie: `session=${token}` },
+        payload: { nombre: "Prod Demo Block", fecha: "2026-12-01" },
+      });
+      expect(res.statusCode).toBe(403);
+      expect(res.json().code).toBe("demo_read_only");
+    } finally {
+      if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = prevNodeEnv;
+    }
+  });
 });

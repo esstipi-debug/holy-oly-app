@@ -7,6 +7,7 @@ import { isoDateLabel } from "../../../ui/charts/planDates";
 import { useRmLabels, RmEditSheet, type RmSheetMode } from "./RmEditSheet";
 import { RetryButton } from "../../../ui/RetryButton";
 import { Loading } from "../../../ui/Loading";
+import { useMovementName } from "../../../i18n/useMovementName";
 
 const STALE_WEEKS = 12; // hint sutil, sin umbral duro (el spec manda mostrar la edad siempre)
 
@@ -21,6 +22,7 @@ export function RmSection({ athleteId, plan, today, onRmsChange }: {
   const repo = useRepository();
   const { t } = useTranslation("coach");
   const RM_LABELS = useRmLabels();
+  const mvName = useMovementName();
   const staleHint = t("rmStaleHint", { weeks: STALE_WEEKS });
   const [candidates, setCandidates] = useState<PrCandidate[]>([]);
   const [history, setHistory] = useState<RmUpdate[]>([]);
@@ -94,7 +96,7 @@ export function RmSection({ athleteId, plan, today, onRmsChange }: {
               return (
                 <div key={l} style={{ padding: "10px 12px", borderRadius: 12, background: "var(--wl-surface)", border: "1px solid color-mix(in srgb,var(--wl-text) 8%,transparent)" }}>
                   <div style={{ fontFamily: "var(--mono)", fontSize: 9, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--wl-muted)" }}>{RM_LABELS[l]}</div>
-                  <div style={{ fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 18, marginTop: 2 }}>{plan.rms[l]} kg</div>
+                  <div style={{ fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 18, marginTop: 2 }}>{plan.rms[l]}{" kg"}</div>
                   <div title={stale ? staleHint : undefined}
                     style={{ fontFamily: "var(--mono)", fontSize: 9.5, marginTop: 2, color: stale ? "var(--warn)" : "var(--wl-muted)" }}>
                     {vigLabel(l)}{stale ? ` · ${t("rmRetest")}` : ""}
@@ -110,13 +112,13 @@ export function RmSection({ athleteId, plan, today, onRmsChange }: {
               {candidates.map((c) => (
                 <div key={c.lift} style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 8, padding: "10px 12px", borderRadius: 12, background: "color-mix(in srgb,var(--wl-accent) 8%,var(--wl-surface))", border: "1px solid color-mix(in srgb,var(--wl-accent) 35%,transparent)" }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 12.5 }}>{c.movementName}</div>
+                    <div style={{ fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 12.5 }}>{mvName(c.movementId, c.movementName)}</div>
                     <div style={{ fontFamily: "var(--mono)", fontSize: 10, color: "var(--wl-muted)", marginTop: 2 }}>
                       {t("rmLifted", { kg: c.kg, when: c.doneAt ? isoDateLabel(c.doneAt) : t("compWeekLabel", { week: c.week }) })}
                     </div>
                   </div>
                   <button type="button" aria-label={t("rmConfirmPrAria", { lift: RM_LABELS[c.lift] })} onClick={() => setSheet({ kind: "pr", candidate: c })}
-                    style={{ flex: "0 0 auto", minHeight: 40, padding: "0 12px", borderRadius: 10, border: 0, background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 11.5, cursor: "pointer" }}>
+                    style={{ flex: "0 0 auto", minHeight: 40, padding: "0 12px", borderRadius: 10, border: 0, background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 11.5, cursor: "pointer" }}>
                     {t("rmConfirmRaise")}
                   </button>
                 </div>

@@ -256,7 +256,7 @@ async function reperiodizeFuture(tx: Prisma.TransactionClient, athleteId: string
 
   // Forma nueva: semanas-hasta-cada-compe DERIVADAS de la fecha (verdad anclada a fecha), no del `week`.
   // Sin compes → buildAdaptivePlan natural → el futuro se ESTIRA de vuelta al largo del macro.
-  const compWeeks = comps.map((c) => c.date).filter((d): d is string => d != null).map((d) => availableWeeksToComp(start, d));
+  const compWeeks = comps.map((c) => c.date).filter((d): d is string => d != null && d >= start).map((d) => availableWeeksToComp(start, d));
   const totalWeeks = effectiveTotalWeeks(macro, compWeeks);
   const phasePlan = buildAdaptivePlan(macro, compWeeks);
   const phaseByWeek = new Map(phasePlan.map((p) => [p.week, p.phaseKey]));
@@ -367,7 +367,7 @@ export async function instantiateForPlan(tx: Prisma.TransactionClient, athleteId
   const start = plan.startDate;
   const compRows = start != null ? await tx.competencia.findMany({ where: { athleteId } }) : [];
   const compWeeks = start != null
-    ? compRows.map((c) => c.date).filter((d): d is string => d != null).map((d) => availableWeeksToComp(start, d))
+    ? compRows.map((c) => c.date).filter((d): d is string => d != null && d >= start).map((d) => availableWeeksToComp(start, d))
     : [];
   const totalWeeks = macro ? effectiveTotalWeeks(macro, compWeeks) : 0;
   const phasePlan = macro ? buildAdaptivePlan(macro, compWeeks) : [];
@@ -429,7 +429,7 @@ function adaptivePhasePlan(macro: Macrocycle | undefined, plan: Plan | undefined
   if (!macro || !plan) return { phaseKeyAt: () => undefined, totalWeeks: 0 };
   const start = plan.startDate;
   const compWeeks = start != null
-    ? plan.comps.map((c) => c.date).filter((d): d is string => d != null).map((d) => availableWeeksToComp(start, d))
+    ? plan.comps.map((c) => c.date).filter((d): d is string => d != null && d >= start).map((d) => availableWeeksToComp(start, d))
     : [];
   const byWeek = new Map(buildAdaptivePlan(macro, compWeeks).map((p) => [p.week, p.phaseKey]));
   return { phaseKeyAt: (week) => byWeek.get(week), totalWeeks: effectiveTotalWeeks(macro, compWeeks) };
@@ -511,7 +511,7 @@ export async function getPrilepinWeek(
   const plan = await getPlan(prisma, athleteId);
   if (!plan) return null; // sin plan → sin RM vigente → none honesto
   const macro = MACROCYCLES.find((m) => m.id === plan.macroId);
-  const totalWeeks = macro ? (macro.phaseProfile[macro.phaseProfile.length - 1]?.weeks[1] ?? 0) : 0;
+  const totalWeeks = adaptivePhasePlan(macro, plan).totalWeeks;
   if (totalWeeks === 0) return null;
   const series = await getSeries(prisma, athleteId); // undefined → sin ACWR/readiness (sin ajuste)
   return prilepinPreviewWeek({ lift, rms: plan.rms, requestedWeek: week, totalWeeks, comps: plan.comps, series });
@@ -526,13 +526,13 @@ export async function getMeRecorrido(prisma: PrismaClient, athleteId: string): P
   const plan = await getPlan(prisma, athleteId);
   if (!plan) return { semanas: [] };
   const macro = MACROCYCLES.find((m) => m.id === plan.macroId);
-  const totalWeeks = macro ? (macro.phaseProfile[macro.phaseProfile.length - 1]?.weeks[1] ?? 0) : 0;
-  if (totalWeeks === 0) return { semanas: [] };
   const [dbRows, actualRows, athlete] = await Promise.all([
     prisma.prescribedExercise.findMany({ where: { athleteId }, orderBy: [{ sessionIdx: "asc" }, { order: "asc" }] }),
     prisma.sessionActual.findMany({ where: { athleteId } }),
     prisma.athlete.findUnique({ where: { id: athleteId }, select: { sexo: true } }),
   ]);
+  const totalWeeks = phasePlanFromRows(dbRows, macro, plan).totalWeeks;
+  if (totalWeeks === 0) return { semanas: [] };
   const barKg = barKgForSexo((athlete?.sexo as "M" | "F" | undefined) ?? "M");
   const rowsByWeek = groupByWeek(dbRows.map(toPrescriptionRow));
   const actualsByWeek = groupByWeek(actualRows.map(toSessionActual));
@@ -591,7 +591,10 @@ export async function getMeHeatDays(prisma: PrismaClient, athleteId: string, tod
   const band: [number, number] | undefined =
     athlete?.weightBandLo != null && athlete.weightBandHi != null ? [athlete.weightBandLo, athlete.weightBandHi] : undefined;
   const macro = plan ? MACROCYCLES.find((m) => m.id === plan.macroId) : undefined;
-  const totalWeeks = macro ? macro.phaseProfile[macro.phaseProfile.length - 1]?.weeks[1] : undefined;
+  const compWeeks = plan?.startDate != null
+    ? comps.map((c) => c.date).filter((d): d is string => d != null && d >= plan.startDate!).map((d) => availableWeeksToComp(plan.startDate!, d))
+    : [];
+  const totalWeeks = macro ? effectiveTotalWeeks(macro, compWeeks) : undefined;
 
   return buildMeHeatDays({
     today,

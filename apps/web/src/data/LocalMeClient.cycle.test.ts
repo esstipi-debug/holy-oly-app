@@ -43,10 +43,23 @@ describe("LocalMeClient — ciclo (slice ciclo-visible)", () => {
 
   it("lo que registra la atleta del demo lo refleja el coach local (mismos keys)", async () => {
     const store = new MemStorage();
-    const repo = new LocalRepository(store); // seedea
+    const repo = new LocalRepository(store); // sin init: atleta no está en roster → fallback F para test aislado
     const me = new LocalMeClient("kv", store);
     await me.putMeCycle({ share: "full", state: "regular", lastPeriodStart: daysAgo(2), cycleLengthDays: 28 }, true);
     // día 2 < 28−14 → no lútea
     expect(await repo.getCycleContext("kv")).toEqual({ share: "full", inLutealNow: false, health: "ok", reliable: true });
+  });
+
+  it("rechaza putMeCycle sin consentimiento previo (consent guard)", async () => {
+    const me = new LocalMeClient("x9", new MemStorage());
+    await expect(me.putMeCycle({ share: "full", state: "regular" })).rejects.toThrow("cycle_consent_required");
+  });
+
+  it("atleta masculino inicializado en roster (kv) no puede activar ciclo (female-only guard)", async () => {
+    const store = new MemStorage();
+    new LocalRepository(store).init();
+    const me = new LocalMeClient("kv", store);
+    expect(await me.getMeCycle()).toEqual({ sexo: "M", share: "none", state: "regular", consented: false });
+    await expect(me.putMeCycle({ share: "full", state: "regular" }, true)).rejects.toThrow("cycle_female_only");
   });
 });

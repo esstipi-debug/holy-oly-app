@@ -35,7 +35,25 @@ export default defineConfig(({ mode }) => {
       // No public source maps in production (security-review H5): don't leak internal structure.
       sourcemap: false,
       // Single-file: inline ALL assets as data URIs so nothing lives outside the one .html.
-      ...(singlefile ? { assetsInlineLimit: 100 * 1024 * 1024 } : {}),
+      ...(singlefile
+        ? { assetsInlineLimit: 100 * 1024 * 1024 }
+        : {
+            rollupOptions: {
+              output: {
+                manualChunks(id) {
+                  if (/node_modules\/(react|react-dom|react-router|scheduler)\//.test(id)) {
+                    return "react-vendor";
+                  }
+                  if (/node_modules\/(i18next|react-i18next)/.test(id)) {
+                    return "i18n-vendor";
+                  }
+                  if (/packages\/core\//.test(id)) {
+                    return "core";
+                  }
+                },
+              },
+            },
+          }),
     },
     test: { environment: "jsdom", globals: true, setupFiles: "./src/test-setup.ts" },
   };

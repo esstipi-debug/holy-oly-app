@@ -101,9 +101,9 @@ export function HomeScreen({ client = meClient, variant: variantProp, preview = 
             coach (no en preview del coach). */}
         {!plan.plan && !preview && (
           <div style={{ marginTop: 10, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8 }}>
-            <button type="button" className="wl-btn wl-btn--primary" onClick={() => setCrearOpen(true)}>Crear mi ciclo</button>
+            <button type="button" className="wl-btn wl-btn--primary" onClick={() => setCrearOpen(true)}>{t("homeCreateCycleCta")}</button>
             <Link to="/atleta/cuenta" style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--wl-accent)", textDecoration: "none" }}>
-              o vinculate con tu coach en Cuenta ›
+              {t("homeLinkCoachHint")}
             </Link>
           </div>
         )}

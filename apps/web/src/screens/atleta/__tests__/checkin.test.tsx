@@ -36,3 +36,22 @@ test("muestra el error del submit y no cierra (onDone rechaza)", async () => {
   expect(await screen.findByText(/API caída/)).toBeInTheDocument();
   expect(screen.queryByText("¡Listo!")).not.toBeInTheDocument();
 });
+
+test("accesibilidad teclado: aria-modal, foco atrapado y Escape cierra", () => {
+  const outer = document.createElement("button");
+  outer.textContent = "Outside";
+  document.body.appendChild(outer);
+  outer.focus();
+  const onClose = vi.fn();
+  render(<CheckIn variant="tap" onClose={onClose} onDone={vi.fn()} />);
+  const dialog = screen.getByRole("dialog");
+  expect(dialog).toHaveAttribute("aria-modal", "true");
+  expect(dialog.contains(document.activeElement)).toBe(true);
+  const focusables = dialog.querySelectorAll<HTMLElement>("button:not([disabled])");
+  focusables[focusables.length - 1]!.focus();
+  fireEvent.keyDown(focusables[focusables.length - 1]!, { key: "Tab" });
+  expect(document.activeElement).toBe(focusables[0]);
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(onClose).toHaveBeenCalledTimes(1);
+  outer.remove();
+});

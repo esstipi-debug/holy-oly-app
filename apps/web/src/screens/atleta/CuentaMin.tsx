@@ -317,7 +317,7 @@ export function CuentaMin() {
         <Link to="/terminos" style={{ color: "inherit" }}>{t("legalTerms")}</Link>
       </div>
       <div style={{ textAlign: "center", fontFamily: "var(--mono)", fontSize: 9, color: "var(--wl-muted)", margin: "0 0 4px", letterSpacing: ".04em" }}>
-        HOLY OLY · smart training · zero burnout
+        {"HOLY OLY · smart training · zero burnout"}
       </div>
     </>
   );

@@ -76,16 +76,16 @@
     "sueno": { "label": "Sleep", "q": "How did you sleep?", "lo": "Badly", "hi": "Like a baby" }
   },
   "school": {
-    "Búlgaro": { "name": "Bulgarian", "character": "Only the competition lifts and squats, at heavy singles, every day. Zero variety: adaptation IS specificity." },
-    "Ruso": { "name": "Russian", "character": "Volume undulation over a wide general base: pulls at 90–110%, lots of squatting, complexes in the base and classic peaking." },
-    "Chino": { "name": "Chinese", "character": "Squat-dominant technique-strength hybrid: power variants and segments, snatch balance and sots, and EVERY session closes with a functional bodybuilding block." },
-    "Cubano": { "name": "Cuban", "character": "Speed-strength through complexes and power/hang variants, at moderate percentages and maximum quality per set." },
-    "Colombiano": { "name": "Colombian", "character": "Absolute priority on the clean & jerk with extreme leg volume (front-squat dominant); at peaking the legs drop to zero and only the lift remains." },
-    "Coreano": { "name": "Korean", "character": "Rigid structure with heavy pulls everywhere (including from blocks) and position work: strength is built in the pull." },
-    "Polaco": { "name": "Polish", "character": "Quality over quantity in short cycles: singles and doubles at high % from early on, with pulls from blocks as the second pillar." },
-    "Ucraniano": { "name": "Ukrainian", "character": "Density: few pieces per session, doubles and triples EMOM-style, zero slow accessories — rest is the variable being trained." },
-    "Híbrido": { "name": "Hybrid", "character": "Accumulation→transmutation→realization blocks with big compound lifts and complexes for time efficiency — maximum stimulus in a short session." },
-    "USA": { "name": "USA", "character": "American linear 50:50 general strength : Olympic specificity — power variants dominant in the base, complexes in the build, back accessories always." }
+    "Búlgaro": { "name": "Bulgarian", "character": "Only the competition lifts and squats, at heavy singles, every day. Zero variety: adaptation IS specificity.", "sources": "Ivan Abadjiev System — Bulgarian national team daily max (1970–1989)" },
+    "Ruso": { "name": "Russian", "character": "Volume undulation over a wide general base: pulls at 90–110%, lots of squatting, complexes in the base and classic peaking.", "sources": "A.S. Medvedev — A System of Multi-Year Training in Weightlifting (1986) · R.A. Roman — The Training of the Weightlifter" },
+    "Chino": { "name": "Chinese", "character": "Squat-dominant technique-strength hybrid: power variants and segments, snatch balance and sots, and EVERY session closes with a functional bodybuilding block.", "sources": "Modern Chinese System — technique × strength hybrid (Cao Wenyuan; Ma-strength analysis) · Kim Goss — The Chinese Weightlifting System (accessory block analysis)" },
+    "Cubano": { "name": "Cuban", "character": "Speed-strength through complexes and power/hang variants, at moderate percentages and maximum quality per set.", "sources": "Escuela cubana de halterofilia — Cuban Federation manuals (speed complexes, LATAM tradition)" },
+    "Colombiano": { "name": "Colombian", "character": "Absolute priority on the clean & jerk with extreme leg volume (front-squat dominant); at peaking the legs drop to zero and only the lift remains.", "sources": "Método Urrutia — Colombian school (C&J priority + extreme leg volume; catalog source)" },
+    "Coreano": { "name": "Korean", "character": "Rigid structure with heavy pulls everywhere (including from blocks) and position work: strength is built in the pull.", "sources": "Korean School — positional strength (supramaximal pulls, pauses and transition positions)" },
+    "Polaco": { "name": "Polish", "character": "Quality over quantity in short cycles: singles and doubles at high % from early on, with pulls from blocks as the second pillar.", "sources": "Polish School — short shock cycles (high-% singles, pulls from blocks)" },
+    "Ucraniano": { "name": "Ukrainian", "character": "Density: few pieces per session, doubles and triples EMOM-style, zero slow accessories — rest is the variable being trained.", "sources": "House adaptation of Ukrainian density (2026 catalog: EMOM-heavy, high density)" },
+    "Híbrido": { "name": "Hybrid", "character": "Accumulation→transmutation→realization blocks with big compound lifts and complexes for time efficiency — maximum stimulus in a short session.", "sources": "V. Issurin — Block Periodization (accumulation/transmutation/realization) · House A/T/R design (2026 catalog)" },
+    "USA": { "name": "USA", "character": "American linear 50:50 general strength : Olympic specificity — power variants dominant in the base, complexes in the build, back accessories always.", "sources": "USAW linear periodization / LSUS (Kyle Pierce) — 50:50 general strength : Olympic balance · USA_SCHOOL_COMPLETE.md (catalog source)" }
   },
   "enginePhase": {
     "accumulation": { "label": "Accumulation", "rationale": "High-volume week: this is where you build the stimulus that later turns into strength." },

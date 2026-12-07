@@ -72,5 +72,12 @@
     "switchToCoach": "Ver como Treinador",
     "signupCta": "Criar conta grátis",
     "readOnlyToast": "Modo demo: somente leitura — crie sua conta para editar."
-  }
+  },
+  "monthsShort": "jan,fev,mar,abr,mai,jun,jul,ago,set,out,nov,dez",
+  "histDefaultTitle": "Histórico de ciclos",
+  "histEmpty": "Sem ciclos encerrados ainda.",
+  "histCycleCount": "{count, plural, one {# ciclo} other {# ciclos}}",
+  "histHeaderMeta": "{cycles} · {pct}% adesão",
+  "histRowMeta": "{range} · {weeks} sem · {done}/{total} sessões",
+  "histRmClose": "RM final · arr {arr} · arr/env {env} · ag {sent} · fr {fr}"
 }

@@ -15,13 +15,14 @@ const leadApi = import.meta.env.PUBLIC_LEAD_API || "";
 <title data-i18n="meta_title">Holy Oly — Periodization for Olympic weightlifting coaches</title>
 <meta name="description" data-i18n-attr="content" data-i18n="meta_desc" content="Pick the competition date and Holy Oly builds the cycles so your athlete peaks on time. Automatic periodization, load and stress per athlete, your whole team in one view." />
 <meta name="theme-color" content="#0A0B0E" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23d8262d'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23191b1e'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Saira:wght@600;700;800;900&family=Saira+Condensed:wght@600;700;800&family=Space+Mono:wght@400;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style is:global>
 :root{
   --bg:#0A0B0E; --surface:#11151A; --surface-2:#20262E; --hair:rgba(255,255,255,.08);
-  --text:#EEF2F6; --muted:#6B7480; --gold:#E9C46A; --teal:#2EE6A0; --danger:#ff3b46;
+  --text:#EEF2F6; --muted:#959eab; --gold:#E9C46A; --teal:#2EE6A0; --danger:#ff3b46;
   --display:'Saira',sans-serif; --cond:'Saira Condensed',sans-serif; --body:'Archivo',sans-serif; --mono:'Space Mono',ui-monospace,monospace;
   --maxw:1120px; --ease-out:cubic-bezier(.2,.7,.3,1); --ease-spring:cubic-bezier(.34,1.56,.64,1);
 }
@@ -364,9 +365,9 @@ footer{ border-top:1px solid var(--hair); padding:32px 0; }
   .shots{ grid-template-columns:1fr; }
 }
 @media (max-width:560px){
-  .nav{ gap:10px; }
+  .nav{ gap:8px; }
   .nav .brand span.word{ display:none; }
-  .nav-link{ display:none; }
+  .nav-link{ font-size:13px; padding:6px 6px; }
   .btn--ghost{ display:none; }
   .langsw button{ padding:5px 7px; }
 }
@@ -528,9 +529,9 @@ footer{ border-top:1px solid var(--hair); padding:32px 0; }
         <h2 data-i18n="final_h2">Prueba la versión beta gratis</h2>
         <p class="section-lead" data-i18n="final_lead">Déjanos tu correo y te damos acceso. Arma tu primer ciclo completo hoy mismo, sin instalar nada.</p>
         <form class="signup" id="leadForm" data-app-url={appUrl} data-lead-api={leadApi} novalidate>
-          <input class="signup__field" type="email" name="email" required autocomplete="email" data-i18n-attr="placeholder" data-i18n="cta_email_ph" placeholder="tu@correo.com" aria-label="Correo electrónico" />
-          <input class="signup__field" type="number" name="athletes" required min="1" max="10000" inputmode="numeric" data-i18n-attr="placeholder" data-i18n="cta_athletes_ph" placeholder="¿Cuántos atletas manejas?" aria-label="Cuántos atletas manejas" />
-          <select class="signup__field signup__select" id="leadCountry" name="country" required aria-label="País de origen"></select>
+          <input class="signup__field" type="email" name="email" required autocomplete="email" data-i18n-attr="placeholder" data-i18n="cta_email_ph" data-i18n-aria="cta_email_aria" placeholder="tu@correo.com" aria-label="Correo electrónico" />
+          <input class="signup__field" type="number" name="athletes" required min="1" max="10000" inputmode="numeric" data-i18n-attr="placeholder" data-i18n="cta_athletes_ph" data-i18n-aria="cta_athletes_aria" placeholder="¿Cuántos atletas manejas?" aria-label="Cuántos atletas manejas" />
+          <select class="signup__field signup__select" id="leadCountry" name="country" required data-i18n-aria="cta_country_aria" aria-label="País de origen"></select>
           <input class="signup__hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <button class="btn btn--primary" type="submit" data-i18n="cta_register">Regístrate gratis</button>
         </form>
@@ -661,7 +662,7 @@ function hexToRgba(hex, a){
 function phaseColor(base, idx, n){ return n<=1 ? base : hexToRgba(base, 0.45 + 0.55*(idx/(n-1))); }
 
 var MACROS = [
-  { id:'ruso-5d', name:'Ruso 5D', family:'Ruso', color:'#06B6D4', freqDays:5, weeks:16, intensity:3, volume:5, peakWeek:16,
+  { id:'ruso-5d', name:{es:'Ruso 5D',en:'Russian 5D',pt:'Russo 5D'}, family:{es:'Ruso',en:'Russian',pt:'Russo'}, color:'#06B6D4', freqDays:5, weeks:16, intensity:3, volume:5, peakWeek:16,
     char:{ es:'Ondulación de volumen sobre una base general ancha, con peaking clásico al final.', en:'Volume waviness over a broad general base, with a classic final peak.', pt:'Ondulação de volume sobre uma base geral ampla, com peaking clássico no fim.' },
     phases:[
       { nm:{es:'Hipertrofia',en:'Hypertrophy',pt:'Hipertrofia'}, weeks:[1,4], pct:[65,72], vol:100, focus:{es:'hipertrofia · preparación física general',en:'hypertrophy · general physical preparation',pt:'hipertrofia · preparação física geral'} },
@@ -671,13 +672,13 @@ var MACROS = [
     signature:{ es:['Arranque','Cargada y envión','Tirones 90–110%','Sentadilla','Complejos'], en:['Snatch','Clean & Jerk','Pulls 90–110%','Squat','Complexes'], pt:['Arranco','Arremesso','Puxadas 90–110%','Agachamento','Complexos'] },
     leavesOut:{ es:'Base general amplia: no prohíbe nada, todo entra en la base.', en:'Broad general base: nothing is forbidden, it all fits in the base.', pt:'Base geral ampla: não proíbe nada, tudo cabe na base.' } },
 
-  { id:'bulgaro-6d', name:'Búlgaro 6D', family:'Búlgaro', color:'#EF4444', freqDays:6, weeks:12, intensity:5, volume:2, peakWeek:null,
+  { id:'bulgaro-6d', name:{es:'Búlgaro 6D',en:'Bulgarian 6D',pt:'Búlgaro 6D'}, family:{es:'Búlgaro',en:'Bulgarian',pt:'Búlgaro'}, color:'#EF4444', freqDays:6, weeks:12, intensity:5, volume:2, peakWeek:null,
     char:{ es:'Daily Max: sólo los lifts de competencia y sentadillas, a singles pesados, todos los días.', en:'Daily Max: only the competition lifts and squats, heavy singles, every day.', pt:'Daily Max: só os lifts de competição e agachamentos, singles pesados, todo dia.' },
     phases:[ { nm:{es:'Daily Max',en:'Daily Max',pt:'Daily Max'}, weeks:[1,12], pct:[95,110], vol:95, focus:{es:'daily max · descarga cada 4ª sem',en:'daily max · deload every 4th wk',pt:'daily max · descarga a cada 4ª sem'} } ],
     signature:{ es:['Arranque','Cargada y envión','Sentadilla frontal','Sentadilla'], en:['Snatch','Clean & Jerk','Front Squat','Back Squat'], pt:['Arranco','Arremesso','Agachamento frontal','Agachamento'] },
     leavesOut:{ es:'Tirones, presses y accesorios: el levantamiento ES el ejercicio.', en:'Pulls, presses and accessories: the lift IS the exercise.', pt:'Puxadas, presses e acessórios: o levantamento É o exercício.' } },
 
-  { id:'coreano-5d', name:'Coreano 5D', family:'Coreano', color:'#3B82F6', freqDays:5, weeks:12, intensity:4, volume:4, peakWeek:12,
+  { id:'coreano-5d', name:{es:'Coreano 5D',en:'Korean 5D',pt:'Coreano 5D'}, family:{es:'Coreano',en:'Korean',pt:'Coreano'}, color:'#3B82F6', freqDays:5, weeks:12, intensity:4, volume:4, peakWeek:12,
     char:{ es:'Estructura rígida con tirones pesados omnipresentes y trabajo de posiciones.', en:'Rigid structure with omnipresent heavy pulls and positional work.', pt:'Estrutura rígida com puxadas pesadas onipresentes e trabalho de posições.' },
     phases:[
       { nm:{es:'Cimentación',en:'Foundation',pt:'Cimentação'}, weeks:[1,4], pct:[70,76], vol:100, focus:{es:'hipertrofia · técnica',en:'hypertrophy · technique',pt:'hipertrofia · técnica'} },
@@ -686,7 +687,7 @@ var MACROS = [
     signature:{ es:['Tirones (también desde bloques)','Arranque','Cargada','Sentadilla'], en:['Pulls (also from blocks)','Snatch','Clean','Squat'], pt:['Puxadas (também de blocos)','Arranco','Clean','Agachamento'] },
     leavesOut:{ es:'Sin accesorios de culturismo: todo es fuerza posicional.', en:'No bodybuilding accessories: it is all positional strength.', pt:'Sem acessórios de musculação: tudo é força posicional.' } },
 
-  { id:'colombiano-5d', name:'Colombiano 5D', family:'Colombiano', color:'#A855F7', freqDays:5, weeks:12, intensity:4, volume:4, peakWeek:12,
+  { id:'colombiano-5d', name:{es:'Colombiano 5D',en:'Colombian 5D',pt:'Colombiano 5D'}, family:{es:'Colombiano',en:'Colombian',pt:'Colombiano'}, color:'#A855F7', freqDays:5, weeks:12, intensity:4, volume:4, peakWeek:12,
     char:{ es:'Prioridad absoluta al envión con volumen extremo de piernas; en el Peak, las piernas van a cero.', en:'Absolute priority on the clean & jerk with extreme leg volume; at peak, legs go to zero.', pt:'Prioridade absoluta ao arremesso com volume extremo de pernas; no pico, as pernas vão a zero.' },
     phases:[
       { nm:{es:'Prep. General',en:'General Prep',pt:'Prep. Geral'}, weeks:[1,4], pct:[58,66], vol:100, focus:{es:'volumen extremo de piernas',en:'extreme leg volume',pt:'volume extremo de pernas'} },
@@ -696,7 +697,7 @@ var MACROS = [
     signature:{ es:['Cargada y envión','Sentadilla frontal','Tirones de cargada','Jerk'], en:['Clean & Jerk','Front Squat','Clean Pulls','Jerk'], pt:['Arremesso','Agachamento frontal','Puxadas de clean','Jerk'] },
     leavesOut:{ es:'En el Peak, las piernas van a cero: queda el gesto.', en:'At peak, legs go to zero: only the lift remains.', pt:'No pico, as pernas vão a zero: resta o gesto.' } },
 
-  { id:'chino-5d', name:'Chino 5D', family:'Chino', color:'#F59E0B', freqDays:5, weeks:4, intensity:4, volume:4, peakWeek:null,
+  { id:'chino-5d', name:{es:'Chino 5D',en:'Chinese 5D',pt:'Chinês 5D'}, family:{es:'Chino',en:'Chinese',pt:'Chinês'}, color:'#F59E0B', freqDays:5, weeks:4, intensity:4, volume:4, peakWeek:null,
     char:{ es:'Híbrido técnica-fuerza squat-dominante; toda sesión cierra con culturismo funcional.', en:'Technique-strength squat-dominant hybrid; every session ends with functional bodybuilding.', pt:'Híbrido técnica-força squat-dominante; toda sessão fecha com musculação funcional.' },
     phases:[
       { nm:{es:'Base estructural',en:'Structural base',pt:'Base estrutural'}, weeks:[1,1], pct:[70,75], vol:100, focus:{es:'volumen · tendones · culturismo',en:'volume · tendons · bodybuilding',pt:'volume · tendões · musculação'} },
@@ -706,7 +707,7 @@ var MACROS = [
     signature:{ es:['Potencias y segmentos','Snatch balance','Sots press','Bloque de culturismo'], en:['Power variants & segments','Snatch balance','Sots press','Bodybuilding block'], pt:['Potências e segmentos','Snatch balance','Sots press','Bloco de musculação'] },
     leavesOut:{ es:'Nada prohibido: cada sesión cierra con culturismo funcional.', en:'Nothing forbidden: each session closes with functional bodybuilding.', pt:'Nada proibido: cada sessão fecha com musculação funcional.' } },
 
-  { id:'ucraniano-3d', name:'Ucraniano 3D', family:'Ucraniano', color:'#FACC15', freqDays:3, weeks:12, intensity:4, volume:3, peakWeek:12,
+  { id:'ucraniano-3d', name:{es:'Ucraniano 3D',en:'Ukrainian 3D',pt:'Ucraniano 3D'}, family:{es:'Ucraniano',en:'Ukrainian',pt:'Ucraniano'}, color:'#FACC15', freqDays:3, weeks:12, intensity:4, volume:3, peakWeek:12,
     char:{ es:'Densidad pura, una serie por minuto: pocas piezas por sesión, el descanso es lo que se entrena. Ideal para CrossFit.', en:'Pure density, one set per minute: few pieces per session, rest is what you train. Great for CrossFit.', pt:'Densidade pura, uma série por minuto: poucas peças por sessão, o descanso é o que se treina. Ótimo para CrossFit.' },
     phases:[
       { nm:{es:'Acumulación',en:'Accumulation',pt:'Acumulação'}, weeks:[1,6], pct:[70,85], vol:100, focus:{es:'una serie por minuto · densidad',en:'one set per minute · density',pt:'uma série por minuto · densidade'} },
@@ -729,8 +730,8 @@ function renderCatalog(lang){
       ? '<span class="macro__peak">'+L(lang,'lbl_peakAt').replace('{w}', m.peakWeek)+'</span>'
       : '<span class="macro__peak flat">'+L(lang,'lbl_noPeak')+'</span>';
     return '<button class="macro'+(m.id===currentMacroId?' sel':'')+'" data-id="'+m.id+'" style="--mc:'+m.color+'">'+
-      '<div class="macro__top"><span class="macro__fam">'+m.family+'</span>'+peak+'</div>'+
-      '<div class="macro__name">'+m.name+'</div>'+
+      '<div class="macro__top"><span class="macro__fam">'+getL(m.family,lang)+'</span>'+peak+'</div>'+
+      '<div class="macro__name">'+getL(m.name,lang)+'</div>'+
       '<p class="macro__desc">'+getL(m.char,lang)+'</p>'+
       '<div class="macro__meta"><span>'+L(lang,'lbl_freq')+': <b>'+m.freqDays+' '+L(lang,'lbl_daysWk')+'</b></span>'+
         '<span>'+L(lang,'lbl_dur')+': <b>'+m.weeks+' '+L(lang,'lbl_weeksWord')+'</b></span></div>'+
@@ -791,8 +792,8 @@ function renderDetail(lang){
   host.innerHTML =
     '<div class="detail" style="--mc:'+m.color+'">'+
       '<div class="detail__hd">'+
-        '<div><span class="detail__fam">'+m.family+'</span>'+
-          '<h3>'+m.name+'</h3>'+
+        '<div><span class="detail__fam">'+getL(m.family,lang)+'</span>'+
+          '<h3>'+getL(m.name,lang)+'</h3>'+
           '<p class="sub">'+getL(m.char,lang)+'</p></div>'+
         '<div style="text-align:right; white-space:nowrap;">'+peakBadge+
           '<div class="macro__meta" style="justify-content:flex-end; margin-top:10px;"><span><b>'+m.freqDays+' '+L(lang,'lbl_daysWk')+'</b></span><span><b>'+m.weeks+' '+L(lang,'lbl_weeksWord')+'</b></span></div>'+
@@ -839,7 +840,7 @@ var MV = {
 var RM = { squat:175, frontsquat:150, snatch:120, cleanjerk:150, clean:150, snatchpull:120, cleanpull:155, powersnatch:100, snatchbalance:112, pushpress:95 };
 // Microciclos por escuela (subset jugable): foco + fase + ejercicios (%/series/reps de phaseProfile real).
 var SCHOOLS = [
-  { id:'ruso', name:'Ruso 5D', color:'#06B6D4', days:[
+  { id:'ruso', name:{es:'Ruso 5D',en:'Russian 5D',pt:'Russo 5D'}, color:'#06B6D4', days:[
     { f:{es:'Fuerza',en:'Strength',pt:'Força'}, ph:{es:'ACUMULACIÓN',en:'ACCUMULATION',pt:'ACUMULAÇÃO'},
       ex:[ {mv:'squat',s:5,r:3,p:80}, {mv:'snatch',s:6,r:2,p:75}, {mv:'snatchpull',s:4,r:3,p:95} ] },
     { f:{es:'Técnica',en:'Technique',pt:'Técnica'}, ph:{es:'ACUMULACIÓN',en:'ACCUMULATION',pt:'ACUMULAÇÃO'},
@@ -847,7 +848,7 @@ var SCHOOLS = [
     { f:{es:'Potencia',en:'Power',pt:'Potência'}, ph:{es:'INTENSIFICACIÓN',en:'INTENSIFICATION',pt:'INTENSIFICAÇÃO'},
       ex:[ {mv:'snatch',s:5,r:1,p:88}, {mv:'cleanjerk',s:5,r:1,p:85}, {mv:'snatchpull',s:3,r:3,p:100} ] }
   ]},
-  { id:'bulgaro', name:'Búlgaro 6D', color:'#EF4444', days:[
+  { id:'bulgaro', name:{es:'Búlgaro 6D',en:'Bulgarian 6D',pt:'Búlgaro 6D'}, color:'#EF4444', days:[
     { f:{es:'Máximo del día',en:'Daily max',pt:'Máximo do dia'}, ph:{es:'DAILY MAX',en:'DAILY MAX',pt:'DAILY MAX'},
       ex:[ {mv:'snatch',s:6,r:1,p:95}, {mv:'cleanjerk',s:6,r:1,p:93}, {mv:'frontsquat',s:5,r:2,p:90} ] },
     { f:{es:'Máximo del día',en:'Daily max',pt:'Máximo do dia'}, ph:{es:'DAILY MAX',en:'DAILY MAX',pt:'DAILY MAX'},
@@ -855,7 +856,7 @@ var SCHOOLS = [
     { f:{es:'Descarga',en:'Deload',pt:'Descarga'}, ph:{es:'DESCARGA',en:'DELOAD',pt:'DESCARGA'},
       ex:[ {mv:'snatch',s:4,r:1,p:80}, {mv:'cleanjerk',s:4,r:1,p:80}, {mv:'frontsquat',s:3,r:3,p:75} ] }
   ]},
-  { id:'chino', name:'Chino 5D', color:'#F59E0B', days:[
+  { id:'chino', name:{es:'Chino 5D',en:'Chinese 5D',pt:'Chinês 5D'}, color:'#F59E0B', days:[
     { f:{es:'Base estructural',en:'Structural base',pt:'Base estrutural'}, ph:{es:'BASE',en:'BASE',pt:'BASE'},
       ex:[ {mv:'snatch',s:5,r:2,p:72}, {mv:'squat',s:6,r:3,p:75}, {mv:'pushpress',s:4,r:6,p:65} ] },
     { f:{es:'Acumulación',en:'Accumulation',pt:'Acumulação'}, ph:{es:'ACUMULACIÓN',en:'ACCUMULATION',pt:'ACUMULAÇÃO'},
@@ -863,7 +864,7 @@ var SCHOOLS = [
     { f:{es:'Choque',en:'Shock',pt:'Choque'}, ph:{es:'CHOQUE',en:'SHOCK',pt:'CHOQUE'},
       ex:[ {mv:'snatch',s:4,r:1,p:92}, {mv:'cleanjerk',s:4,r:1,p:90}, {mv:'squat',s:4,r:2,p:92} ] }
   ]},
-  { id:'coreano', name:'Coreano 5D', color:'#3B82F6', days:[
+  { id:'coreano', name:{es:'Coreano 5D',en:'Korean 5D',pt:'Coreano 5D'}, color:'#3B82F6', days:[
     { f:{es:'Cimentación',en:'Foundation',pt:'Cimentação'}, ph:{es:'BASE',en:'BASE',pt:'BASE'},
       ex:[ {mv:'snatchpull',s:5,r:3,p:100}, {mv:'snatch',s:5,r:2,p:74}, {mv:'frontsquat',s:5,r:4,p:72} ] },
     { f:{es:'Transformación',en:'Transformation',pt:'Transformação'}, ph:{es:'FUERZA',en:'STRENGTH',pt:'FORÇA'},
@@ -932,7 +933,7 @@ function readyCtrlHtml(r,lang){
 }
 function atletaHtml(lang){
   var sch=SCHOOLS[D.sc], chips='', tabs='';
-  for(var i=0;i<SCHOOLS.length;i++){ var s=SCHOOLS[i]; chips+='<button type="button" class="dchip'+(i===D.sc?' on':'')+'" data-act="school" data-i="'+i+'" style="--dc:'+s.color+'"><span class="swatch"></span>'+s.name+'</button>'; }
+  for(var i=0;i<SCHOOLS.length;i++){ var s=SCHOOLS[i]; chips+='<button type="button" class="dchip'+(i===D.sc?' on':'')+'" data-act="school" data-i="'+i+'" style="--dc:'+s.color+'"><span class="swatch"></span>'+getL(s.name,lang)+'</button>'; }
   for(var j=0;j<sch.days.length;j++){ tabs+='<button type="button" class="daytab'+(j===D.day?' on':'')+'" data-act="day" data-i="'+j+'">'+L(lang,'day_word')+' '+(j+1)+'<small>'+getL(sch.days[j].f,lang)+'</small></button>'; }
   return '<div class="demo__schools">'+chips+'</div>'+
     '<div class="appwin"><div class="appwin__bar"></div><div class="demo__cols">'+
@@ -946,13 +947,13 @@ function coachHtml(lang){
     for(var c=0;c<cells.length;c++){ heat+='<i class="'+cells[c]+'"></i>'; }
     rows+='<button type="button" class="rosrow'+(i===D.ath?' on':'')+'" data-act="ath" data-i="'+i+'">'+
       '<span class="rdy-pill" style="background:'+rdyColor(a.rdy)+'">'+a.rdy+'</span>'+
-      '<span class="ros-mid"><span class="ros-name">'+a.name+'</span><span class="ros-sub">'+s.name+' · '+getL(s.days[a.day].f,lang)+'</span><span class="heat ros-heat">'+heat+'</span></span>'+
+      '<span class="ros-mid"><span class="ros-name">'+a.name+'</span><span class="ros-sub">'+getL(s.name,lang)+' · '+getL(s.days[a.day].f,lang)+'</span><span class="heat ros-heat">'+heat+'</span></span>'+
       '<span class="ros-alert '+a.alert.t+'">'+L(lang,a.alert.k)+'</span></button>';
   }
   var sel=ROSTER[D.ath], ss=SCHOOLS[sel.sc];
   var detail='<button type="button" class="coach-back" data-act="back">‹ '+L(lang,'back_word')+'</button>'+
     '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">'+
-      '<span class="ros-mid"><span class="ros-name" style="font-size:19px;">'+sel.name+'</span><span class="ros-sub">'+ss.name+' · '+L(lang,'rdy_word')+' '+sel.rdy+'</span></span>'+
+      '<span class="ros-mid"><span class="ros-name" style="font-size:19px;">'+sel.name+'</span><span class="ros-sub">'+getL(ss.name,lang)+' · '+L(lang,'rdy_word')+' '+sel.rdy+'</span></span>'+
       '<span class="rdy-pill" style="background:'+rdyColor(sel.rdy)+'; width:54px; height:46px; font-size:21px;">'+sel.rdy+'</span>'+
     '</div>'+planHtml(ss,sel.day,sel.rdy,sel.scale,lang);
   return '<div class="coach'+(D.athOpen?' has-sel':'')+'"><div class="coach__roster"><p class="rostitle">'+L(lang,'ros_title')+'</p>'+rows+'</div>'+
@@ -1046,6 +1047,7 @@ var I18N = {
     final_kicker:"Beta abierta", final_h2:"Prueba la versión beta gratis",
     final_lead:"Déjanos tu correo y te damos acceso. Arma tu primer ciclo completo hoy mismo, sin instalar nada.",
     cta_email_ph:"tu@correo.com", cta_athletes_ph:"¿Cuántos atletas manejas?", cta_country_ph:"País de origen…", cta_country_other:"Otro", cta_register:"Regístrate gratis",
+    cta_email_aria:"Correo electrónico", cta_athletes_aria:"Cuántos atletas manejas", cta_country_aria:"País de origen",
     foot_tag:"Holy Oly · Hecho para coaches de levantamiento olímpico.",
     mc_kicker:"El catálogo", mc_h2:"Macrociclos con metodología real",
     mc_lead:"Cada escuela es un programa fundado en su literatura, no una plantilla genérica. Toca uno para ver su detalle.",
@@ -1104,6 +1106,7 @@ var I18N = {
     final_kicker:"Open beta", final_h2:"Try the free beta",
     final_lead:"Leave your email and we'll get you in. Build your first full cycle today — nothing to install.",
     cta_email_ph:"you@email.com", cta_athletes_ph:"How many athletes?", cta_country_ph:"Country of origin…", cta_country_other:"Other", cta_register:"Sign up free",
+    cta_email_aria:"Email address", cta_athletes_aria:"Number of athletes", cta_country_aria:"Country of origin",
     foot_tag:"Holy Oly · Made for Olympic weightlifting coaches.",
     mc_kicker:"The catalog", mc_h2:"Macrocycles with real methodology",
     mc_lead:"Each school is a program grounded in its own literature, not a generic template. Tap one to see its detail.",
@@ -1162,6 +1165,7 @@ var I18N = {
     final_kicker:"Beta aberta", final_h2:"Teste a versão beta grátis",
     final_lead:"Deixe seu e-mail e a gente te dá acesso. Monte seu primeiro ciclo completo hoje, sem instalar nada.",
     cta_email_ph:"seu@email.com", cta_athletes_ph:"Quantos atletas?", cta_country_ph:"País de origem…", cta_country_other:"Outro", cta_register:"Cadastre-se grátis",
+    cta_email_aria:"Endereço de e-mail", cta_athletes_aria:"Quantos atletas você treina", cta_country_aria:"País de origem",
     foot_tag:"Holy Oly · Feito para treinadores de levantamento olímpico.",
     mc_kicker:"O catálogo", mc_h2:"Macrociclos com metodologia real",
     mc_lead:"Cada escola é um programa fundamentado na sua literatura, não um template genérico. Toque em um para ver o detalhe.",
@@ -1249,6 +1253,10 @@ function setLang(lang){
     if(attr){ el.setAttribute(attr, dict[k]); }
     else if(el.tagName==='TITLE'){ document.title = dict[k]; }
     else { el.innerHTML = dict[k]; }
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach(function(el){
+    var k = el.getAttribute('data-i18n-aria');
+    if(dict[k]!=null) el.setAttribute('aria-label', dict[k]);
   });
   document.querySelectorAll('.langsw button').forEach(function(b){
     b.classList.toggle('active', b.getAttribute('data-lang')===lang);

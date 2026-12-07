@@ -13,13 +13,12 @@ export interface CarouselSlide {
 
 const EASE = "transform .35s cubic-bezier(.16,1,.3,1)";
 
-function arrowStyle(side: "left" | "right"): React.CSSProperties {
+function arrowStyle(): React.CSSProperties {
   return {
-    position: "absolute", top: "42%", [side]: 2, transform: "translateY(-50%)",
-    width: 34, height: 34, borderRadius: 99, border: "1px solid color-mix(in srgb, var(--wl-muted) 70%, transparent)",
-    background: "color-mix(in srgb, var(--wl-surface) 82%, transparent)", color: "var(--wl-text)",
-    fontSize: 22, lineHeight: 1, display: "inline-flex", alignItems: "center", justifyContent: "center",
-    cursor: "pointer", zIndex: 2, padding: 0, backdropFilter: "blur(4px)",
+    minWidth: 36, minHeight: 36, borderRadius: 99, border: "1px solid color-mix(in srgb, var(--wl-muted) 55%, transparent)",
+    background: "var(--wl-surface)", color: "var(--wl-text)",
+    fontSize: 18, lineHeight: 1, display: "inline-flex", alignItems: "center", justifyContent: "center",
+    cursor: "pointer", padding: 0, flexShrink: 0,
   };
 }
 
@@ -98,39 +97,48 @@ export function ProgresoCarousel({ slides, storageKey }: { slides: CarouselSlide
         >
           <div
             className={"pg-track" + (dragging ? " is-dragging" : "") + (snap ? " is-snap" : "")}
-            style={{ display: "flex", transform: `translateX(${tx})`, transition: dragging || snap ? "none" : EASE }}
+            style={{ display: "flex", alignItems: "flex-start", transform: `translateX(${tx})`, transition: dragging || snap ? "none" : EASE }}
           >
             {slides.map((s, k) => (
-              <div key={s.key} className="pg-slide" aria-hidden={k !== i} style={{ flex: "0 0 100%", minWidth: 0 }}>
+              <div
+                key={s.key}
+                className="pg-slide"
+                aria-hidden={k !== i}
+                ref={(el) => { if (el) (el as HTMLElement & { inert: boolean }).inert = k !== i; }}
+                style={{
+                  flex: "0 0 100%",
+                  minWidth: 0,
+                  height: k === i || dragging ? "auto" : 0,
+                  overflow: k === i || dragging ? "visible" : "hidden",
+                }}
+              >
                 {s.node}
               </div>
             ))}
           </div>
         </div>
-        {n > 1 && (
-          <>
-            <button type="button" aria-label={t("pcarPrev")} onClick={() => commit(-1)} style={arrowStyle("left")}>‹</button>
-            <button type="button" aria-label={t("pcarNext")} onClick={() => commit(1)} style={arrowStyle("right")}>›</button>
-          </>
-        )}
       </div>
       {n > 1 && (
-        <div className="pg-dots" role="tablist" style={{ display: "flex", justifyContent: "center", gap: 6, marginTop: 10 }}>
-          {slides.map((s, k) => (
-            <button
-              key={s.key}
-              type="button"
-              role="tab"
-              aria-selected={k === i}
-              aria-label={s.key}
-              onClick={() => go(k)}
-              style={{
-                width: k === i ? 18 : 7, height: 7, borderRadius: 99, border: "none", cursor: "pointer", padding: 0,
-                background: k === i ? "var(--wl-accent)" : "color-mix(in srgb, var(--wl-text) 22%, transparent)",
-                transition: "width .2s",
-              }}
-            />
-          ))}
+        <div className="pg-controls" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 10 }}>
+          <button type="button" aria-label={t("pcarPrev")} onClick={() => commit(-1)} style={arrowStyle()}>‹</button>
+          <div className="pg-dots" role="tablist" style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 6 }}>
+            {slides.map((s, k) => (
+              <button
+                key={s.key}
+                type="button"
+                role="tab"
+                aria-selected={k === i}
+                aria-label={s.key}
+                onClick={() => go(k)}
+                style={{
+                  width: k === i ? 18 : 7, height: 7, borderRadius: 99, border: "none", cursor: "pointer", padding: 0,
+                  background: k === i ? "var(--wl-accent)" : "color-mix(in srgb, var(--wl-text) 22%, transparent)",
+                  transition: "width .2s",
+                }}
+              />
+            ))}
+          </div>
+          <button type="button" aria-label={t("pcarNext")} onClick={() => commit(1)} style={arrowStyle()}>›</button>
         </div>
       )}
     </div>

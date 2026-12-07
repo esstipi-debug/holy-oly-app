@@ -128,7 +128,7 @@ export function AssignSheet({
                   style={{
                     textAlign: "left", padding: "10px 12px", borderRadius: 10, cursor: "pointer",
                     fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 14,
-                    color: on ? "var(--wl-bg)" : "var(--wl-text)",
+                    color: on ? "var(--wl-on-accent, var(--wl-bg))" : "var(--wl-text)",
                     background: on ? "var(--wl-accent)" : "transparent",
                     border: `1px solid ${on ? "var(--wl-accent)" : "color-mix(in srgb,var(--wl-text) 14%,transparent)"}`,
                   }}>
@@ -207,7 +207,7 @@ export function AssignSheet({
 
       <button type="button" disabled={!canSubmit} onClick={() => void submit()}
         style={{ width: "100%", marginTop: 16, padding: 13, borderRadius: 12, border: 0, cursor: canSubmit ? "pointer" : "default",
-          background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 15, opacity: canSubmit ? 1 : 0.45 }}>
+          background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 15, opacity: canSubmit ? 1 : 0.45 }}>
         {busy ? t("asAssigning") : t("asAssignPlan")}
       </button>
       <button type="button" onClick={onClose}

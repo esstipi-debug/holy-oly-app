@@ -64,36 +64,40 @@ function pctVs(value: number | undefined, base: number | undefined): number | un
 const pct = (n: number): string => `${n >= 0 ? "+" : ""}${Math.round(n)}%`;
 const dirOf = (n: number | undefined): DeltaDir => (n == null ? "flat" : n > 0 ? "up" : n < 0 ? "down" : "flat");
 
+export type SignalTFn = (key: string, vars?: Record<string, string | number>) => string;
+
 /* ── CARGA: carga aguda semanal vs tu tendencia (chronic, media móvil 4 sem) ── */
-export function cargaDisplay(s: MonitorSeries): SignalDisplay {
+export function cargaDisplay(s: MonitorSeries, t?: SignalTFn): SignalDisplay {
   const ult = lastFin(s.acute);
   const trend = lastFin(chronic(s.acute));
   const peak = maxFin(s.acute);
   // delta sólo con ≥2 semanas (necesita una tendencia real para comparar).
   const d = s.weeks >= 2 ? pctVs(ult, trend) : undefined;
-  const trendLabel = s.weeks >= 4 ? "Tendencia (4 sem)" : "Tu tendencia";
+  const trendLabel = s.weeks >= 4
+    ? (t ? t("sigTrend4w") : "Tendencia (4 sem)")
+    : (t ? t("sigTrendOwn") : "Tu tendencia");
   return {
     big: isNum(ult) ? String(Math.round(ult)) : "—",
     unit: "AU",
-    delta: d == null ? null : { dir: dirOf(d), text: pct(d), note: "vs tu tendencia", state: "none" },
+    delta: d == null ? null : { dir: dirOf(d), text: pct(d), note: t ? t("sigVsTrend") : "vs tu tendencia", state: "none" },
     stats: [
-      { label: "Última", value: isNum(ult) ? `${Math.round(ult)} AU` : "—" },
+      { label: t ? t("sigLatest") : "Última", value: isNum(ult) ? `${Math.round(ult)} AU` : "—" },
       { label: trendLabel, value: isNum(trend) ? `${Math.round(trend)} AU` : "—" },
-      { label: "Tu pico", value: isNum(peak) ? `${Math.round(peak)} AU` : "—" },
+      { label: t ? t("sigPeak") : "Tu pico", value: isNum(peak) ? `${Math.round(peak)} AU` : "—" },
     ],
     read:
       d == null
-        ? "Tu primera lectura de carga — a medida que sumes semanas vas a ver tu tendencia."
+        ? (t ? t("sigCargaReadNone") : "Tu primera lectura de carga — a medida que sumes semanas vas a ver tu tendencia.")
         : d >= 12
-          ? "Tu carga viene por encima de tu tendencia: cuidá el descanso si se sostiene."
+          ? (t ? t("sigCargaReadHigh") : "Tu carga viene por encima de tu tendencia: cuidá el descanso si se sostiene.")
           : d <= -12
-            ? "Tu carga bajó respecto a tu tendencia — típico de una bajada o taper."
-            : "Tu carga viene en línea con tu tendencia.",
+            ? (t ? t("sigCargaReadLow") : "Tu carga bajó respecto a tu tendencia — típico de una bajada o taper.")
+            : (t ? t("sigCargaReadInline") : "Tu carga viene en línea con tu tendencia."),
   };
 }
 
 /* ── RECUPERACIÓN: HRV (hero) + FC reposo vs tu normal (bases almacenadas) ── */
-export function recuperacionDisplay(s: MonitorSeries): SignalDisplay {
+export function recuperacionDisplay(s: MonitorSeries, t?: SignalTFn): SignalDisplay {
   const hrv = lastFin(s.hrv);
   const rhr = lastFin(s.rhr);
   const dHrv = pctVs(hrv, s.hrvBase);
@@ -105,23 +109,37 @@ export function recuperacionDisplay(s: MonitorSeries): SignalDisplay {
     big: isNum(hrv) ? String(Math.round(hrv)) : "—",
     unit: "ms",
     delta:
-      dHrv == null ? null : { dir: dirOf(dHrv), text: pct(dHrv), note: "HRV vs tu normal", state },
+      dHrv == null ? null : { dir: dirOf(dHrv), text: pct(dHrv), note: t ? t("sigRecDelta") : "HRV vs tu normal", state },
     stats: [
-      { label: "HRV", value: isNum(hrv) ? `${Math.round(hrv)} ms` : "—", sub: dHrv == null ? undefined : `${pct(dHrv)} vs normal`, state: isNum(hrv) ? (okHrv ? "ok" : "warn") : "none" },
-      { label: "FC reposo", value: isNum(rhr) ? `${Math.round(rhr)} lpm` : "—", sub: dRhr == null ? undefined : `${pct(dRhr)} vs normal`, state: isNum(rhr) ? (okRhr ? "ok" : "warn") : "none" },
-      { label: "Estado", value: state === "none" ? "—" : state === "ok" ? "En tu banda" : "Vigilar", state },
+      {
+        label: "HRV",
+        value: isNum(hrv) ? `${Math.round(hrv)} ms` : "—",
+        sub: dHrv == null ? undefined : (t ? t("sigVsNormal", { pct: pct(dHrv) }) : `${pct(dHrv)} vs normal`),
+        state: isNum(hrv) ? (okHrv ? "ok" : "warn") : "none",
+      },
+      {
+        label: t ? t("sigRecRhrLabel") : "FC reposo",
+        value: isNum(rhr) ? (t ? t("sigRecRhrUnit", { v: Math.round(rhr) }) : `${Math.round(rhr)} lpm`) : "—",
+        sub: dRhr == null ? undefined : (t ? t("sigVsNormal", { pct: pct(dRhr) }) : `${pct(dRhr)} vs normal`),
+        state: isNum(rhr) ? (okRhr ? "ok" : "warn") : "none",
+      },
+      {
+        label: t ? t("sigRecStateLabel") : "Estado",
+        value: state === "none" ? "—" : state === "ok" ? (t ? t("sigRecInBand") : "En tu banda") : (t ? t("sigRecWatch") : "Vigilar"),
+        state,
+      },
     ],
     read:
       state === "none"
-        ? "Cuando registres HRV y FC en reposo, vas a ver cómo venís recuperando."
+        ? (t ? t("sigRecReadNone") : "Cuando registres HRV y FC en reposo, vas a ver cómo venís recuperando.")
         : state === "ok"
-          ? "Te mantenés en tu banda normal: venís recuperando bien."
-          : "HRV o FC fuera de tu normal — buen momento para aflojar.",
+          ? (t ? t("sigRecReadOk") : "Te mantenés en tu banda normal: venís recuperando bien.")
+          : (t ? t("sigRecReadWarn") : "HRV o FC fuera de tu normal — buen momento para aflojar."),
   };
 }
 
 /* ── BIENESTAR: score 0–100 (hero) vs tu normal (media de la serie) ── */
-export function bienestarDisplay(s: MonitorSeries): SignalDisplay {
+export function bienestarDisplay(s: MonitorSeries, t?: SignalTFn): SignalDisplay {
   const score = lastFin(s.wellness);
   const m = mean(s.wellness);
   const sd = std(s.wellness);
@@ -140,23 +158,23 @@ export function bienestarDisplay(s: MonitorSeries): SignalDisplay {
     delta:
       diff == null
         ? null
-        : { dir: dirOf(diff), text: `${diff >= 0 ? "+" : ""}${Math.round(diff)}`, note: "vs tu normal", state: diff >= 0 ? "ok" : "warn" },
+        : { dir: dirOf(diff), text: `${diff >= 0 ? "+" : ""}${Math.round(diff)}`, note: t ? t("sigBienVsNormal") : "vs tu normal", state: diff >= 0 ? "ok" : "warn" },
     stats: [
-      { label: "Score", value: isNum(score) ? `${Math.round(score)}/100` : "—", state: dState },
-      { label: "Tu normal", value: normalStat },
-      { label: "Pico de la fase", value: isNum(peak) ? `${Math.round(peak)}/100` : "—" },
+      { label: t ? t("sigBienScoreLabel") : "Score", value: isNum(score) ? `${Math.round(score)}/100` : "—", state: dState },
+      { label: t ? t("sigBienNormalLabel") : "Tu normal", value: normalStat },
+      { label: t ? t("sigBienPeakLabel") : "Pico de la fase", value: isNum(peak) ? `${Math.round(peak)}/100` : "—" },
     ],
     read:
       diff == null
-        ? "Tu primera lectura de bienestar — con más días vas a ver tu tendencia."
+        ? (t ? t("sigBienReadNone") : "Tu primera lectura de bienestar — con más días vas a ver tu tendencia.")
         : diff >= 0
-          ? "Tu bienestar está sobre tu normal."
-          : "Tu bienestar está por debajo de tu normal — atención al descanso.",
+          ? (t ? t("sigBienReadUp") : "Tu bienestar está sobre tu normal.")
+          : (t ? t("sigBienReadDown") : "Tu bienestar está por debajo de tu normal — atención al descanso."),
   };
 }
 
 /* ── PESO: peso corporal (hero) vs la banda de tu categoría. null sin bodyweight (slide ausente) ── */
-export function pesoDisplay(s: MonitorSeries): SignalDisplay | null {
+export function pesoDisplay(s: MonitorSeries, t?: SignalTFn): SignalDisplay | null {
   const wt = lastFin(s.bodyweight);
   if (!isNum(wt)) return null; // sin peso → no hay slide Peso (igual que el gate hasWeight de hoy)
   const band = s.weightBand;
@@ -169,18 +187,18 @@ export function pesoDisplay(s: MonitorSeries): SignalDisplay | null {
     unit: "kg",
     delta: !hasBand
       ? null
-      : { dir: "flat", text: inBand ? "En banda" : "Fuera", note: "tu categoría", state: inBand ? "ok" : "alert" },
+      : { dir: "flat", text: inBand ? (t ? t("sigPesoInBand") : "En banda") : (t ? t("sigPesoOut") : "Fuera"), note: t ? t("sigPesoYourCat") : "tu categoría", state: inBand ? "ok" : "alert" },
     stats: [
-      { label: "Peso", value: `${wt.toFixed(1)} kg`, state: wState },
-      { label: "Banda", value: hasBand ? `${band![0]}–${band![1]} kg` : "—" },
-      { label: "Margen al límite", value: margin == null ? "—" : `${margin.toFixed(1)} kg`, state: margin == null ? "none" : margin >= 0 ? "ok" : "alert" },
+      { label: t ? t("sigPesoLabel") : "Peso", value: `${wt.toFixed(1)} kg`, state: wState },
+      { label: t ? t("sigPesoBandLabel") : "Banda", value: hasBand ? `${band![0]}–${band![1]} kg` : "—" },
+      { label: t ? t("sigPesoMarginLabel") : "Margen al límite", value: margin == null ? "—" : `${margin.toFixed(1)} kg`, state: margin == null ? "none" : margin >= 0 ? "ok" : "alert" },
     ],
     read: !hasBand
-      ? "Registrá tu categoría para ver el peso contra su banda."
+      ? (t ? t("sigPesoReadNoBand") : "Registrá tu categoría para ver el peso contra su banda.")
       : inBand
-        ? "Estás dentro de la banda de tu categoría."
+        ? (t ? t("sigPesoReadIn") : "Estás dentro de la banda de tu categoría.")
         : wt > band![1]!
-          ? "Estás por encima de la banda de tu categoría."
-          : "Estás por debajo de la banda de tu categoría.",
+          ? (t ? t("sigPesoReadOver") : "Estás por encima de la banda de tu categoría.")
+          : (t ? t("sigPesoReadUnder") : "Estás por debajo de la banda de tu categoría."),
   };
 }

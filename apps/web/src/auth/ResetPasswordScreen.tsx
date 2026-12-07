@@ -55,7 +55,7 @@ export function ResetPasswordScreen() {
         <label style={{ fontFamily: "var(--mono)", fontSize: 10, color: "var(--wl-muted)", marginTop: 12, display: "block" }}>{t("reset.passwordLabel", { count: MIN_PASSWORD })}</label>
         <input style={input} type="password" required minLength={MIN_PASSWORD} value={password} onChange={(e) => setPassword(e.target.value)} />
         {error && <div role="alert" style={{ marginTop: 10, color: "var(--wl-danger)", fontSize: 12 }}>{error}</div>}
-        <button type="submit" disabled={busy} style={{ width: "100%", marginTop: 16, padding: 12, borderRadius: 12, border: 0, background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 15, cursor: busy ? "default" : "pointer", opacity: busy ? 0.6 : 1 }}>
+        <button type="submit" disabled={busy} style={{ width: "100%", marginTop: 16, padding: 12, borderRadius: 12, border: 0, background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 15, cursor: busy ? "default" : "pointer", opacity: busy ? 0.6 : 1 }}>
           {busy ? "..." : t("common:save")}
         </button>
       </form>

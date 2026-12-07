@@ -23,9 +23,13 @@ export const SLOT_LABEL: Record<SlotKind, string> = {
   metabolico: "Accesorio funcional",
 };
 
-/** id legible: la librería resuelve variantes y complejos; si no la conoce, humaniza el id
- *  (separa por punto/guion y capitaliza) — nunca se filtra un id crudo a la UI. */
-export function displayName(id: string): string {
+type TFn = (key: string) => string;
+
+export function displayName(id: string, formatName?: (id: string) => string): string {
+  if (formatName) {
+    const formatted = formatName(id);
+    if (formatted !== id) return formatted;
+  }
   const n = programmableName(id);
   if (n !== id) return n;
   return id.replace(/[.\-]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -35,36 +39,40 @@ export interface SignatureGroup { slot: SlotKind; label: string; names: string[]
 
 /** Movimientos firma de la escuela agrupados por slot (orden gesto→accesorio); cada grupo con
  *  sus nombres ordenados por preferencia de rotación (weight desc). Los slots vacíos se omiten. */
-export function signatureGroups(dna: SchoolDNA): SignatureGroup[] {
+export function signatureGroups(dna: SchoolDNA, t?: TFn, formatName?: (id: string) => string): SignatureGroup[] {
   const groups: SignatureGroup[] = [];
   for (const slot of SLOT_ORDER) {
     const items = dna.repertoire[slot];
     if (!items || items.length === 0) continue;
-    const names = [...items].sort((a, b) => b.weight - a.weight).map((it) => displayName(it.id));
-    groups.push({ slot, label: SLOT_LABEL[slot], names });
+    const names = [...items].sort((a, b) => b.weight - a.weight).map((it) => displayName(it.id, formatName));
+    const label = t ? t(`macros:compSlot.${slot}`) : SLOT_LABEL[slot];
+    groups.push({ slot, label, names });
   }
   return groups;
 }
 
 /** Lo que la escuela DEJA FUERA a propósito (forbidden) → nombres legibles. */
-export function excludedNames(dna: SchoolDNA): string[] {
-  return dna.forbidden.map(displayName);
+export function excludedNames(dna: SchoolDNA, formatName?: (id: string) => string): string[] {
+  return dna.forbidden.map((id) => displayName(id, formatName));
 }
 
 /** Carácter de dosis en una línea: dónde del corredor paran los % y cuándo aparecen los singles. */
-export function intensitySignature(dna: SchoolDNA): string {
+export function intensitySignature(dna: SchoolDNA, t?: TFn): string {
   const bias = dna.dosage.mainBias === "high"
-    ? "Trabaja en el techo del corredor de cada fase"
+    ? (t ? t("macros:compBiasHigh") : "Trabaja en el techo del corredor de cada fase")
     : dna.dosage.mainBias === "low"
-      ? "Porcentajes moderados — calidad y velocidad por serie"
-      : "Porcentajes medios del corredor de cada fase";
+      ? (t ? t("macros:compBiasLow") : "Porcentajes moderados — calidad y velocidad por serie")
+      : (t ? t("macros:compBiasMid") : "Porcentajes medios del corredor de cada fase");
   const sp = dna.dosage.singlesPhases;
   if (sp.length === 0) return bias;
   const early = sp.includes("base") || sp.includes("fuerza");
-  return bias + (early ? " · singles pesados desde temprano" : " · singles en el pico");
+  const singles = early
+    ? (t ? t("macros:compSinglesEarly") : " · singles pesados desde temprano")
+    : (t ? t("macros:compSinglesPeak") : " · singles en el pico");
+  return bias + singles;
 }
 
-export interface TypicalExercise { name: string; sets: number; reps: number; pct?: number }
+export interface TypicalExercise { movementId: string; name: string; sets: number; reps: number; pct?: number }
 export interface TypicalSession { day: number; exercises: TypicalExercise[] }
 
 /**
@@ -73,7 +81,7 @@ export interface TypicalSession { day: number; exercises: TypicalExercise[] }
  * fase comparte plantilla, así que la primera la representa. Sin receta sesión-por-sesión → null
  * (empty-state honesto; jamás se inventa una sesión). Fase inexistente → null.
  */
-export function typicalWeek(macro: Macrocycle, phaseKey: string): TypicalSession[] | null {
+export function typicalWeek(macro: Macrocycle, phaseKey: string, formatName?: (id: string) => string): TypicalSession[] | null {
   const phase = macro.phaseProfile.find((p) => p.key === phaseKey);
   if (!phase) return null;
   const totalWeeks = macro.phaseProfile[macro.phaseProfile.length - 1]?.weeks[1] ?? 0;
@@ -82,8 +90,11 @@ export function typicalWeek(macro: Macrocycle, phaseKey: string): TypicalSession
   const byDay = new Map<number, TypicalExercise[]>();
   for (const r of rows.filter((r) => r.week === week).sort((a, b) => a.order - b.order)) {
     if (!byDay.has(r.sessionIdx)) byDay.set(r.sessionIdx, []);
+    const fallback = programmableName(r.movementId);
     byDay.get(r.sessionIdx)!.push({
-      name: programmableName(r.movementId), sets: r.sets, reps: r.reps,
+      movementId: r.movementId,
+      name: formatName ? formatName(r.movementId) : fallback,
+      sets: r.sets, reps: r.reps,
       ...(r.pct != null ? { pct: r.pct } : {}),
     });
   }

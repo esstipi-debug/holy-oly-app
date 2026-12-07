@@ -79,9 +79,16 @@ export async function billingRoutes(app: FastifyInstance): Promise<void> {
     const coachId = requireCoach(req, reply);
     if (!coachId) return;
 
-    const body = CheckoutBodySchema.parse(req.body ?? {});
-    const planId = parseCheckoutPlanId(body?.planId ?? "coach");
-    const period = parseCheckoutPeriod(body?.period); // defaults to "semiannual" (pushed option)
+    const parsedBody = CheckoutBodySchema.safeParse(req.body ?? {});
+    if (!parsedBody.success) {
+      return reply.code(400).send({ error: "invalid input" });
+    }
+    const rawPlanId = parsedBody.data?.planId ?? "coach";
+    if (!CoachPlanIdSchema.safeParse(rawPlanId).success) {
+      return reply.code(400).send({ error: "invalid planId" });
+    }
+    const planId = parseCheckoutPlanId(rawPlanId);
+    const period = parseCheckoutPeriod(parsedBody.data?.period); // defaults to "semiannual" (pushed option)
     await ensureCoachSubscription(prisma, coachId, provider);
     const origin = appOrigin();
 

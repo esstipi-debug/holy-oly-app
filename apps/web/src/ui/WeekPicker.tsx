@@ -30,7 +30,7 @@ export function WeekPicker({
                 ? "var(--wl-accent)"
                 : "color-mix(in srgb,var(--wl-text) 14%,transparent)",
               background: on ? "var(--wl-accent)" : "transparent",
-              color: on ? "var(--wl-bg)" : "var(--wl-text)",
+              color: on ? "var(--wl-on-accent, var(--wl-bg))" : "var(--wl-text)",
               fontFamily: "var(--wl-display)",
               fontWeight: 700,
               fontSize: 12,

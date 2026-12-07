@@ -34,6 +34,6 @@ describe("wellnessScore", () => {
   });
   it("averages only the answered items, ignoring missing/NaN", () => {
     expect(wellnessScore({ humor: 5 } as Partial<WellnessAnswers> as WellnessAnswers)).toBe(100);
-    expect(wellnessScore({} as WellnessAnswers)).toBe(0);
+    expect(wellnessScore({} as WellnessAnswers)).toBeNull();
   });
 });

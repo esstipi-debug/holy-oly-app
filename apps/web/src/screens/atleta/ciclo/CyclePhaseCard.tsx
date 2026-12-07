@@ -13,7 +13,7 @@ export function CyclePhaseCard({ view }: { view: CycleView }) {
         {dayInCycle + 1}<span style={{ fontSize: 17, color: "var(--wl-muted)", fontWeight: 600 }}> / {lengthDays}</span>
       </div>
       <div style={{ display: "inline-block", marginTop: 11, fontFamily: "var(--mono)", fontSize: 11, letterSpacing: ".04em", color: "var(--wl-text)", background: PHASE_FILL[phaseToday], borderRadius: 99, padding: "5px 15px" }}>
-        {t("cpcPhaseLabel", { phase: phaseLabel(phaseToday) })}
+        {t("cpcPhaseLabel", { phase: phaseLabel(phaseToday, t) })}
       </div>
       {nextWindow && (
         <div style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--wl-muted)", marginTop: 13, lineHeight: 1.5 }}>

@@ -76,16 +76,16 @@
     "sueno": { "label": "Sono", "q": "Como você dormiu?", "lo": "Mal", "hi": "Like a baby" }
   },
   "school": {
-    "Búlgaro": { "name": "Búlgaro", "character": "Só os levantamentos de competição e agachamentos, em singles pesados, todos os dias. Zero variedade: a adaptação É a especificidade." },
-    "Ruso": { "name": "Russo", "character": "Ondulação de volume sobre uma base geral ampla: puxadas a 90–110%, muito agachamento, complexos na base e peaking clássico." },
-    "Chino": { "name": "Chinês", "character": "Híbrido técnica-força dominado por agachamento: potências e segmentos, snatch balance e sots, e TODA sessão fecha com bloco de fisiculturismo funcional." },
-    "Cubano": { "name": "Cubano", "character": "Velocidade-força por complexos e variantes de potência/suspenso, em percentuais moderados e qualidade máxima por série." },
-    "Colombiano": { "name": "Colombiano", "character": "Prioridade absoluta ao arremesso com volume extremo de pernas (frontal dominante); na realização as pernas vão a zero e fica o gesto." },
-    "Coreano": { "name": "Coreano", "character": "Estrutura rígida com puxadas pesadas onipresentes (também desde blocos) e trabalho de posições: a força se constrói na puxada." },
-    "Polaco": { "name": "Polonês", "character": "Qualidade sobre quantidade em ciclos curtos: singles e duplas a % alto desde cedo, com puxadas desde blocos como segundo pilar." },
-    "Ucraniano": { "name": "Ucraniano", "character": "Densidade: poucas peças por sessão, duplas e triplas no estilo EMOM, zero acessórios lentos — o descanso é a variável que se treina." },
-    "Híbrido": { "name": "Híbrido", "character": "Blocos acumulação→transmutação→realização com compostos grandes e complexos por eficiência de tempo — máximo estímulo por sessão curta." },
-    "USA": { "name": "USA", "character": "Linear americana 50:50 força geral : especificidade olímpica — potências dominantes na base, complexos no desenvolvimento, acessórios de costas sempre." }
+    "Búlgaro": { "name": "Búlgaro", "character": "Só os levantamentos de competição e agachamentos, em singles pesados, todos os dias. Zero variedade: a adaptação É a especificidade.", "sources": "Sistema de Ivan Abadjiev — daily max da seleção búlgara (1970–1989)" },
+    "Ruso": { "name": "Russo", "character": "Ondulação de volume sobre uma base geral ampla: puxadas a 90–110%, muito agachamento, complexos na base e peaking clássico.", "sources": "A.S. Medvedev — A System of Multi-Year Training in Weightlifting (1986) · R.A. Roman — The Training of the Weightlifter" },
+    "Chino": { "name": "Chinês", "character": "Híbrido técnica-força dominado por agachamento: potências e segmentos, snatch balance e sots, e TODA sessão fecha com bloco de fisiculturismo funcional.", "sources": "Sistema chinês moderno — hibridização técnica×força (Cao Wenyuan; análise Ma-strength) · Kim Goss — The Chinese Weightlifting System (análise do bloco acessório)" },
+    "Cubano": { "name": "Cubano", "character": "Velocidade-força por complexos e variantes de potência/suspenso, em percentuais moderados e qualidade máxima por série.", "sources": "Escola cubana de halterofilismo — manuais da Federação Cubana (complexos de velocidade, tradição LATAM)" },
+    "Colombiano": { "name": "Colombiano", "character": "Prioridade absoluta ao arremesso com volume extremo de pernas (frontal dominante); na realização as pernas vão a zero e fica o gesto.", "sources": "Método Urrutia — escola colombiana (prioridade C&J + volume extremo de pernas; fonte do catálogo)" },
+    "Coreano": { "name": "Coreano", "character": "Estrutura rígida com puxadas pesadas onipresentes (também desde blocos) e trabalho de posições: a força se constrói na puxada.", "sources": "Escola coreana — força posicional (puxadas supramáximas, pausas e posições de transição)" },
+    "Polaco": { "name": "Polonês", "character": "Qualidade sobre quantidade em ciclos curtos: singles e duplas a % alto desde cedo, com puxadas desde blocos como segundo pilar.", "sources": "Escola polonesa — ciclos curtos de choque (singles em % alto, puxadas desde blocos)" },
+    "Ucraniano": { "name": "Ucraniano", "character": "Densidade: poucas peças por sessão, duplas e triplas no estilo EMOM, zero acessórios lentos — o descanso é a variável que se treina.", "sources": "Adaptação própria sobre densidade ucraniana (catálogo 2026: EMOM-heavy, alta densidade)" },
+    "Híbrido": { "name": "Híbrido", "character": "Blocos acumulação→transmutação→realização com compostos grandes e complexos por eficiência de tempo — máximo estímulo por sessão curta.", "sources": "V. Issurin — Block Periodization (acumulação/transmutação/realização) · Design próprio A/T/R (catálogo 2026)" },
+    "USA": { "name": "USA", "character": "Linear americana 50:50 força geral : especificidade olímpica — potências dominantes na base, complexos no desenvolvimento, acessórios de costas sempre.", "sources": "USAW linear periodization / LSUS (Kyle Pierce) — balanço 50:50 força geral : olímpico · USA_SCHOOL_COMPLETE.md (fonte do catálogo)" }
   },
   "enginePhase": {
     "accumulation": { "label": "Acumulação", "rationale": "Semana de volume alto: é aqui que se acumula o estímulo que depois vira força." },

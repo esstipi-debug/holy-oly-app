@@ -8,10 +8,10 @@ const COMMON_PASSWORDS = new Set([
   "123123123123", "abcabcabcabc", "passwordword", "qwerty123456", "1q2w3e4r5t6y",
   "iloveyou1234", "admin1234567", "welcome12345", "letmein12345", "monkey123456",
   "dragon123456", "football1234", "baseball1234", "superman1234", "trustno12345",
-  "password", "12345678", "123456789", "1234567890", "qwerty123", "password1",
-  "11111111", "00000000", "abc12345", "iloveyou", "welcome1", "admin123",
-  "letmein123", "football", "baseball", "sunshine", "princess", "qwertyui",
-  "1q2w3e4r", "zaq12wsx",
+  "password", "12345678", "123456789", "1234567890", "qwerty123", "qwerty1234",
+  "password1", "password123", "11111111", "00000000", "abc12345", "iloveyou",
+  "welcome1", "admin123", "letmein123", "football", "baseball", "sunshine",
+  "princess", "qwertyui", "1q2w3e4r", "zaq12wsx",
 ]);
 
 const passwordField = z

@@ -47,8 +47,8 @@ export function AthleteShell() {
       <header className="ho-hobar">
         <img className="ho-hobar__logo" src={iconUrl} alt="" />
         <div className="ho-hobar__brand">
-          <span className="ho-hobar__name">Holy Oly</span>
-          <span className="ho-hobar__motto">smart training · zero burnout</span>
+          <span className="ho-hobar__name">{"Holy Oly"}</span>
+          <span className="ho-hobar__motto">{"smart training · zero burnout"}</span>
         </div>
         <span className="ho-hobar__spacer" />
         <Link to="/atleta/cuenta" className="ho-hobar__avatar" aria-label={t("nav.myAccount")}>

@@ -105,7 +105,7 @@ export function ProgresoScreen({ client = meClient }: { client?: MeClient } = {}
     signalSlides.push({
       key: "carga",
       node: (
-        <SignalCard name={t("progSignalCargaName")} sub={t("progSignalCargaSub")} display={cargaDisplay(series)} explain={EXPLAIN.carga}>
+        <SignalCard name={t("progSignalCargaName")} sub={t("progSignalCargaSub")} display={cargaDisplay(series, t)} explain={EXPLAIN.carga}>
           {chart("carga", <LoadChart series={series} bare />)}
         </SignalCard>
       ),
@@ -113,7 +113,7 @@ export function ProgresoScreen({ client = meClient }: { client?: MeClient } = {}
     signalSlides.push({
       key: "recuperacion",
       node: (
-        <SignalCard name={t("progSignalRecuperacionName")} sub={t("progSignalRecuperacionSub")} display={recuperacionDisplay(series)} explain={EXPLAIN.recuperacion}>
+        <SignalCard name={t("progSignalRecuperacionName")} sub={t("progSignalRecuperacionSub")} display={recuperacionDisplay(series, t)} explain={EXPLAIN.recuperacion}>
           {chart("recuperacion", <RecoveryChart series={series} bare />)}
         </SignalCard>
       ),
@@ -121,12 +121,12 @@ export function ProgresoScreen({ client = meClient }: { client?: MeClient } = {}
     signalSlides.push({
       key: "bienestar",
       node: (
-        <SignalCard name={t("progSignalBienestarName")} sub={t("progSignalBienestarSub")} display={bienestarDisplay(series)} explain={EXPLAIN.bienestar}>
+        <SignalCard name={t("progSignalBienestarName")} sub={t("progSignalBienestarSub")} display={bienestarDisplay(series, t)} explain={EXPLAIN.bienestar}>
           {chart("bienestar", <WellnessChart series={series} bare />)}
         </SignalCard>
       ),
     });
-    const peso = pesoDisplay(series);
+    const peso = pesoDisplay(series, t);
     if (peso) {
       signalSlides.push({
         key: "peso",

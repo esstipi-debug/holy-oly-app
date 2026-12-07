@@ -13,7 +13,7 @@ import * as repo from "./repo";
 import { validateSessionToken } from "./auth/session";
 import { authRoutes, SESSION_COOKIE, cookieOpts } from "./auth/routes";
 import { localDemoLoginRoutes } from "./auth/local-demo-login";
-import { demoLoginRoutes, isDemoEmail } from "./auth/demo-login";
+import { demoLoginEnabled, demoLoginRoutes, isDemoEmail } from "./auth/demo-login";
 import { googleAuthRoutes } from "./auth/google-routes";
 import { vinculoRoutes } from "./vinculo/routes";
 import { meRoutes } from "./me/routes";
@@ -136,7 +136,7 @@ export function buildServer(opts: BuildServerOptions = {}): FastifyInstance {
     const { user, refreshedExpiresAt } = result;
     req.userId = user.id;
     req.role = user.role;
-    req.isDemo = isDemoEmail(user.email);
+    req.isDemo = (demoLoginEnabled() || process.env.NODE_ENV === "production") && isDemoEmail(user.email);
     if (user.role === "coach") {
       const c = await prisma.coach.findUnique({ where: { userId: user.id } });
       req.coachId = c?.id;

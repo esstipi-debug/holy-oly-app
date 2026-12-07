@@ -184,7 +184,7 @@
 .et-set__main { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; width: 100%; background: none; border: 0; cursor: pointer; text-align: left; padding: 10px 46px 10px 11px; }
 .et-set__num { width: 36px; height: 36px; border-radius: 11px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; font-family: var(--wl-display); font-weight: 800; font-size: 16px; background: color-mix(in srgb, var(--wl-text) 7%, transparent); color: var(--wl-muted); transition: all .22s cubic-bezier(.34,1.56,.64,1); }
 .wl--chalk .et-set__num { border-radius: 0; }
-.et-set.is-done .et-set__num { background: var(--wl-accent); color: var(--wl-bg); transform: scale(1.04); }
+.et-set.is-done .et-set__num { background: var(--wl-accent); color: var(--wl-on-accent, var(--wl-bg)); transform: scale(1.04); }
 .wl--neon .et-set.is-done .et-set__num, .wl--bloomnight .et-set.is-done .et-set__num { box-shadow: 0 0 16px color-mix(in srgb, var(--wl-accent) 60%, transparent); }
 .et-set__mid { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .et-set__serie { font-family: var(--wl-display); font-weight: 700; font-size: 13px; color: var(--wl-text); }
@@ -200,7 +200,7 @@
 .et-worksets__reveal:hover { color: var(--wl-accent); }
 .et-worksets__complete { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 11px 13px; border-radius: 12px; background: color-mix(in srgb, var(--wl-accent) 11%, transparent); border: 1px solid color-mix(in srgb, var(--wl-accent) 26%, transparent); font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--wl-text); }
 .wl--chalk .et-worksets__complete { border-radius: 0; border: 2px solid var(--wl-ink); }
-.et-worksets__complete-ic { width: 20px; height: 20px; border-radius: 50%; background: var(--wl-accent); color: var(--wl-bg); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; flex: 0 0 auto; }
+.et-worksets__complete-ic { width: 20px; height: 20px; border-radius: 50%; background: var(--wl-accent); color: var(--wl-on-accent, var(--wl-bg)); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; flex: 0 0 auto; }
 .et-worksets__re { margin-left: auto; background: none; border: 0; color: var(--wl-accent); font-family: var(--mono); font-weight: 700; text-transform: uppercase; font-size: 9.5px; letter-spacing: .06em; cursor: pointer; }
 
 /* editor de serie */
@@ -213,7 +213,7 @@
 .et-set__editrow { display: flex; gap: 8px; }
 .et-minibtn { flex: 1; padding: 9px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--wl-text) 16%, transparent); background: var(--wl-bg); color: var(--wl-text); font-family: var(--wl-display); font-weight: 700; font-size: 12.5px; cursor: pointer; }
 .wl--chalk .et-minibtn { border-radius: 0; border: 2px solid var(--wl-ink); }
-.et-minibtn.is-accent { background: var(--wl-accent); color: var(--wl-bg); border-color: var(--wl-accent); }
+.et-minibtn.is-accent { background: var(--wl-accent); color: var(--wl-on-accent, var(--wl-bg)); border-color: var(--wl-accent); }
 
 /* acciones del ejercicio */
 .et-ex__actions { display: flex; gap: 8px; margin-top: 13px; flex-wrap: wrap; }

@@ -27,7 +27,7 @@ export function CycleRing({ view }: { view: CycleView }) {
   return (
     <div>
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} width="100%" style={{ maxWidth: 196, display: "block", margin: "4px auto 0" }}
-        role="img" aria-label={t("cringRingAria", { day: dayInCycle + 1, total: lengthDays, phase: phaseLabel(phaseToday) })}>
+        role="img" aria-label={t("cringRingAria", { day: dayInCycle + 1, total: lengthDays, phase: phaseLabel(phaseToday, t) })}>
         {segments.map((s) => (
           <path key={s.phase} d={arc(angleOf(s.startDay, lengthDays), angleOf(s.endDay, lengthDays), R)}
             style={{ stroke: PHASE_FILL[s.phase], strokeWidth: STROKE, fill: "none" }} />
@@ -36,7 +36,7 @@ export function CycleRing({ view }: { view: CycleView }) {
         <circle cx={hx} cy={hy} r={4.5} style={{ fill: "var(--wl-text)" }} />
         <text x={CX} y={CY - 3} textAnchor="middle" style={{ fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 22, fill: "var(--wl-text)" }}>{dayInCycle + 1}</text>
         <text x={CX} y={CY + 11} textAnchor="middle" style={{ fontFamily: "var(--mono)", fontSize: 8.5, fill: "var(--wl-muted)" }}>{t("cringOf", { total: lengthDays })}</text>
-        <text x={CX} y={CY + 25} textAnchor="middle" style={{ fontFamily: "var(--mono)", fontSize: 9, fontWeight: 700, fill: "var(--wl-text)" }}>{phaseLabel(phaseToday)}</text>
+        <text x={CX} y={CY + 25} textAnchor="middle" style={{ fontFamily: "var(--mono)", fontSize: 9, fontWeight: 700, fill: "var(--wl-text)" }}>{phaseLabel(phaseToday, t)}</text>
       </svg>
       {nextWindow && (
         <div style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--wl-muted)", marginTop: 6, textAlign: "center" }}>

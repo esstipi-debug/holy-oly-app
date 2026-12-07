@@ -243,7 +243,7 @@ export function AuthScreen() {
         )}
 
         <button type="submit" disabled={busy || (mode === "signup" && !accepted)} style={{ width: "100%", marginTop: googleEnabled ? 14 : 18, padding: 12, borderRadius: 12, border: 0, cursor: busy || (mode === "signup" && !accepted) ? "default" : "pointer",
-          background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 15, opacity: busy || (mode === "signup" && !accepted) ? 0.6 : 1 }}>
+          background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 15, opacity: busy || (mode === "signup" && !accepted) ? 0.6 : 1 }}>
           {busy ? "..." : mode === "login" ? t("login.submit") : t("signup.submit")}
         </button>
 

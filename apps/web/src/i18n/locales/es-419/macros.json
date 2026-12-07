@@ -55,5 +55,35 @@
   "asAdjustNote": "el plan de la escuela se ajusta para picar en la fecha.",
   "asRmsLabel": "RMs (kg)",
   "asAssigning": "Asignando…",
-  "asAssignError": "No se pudo asignar"
+  "asAssignError": "No se pudo asignar",
+  "mcDurationWeeks": "{count, plural, one {# semana} other {# semanas}}",
+  "mcFreqDays": "{count}d/sem",
+  "mcPeakBadge": "▲ S{week}",
+  "mcLevel": {
+    "beginner": "Principiante",
+    "intermediate": "Intermedio",
+    "advanced": "Avanzado",
+    "elite": "Elite"
+  },
+  "mcFocus": {
+    "volumen": "volumen",
+    "peaking": "peaking",
+    "intensidad": "intensidad",
+    "fuerza": "fuerza",
+    "tecnico": "técnico"
+  },
+  "compSlot": {
+    "olimpico": "Levantamientos",
+    "complejo": "Complejos",
+    "tiron": "Tirones",
+    "rodilla": "Sentadillas",
+    "empuje": "Empujes / jerk",
+    "bisagra": "Cadena posterior",
+    "metabolico": "Accesorio funcional"
+  },
+  "compBiasHigh": "Trabaja en el techo del corredor de cada fase",
+  "compBiasLow": "Porcentajes moderados — calidad y velocidad por serie",
+  "compBiasMid": "Porcentajes medios del corredor de cada fase",
+  "compSinglesEarly": " · singles pesados desde temprano",
+  "compSinglesPeak": " · singles en el pico"
 }

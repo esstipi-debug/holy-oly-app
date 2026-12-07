@@ -56,7 +56,7 @@ const pillLinkStyle = (active: boolean): CSSProperties => ({
   fontSize: 10.5,
   fontWeight: active ? 700 : 500,
   textDecoration: "none",
-  color: active ? "var(--wl-bg)" : "var(--wl-muted)",
+  color: active ? "var(--wl-on-accent, var(--wl-bg))" : "var(--wl-muted)",
   background: active ? "var(--wl-accent)" : "transparent",
   transition: "background 120ms ease, color 120ms ease",
 });
@@ -87,7 +87,7 @@ export function DemoRoleBar({
             {t("demoBar.landing")}
           </a>
         ) : (
-          <span style={demoLabelStyle}>DEMO</span>
+          <span style={demoLabelStyle}>{"DEMO"}</span>
         )}
         <nav aria-label={t("demoBar.aria")} style={pillGroupStyle}>
           <Link

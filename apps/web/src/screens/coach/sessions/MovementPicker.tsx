@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { searchMovements, MOVEMENTS } from "@holy-oly/core";
 import { BottomSheet } from "../../../ui/BottomSheet";
+import { useMovementName } from "../../../i18n/useMovementName";
 
 const item: CSSProperties = {
   display: "block", width: "100%", textAlign: "left", padding: "10px 12px", borderRadius: 10, marginTop: 6,
@@ -14,6 +15,7 @@ export function MovementPicker({ open, onClose, onPick }: {
   open: boolean; onClose: () => void; onPick: (movementId: string) => void;
 }) {
   const { t } = useTranslation("coach");
+  const mvName = useMovementName();
   const [q, setQ] = useState("");
   const results = q.trim() ? searchMovements(q).slice(0, 30) : MOVEMENTS.filter((m) => m.id === m.baseId).slice(0, 30);
   return (
@@ -26,7 +28,7 @@ export function MovementPicker({ open, onClose, onPick }: {
           fontFamily: "var(--wl-display)", fontSize: 15 }} />
       <div style={{ marginTop: 8, maxHeight: 360, overflowY: "auto" }}>
         {results.map((m) => (
-          <button key={m.id} type="button" style={item} onClick={() => { onPick(m.id); onClose(); }}>{m.name}</button>
+          <button key={m.id} type="button" style={item} onClick={() => { onPick(m.id); onClose(); }}>{mvName(m.id, m.name)}</button>
         ))}
         {results.length === 0 && <div style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--wl-muted)", marginTop: 10 }}>{t("mpNoResults")}</div>}
         {q.trim() && results.length >= 30 && (

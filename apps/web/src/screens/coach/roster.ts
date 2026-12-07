@@ -6,6 +6,7 @@ export interface RosterRow {
   nombre: string;
   iniciales: string;
   metodo: string;
+  macroId?: string;
   compite: boolean;
   acwr: number | undefined;
   rec: number | undefined;
@@ -37,6 +38,7 @@ export async function getRosterRows(repo: Repository): Promise<RosterRow[]> {
       nombre: a.nombre,
       iniciales: a.iniciales,
       metodo: ROSTER_META[a.id]?.metodo ?? "",
+      ...(a.macroId ? { macroId: a.macroId } : {}),
       compite: !!a.compite,
       acwr: acwrV,
       rec,

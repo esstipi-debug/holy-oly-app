@@ -9,7 +9,7 @@ test.describe("E6 security E2E", () => {
     await page.goto("/");
     await page.locator('input[type="email"]').fill(COACH_EMAIL);
     await page.locator('input[type="password"]').fill(COACH_PASSWORD);
-    await page.getByRole("button", { name: "Ingresar" }).click();
+    await page.getByRole("button", { name: /^(Sign in|Ingresar)$/i }).click();
     // Post-login el coach ve su roster: Mara V. está sembrada.
     await expect(page.getByText("Mara V.")).toBeVisible({ timeout: 15_000 });
   });
@@ -21,6 +21,7 @@ test.describe("E6 security E2E", () => {
         password: "coachB-pass-1",
         role: "coach",
         name: "Coach B",
+        acceptTerms: true,
       },
     });
     expect(signup.status()).toBe(201); // coach B autenticado, SIN vínculo a Mara

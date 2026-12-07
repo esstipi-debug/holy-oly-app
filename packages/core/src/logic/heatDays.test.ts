@@ -103,4 +103,19 @@ describe("buildMeHeatDays", () => {
     expect(h.macroToIdx).toBe(-1);
     expect(h.weeks.flatMap((w) => w.days).every((d) => d.hrv === null)).toBe(true);
   });
+
+  test("DayLog solo-peso (wellness null) deja wellness en null sin ensuciar wellnessMean", () => {
+    const h = buildMeHeatDays({
+      today: TODAY,
+      weeksBack: 2,
+      daylogs: [
+        { date: TODAY, wellness: null, bw: 72.5 },
+        { date: "2026-06-09", wellness: 80, bw: null },
+      ],
+    });
+    const cell = h.weeks.flatMap((w) => w.days).find((d) => d.iso === TODAY)!;
+    expect(cell.wellness).toBeNull();
+    expect(cell.bw).toBe(72.5);
+    expect(h.wellnessMean).toBe(80);
+  });
 });

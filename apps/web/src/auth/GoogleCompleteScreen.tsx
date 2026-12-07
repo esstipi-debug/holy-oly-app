@@ -113,7 +113,7 @@ export function GoogleCompleteScreen() {
         {error && <div role="alert" style={{ marginTop: 12, color: "var(--wl-danger)", fontFamily: "var(--mono)", fontSize: 11 }}>{error}</div>}
 
         <button type="submit" disabled={busy || !accepted} style={{ width: "100%", marginTop: 18, padding: 12, borderRadius: 12, border: 0, cursor: busy || !accepted ? "default" : "pointer",
-          background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 15, opacity: busy || !accepted ? 0.6 : 1 }}>
+          background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 15, opacity: busy || !accepted ? 0.6 : 1 }}>
           {busy ? "..." : t("google.complete")}
         </button>
 

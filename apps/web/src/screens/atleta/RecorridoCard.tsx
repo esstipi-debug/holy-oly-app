@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { MePlanView, MeRecorrido } from "@holy-oly/core";
 import { meClient, type MeClient } from "../../data/meClient";
 import { RetryButton } from "../../ui/RetryButton";
-
-const CL = (n: number): string => n.toLocaleString("es-CL");
+import { useLocale } from "../../i18n/useLocale";
 
 type Load = "loading" | "ready" | "error";
 
@@ -20,6 +20,10 @@ const FUTURE_OPACITY = 0.35; // semanas futuras: más atenuadas que las pasadas-
  * Recorrido vacío → no renderiza nada (sin culpa). Error → alert + Reintentar (patrón D5).
  */
 export function RecorridoCard({ client = meClient }: { client?: MeClient } = {}) {
+  const { t } = useTranslation("atleta");
+  const { lang } = useLocale();
+  const numberLocale = lang === "en" ? "en-US" : lang === "pt-BR" ? "pt-BR" : "es-AR";
+  const fmtKg = (n: number): string => n.toLocaleString(numberLocale);
   const [recorrido, setRecorrido] = useState<MeRecorrido | null>(null);
   const [plan, setPlan] = useState<MePlanView | null>(null);
   const [load, setLoad] = useState<Load>("loading");
@@ -44,9 +48,9 @@ export function RecorridoCard({ client = meClient }: { client?: MeClient } = {})
   if (load === "error") {
     return (
       <div className="ho-card">
-        <div className="ho-card__head"><span className="ho-card__t">Tu recorrido</span></div>
+        <div className="ho-card__head"><span className="ho-card__t">{t("recTitle")}</span></div>
         <div role="alert" style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--wl-muted)", marginTop: 8 }}>
-          No se pudo cargar tu recorrido.{" "}
+          {t("recLoadError")}{" "}
           <RetryButton onClick={() => setStamp((s) => s + 1)} />
         </div>
       </div>
@@ -66,19 +70,18 @@ export function RecorridoCard({ client = meClient }: { client?: MeClient } = {})
 
   return (
     <div className="ho-card">
-      <div className="ho-card__head"><span className="ho-card__t">Tu recorrido</span><span className="ho-card__end" style={{ color: "var(--wl-muted)" }}>kg</span></div>
+      <div className="ho-card__head"><span className="ho-card__t">{t("recTitle")}</span><span className="ho-card__end" style={{ color: "var(--wl-muted)" }}>{"kg"}</span></div>
       <div style={{ fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 40, lineHeight: 1, color: "var(--wl-text)", fontVariantNumeric: "tabular-nums", marginTop: 6 }}>
-        {CL(total)}<span style={{ fontSize: 16, color: "var(--wl-muted)", marginLeft: 6 }}>kg</span>
+        {fmtKg(total)}<span style={{ fontSize: 16, color: "var(--wl-muted)", marginLeft: 6 }}>{"kg"}</span>
       </div>
       <div style={{ fontFamily: "var(--mono)", fontSize: 10, color: "var(--wl-muted)", marginTop: 8 }}>
-        {calentamiento > 0
-          ? <>trabajo {CL(trabajo)} kg · calentamiento ~{CL(calentamiento)} kg</>
-          : <>trabajo {CL(trabajo)} kg</>}
+        {t("recWorkKg", { work: fmtKg(trabajo) })}
+        {calentamiento > 0 ? t("recWarmupKg", { warmup: fmtKg(calentamiento) }) : null}
       </div>
       <div style={{ fontFamily: "var(--mono)", fontSize: 10, color: "var(--wl-muted)", marginTop: 3 }}>
-        {conRegistro} {conRegistro === 1 ? "semana" : "semanas"} con registro
+        {t("recWeeksLogged", { count: conRegistro })}
       </div>
-      <div aria-label="Kg movidos por semana" style={{ display: "flex", alignItems: "flex-end", gap: 3, height: BAR_AREA_H + TICK_ZONE_H, marginTop: 12 }}>
+      <div aria-label={t("recChartAria")} style={{ display: "flex", alignItems: "flex-end", gap: 3, height: BAR_AREA_H + TICK_ZONE_H, marginTop: 12 }}>
         {semanas.map((s) => {
           const kg = s.trabajoKg + s.calentamientoKg;
           const alto = kg > 0 ? Math.max(6, Math.round((kg / maxSemana) * BAR_AREA_H)) : 3;
@@ -88,7 +91,7 @@ export function RecorridoCard({ client = meClient }: { client?: MeClient } = {})
             <button
               key={s.week}
               type="button"
-              aria-label={`Semana ${s.week}: ${CL(kg)} kg`}
+              aria-label={t("recWeekBarAria", { week: s.week, kg: fmtKg(kg) })}
               aria-pressed={sel === s.week}
               aria-current={esHoy ? "step" : undefined}
               onClick={() => setSel((prev) => (prev === s.week ? null : s.week))}
@@ -109,11 +112,11 @@ export function RecorridoCard({ client = meClient }: { client?: MeClient } = {})
       </div>
       {detalle && (
         <div role="status" style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--wl-text)", marginTop: 6, fontVariantNumeric: "tabular-nums" }}>
-          Semana {detalle.week} · {CL(detalle.trabajoKg + detalle.calentamientoKg)} kg · {detalle.sesionesHechas}/{detalle.sesionesTotales} sesiones
+          {t("recWeekDetail", { week: detalle.week, kg: fmtKg(detalle.trabajoKg + detalle.calentamientoKg), done: detalle.sesionesHechas, total: detalle.sesionesTotales })}
         </div>
       )}
-      <div style={{ fontFamily: "var(--mono)", fontSize: 9.5, color: "var(--wl-muted)", marginTop: 6 }}>kg movidos por semana del plan · trabajo + calentamiento</div>
-      <div style={{ fontFamily: "var(--mono)", fontSize: 9.5, color: "var(--wl-muted)", marginTop: 3 }}>Tocá una semana para ver su detalle — tu volumen real a lo largo del macro.</div>
+      <div style={{ fontFamily: "var(--mono)", fontSize: 9.5, color: "var(--wl-muted)", marginTop: 6 }}>{t("recLegend")}</div>
+      <div style={{ fontFamily: "var(--mono)", fontSize: 9.5, color: "var(--wl-muted)", marginTop: 3 }}>{t("recTapHint")}</div>
     </div>
   );
 }

@@ -37,7 +37,7 @@ export function AppError() {
           onClick={() => window.location.reload()}
           style={{
             padding: "12px 22px", borderRadius: 12, border: 0, cursor: "pointer",
-            background: "var(--wl-accent)", color: "var(--wl-bg)",
+            background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))",
             fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 14,
           }}
         >

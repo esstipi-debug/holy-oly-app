@@ -29,6 +29,14 @@ export class JsonStore {
     }
   }
 
+  getRaw(key: string): string | null {
+    try {
+      return this.backend.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
   set<T>(key: string, value: T): void {
     try {
       this.backend.setItem(key, JSON.stringify(value));

@@ -62,7 +62,7 @@ export function CompetitionsList() {
           <h1 style={{ margin: "4px 0 0", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 24, letterSpacing: -.4 }}>{t("listTitle")}</h1>
         </div>
         <button type="button" onClick={() => setShowNew(true)}
-          style={{ marginTop: 4, padding: "8px 13px", borderRadius: 10, border: 0, background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 13, cursor: "pointer", whiteSpace: "nowrap" }}>
+          style={{ marginTop: 4, padding: "8px 13px", borderRadius: 10, border: 0, background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 13, cursor: "pointer", whiteSpace: "nowrap" }}>
           {t("newShort")}
         </button>
       </div>
@@ -81,7 +81,7 @@ export function CompetitionsList() {
             {t("listEmptySub1")}<br />{t("listEmptySub2")}
           </div>
           <button type="button" onClick={() => setShowNew(true)}
-            style={{ marginTop: 16, padding: "11px 18px", borderRadius: 12, border: 0, background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 14, cursor: "pointer" }}>
+            style={{ marginTop: 16, padding: "11px 18px", borderRadius: 12, border: 0, background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 14, cursor: "pointer" }}>
             {t("newCompetition")}
           </button>
         </div>

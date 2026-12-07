@@ -76,16 +76,16 @@
     "sueno": { "label": "Sueño", "q": "¿Cómo dormiste?", "lo": "Mal", "hi": "Like a baby" }
   },
   "school": {
-    "Búlgaro": { "name": "Búlgaro", "character": "Sólo los lifts de competencia y sentadillas, a singles pesados, todos los días. Cero variedad: la adaptación ES la especificidad." },
-    "Ruso": { "name": "Ruso", "character": "Ondulación de volumen sobre una base general ancha: tirones 90–110%, mucha sentadilla, complejos en la base y peaking clásico." },
-    "Chino": { "name": "Chino", "character": "Híbrido técnica-fuerza squat-dominante: potencias y segmentos, snatch balance y sots, y TODA sesión cierra con bloque de culturismo funcional." },
-    "Cubano": { "name": "Cubano", "character": "Velocidad-fuerza por complejos y variantes de potencia/colgado, a porcentajes moderados y calidad máxima por serie." },
-    "Colombiano": { "name": "Colombiano", "character": "Prioridad absoluta al envión con volumen extremo de piernas (frontal dominante); en realización las piernas van a cero y queda el gesto." },
-    "Coreano": { "name": "Coreano", "character": "Estructura rígida con tirones pesados omnipresentes (también desde bloques) y trabajo de posiciones: la fuerza se construye en el tirón." },
-    "Polaco": { "name": "Polaco", "character": "Calidad sobre cantidad en ciclos cortos: singles y dobles a % alto desde temprano, con tirones desde bloques como segundo pilar." },
-    "Ucraniano": { "name": "Ucraniano", "character": "Densidad: pocas piezas por sesión, dobles y triples al estilo EMOM, cero accesorios lentos — el descanso es la variable que se entrena." },
-    "Híbrido": { "name": "Híbrido", "character": "Bloques acumulación→transmutación→realización con compuestos grandes y complejos por eficiencia de tiempo — máximo estímulo por sesión corta." },
-    "USA": { "name": "USA", "character": "Lineal americana 50:50 fuerza general : especificidad olímpica — powers dominantes en la base, complejos en el desarrollo, accesorios de espalda siempre." }
+    "Búlgaro": { "name": "Búlgaro", "character": "Sólo los lifts de competencia y sentadillas, a singles pesados, todos los días. Cero variedad: la adaptación ES la especificidad.", "sources": "Sistema de Ivan Abadjiev — daily max de la selección búlgara (1970–1989)" },
+    "Ruso": { "name": "Ruso", "character": "Ondulación de volumen sobre una base general ancha: tirones 90–110%, mucha sentadilla, complejos en la base y peaking clásico.", "sources": "A.S. Medvedev — A System of Multi-Year Training in Weightlifting (1986) · R.A. Roman — The Training of the Weightlifter" },
+    "Chino": { "name": "Chino", "character": "Híbrido técnica-fuerza squat-dominante: potencias y segmentos, snatch balance y sots, y TODA sesión cierra con bloque de culturismo funcional.", "sources": "Sistema chino moderno — hibridación técnica×fuerza (Cao Wenyuan; análisis Ma-strength) · Kim Goss — The Chinese Weightlifting System (análisis occidental del bloque accesorio)" },
+    "Cubano": { "name": "Cubano", "character": "Velocidad-fuerza por complejos y variantes de potencia/colgado, a porcentajes moderados y calidad máxima por serie.", "sources": "Escuela cubana de halterofilia — manuales de la Federación Cubana (complejos de velocidad, tradición LATAM)" },
+    "Colombiano": { "name": "Colombiano", "character": "Prioridad absoluta al envión con volumen extremo de piernas (frontal dominante); en realización las piernas van a cero y queda el gesto.", "sources": "Método Urrutia — escuela colombiana (prioridad C&J + volumen extremo de piernas; fuente del catálogo)" },
+    "Coreano": { "name": "Coreano", "character": "Estructura rígida con tirones pesados omnipresentes (también desde bloques) y trabajo de posiciones: la fuerza se construye en el tirón.", "sources": "Escuela coreana — fuerza posicional (tirones supra-máximos, pausas y posiciones de transición)" },
+    "Polaco": { "name": "Polaco", "character": "Calidad sobre cantidad en ciclos cortos: singles y dobles a % alto desde temprano, con tirones desde bloques como segundo pilar.", "sources": "Escuela polaca — ciclos cortos de choque (singles a % alto, pulls desde bloques)" },
+    "Ucraniano": { "name": "Ucraniano", "character": "Densidad: pocas piezas por sesión, dobles y triples al estilo EMOM, cero accesorios lentos — el descanso es la variable que se entrena.", "sources": "Adaptación de casa sobre densidad ucraniana (catálogo 2026: EMOM-heavy, alta densidad)" },
+    "Híbrido": { "name": "Híbrido", "character": "Bloques acumulación→transmutación→realización con compuestos grandes y complejos por eficiencia de tiempo — máximo estímulo por sesión corta.", "sources": "V. Issurin — Block Periodization (acumulación/transmutación/realización) · Diseño de casa A/T/R (catálogo 2026)" },
+    "USA": { "name": "USA", "character": "Lineal americana 50:50 fuerza general : especificidad olímpica — powers dominantes en la base, complejos en el desarrollo, accesorios de espalda siempre.", "sources": "USAW linear periodization / LSUS (Kyle Pierce) — balance 50:50 fuerza general : olímpico · USA_SCHOOL_COMPLETE.md (fuente metodológica del catálogo)" }
   },
   "enginePhase": {
     "accumulation": { "label": "Acumulación", "rationale": "Semana de volumen alto: acá se acumula el estímulo que después se convierte en fuerza." },

@@ -38,8 +38,8 @@ export const PHASE_FILL: Record<CyclePhase, string> = {
   lutea: "color-mix(in srgb, var(--wl-text) 27%, transparent)",
 };
 
-export function phaseLabel(p: CyclePhase): string {
-  return PHASE_LABEL[p];
+export function phaseLabel(p: CyclePhase, t?: (key: string) => string): string {
+  return t ? t(`cyclePhase.${p}`) : PHASE_LABEL[p];
 }
 
 /** Fase de un día dado, con el mismo criterio del core (período primeros N · lútea últimos M). */

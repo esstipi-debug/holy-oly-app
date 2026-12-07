@@ -125,7 +125,7 @@ export function InvitacionesScreen() {
             <div key={v.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderTop: "1px solid color-mix(in srgb,var(--wl-text) 6%,transparent)" }}>
               <b style={{ fontFamily: "var(--wl-display)", fontSize: 13, flex: 1 }}>{v.athlete.nombre}</b>
               <button type="button" onClick={() => void confirm(v.id)}
-                style={{ minHeight: 44, padding: "5px 12px", borderRadius: 8, border: 0, background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>{t("common:confirm")}</button>
+                style={{ minHeight: 44, padding: "5px 12px", borderRadius: 8, border: 0, background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>{t("common:confirm")}</button>
               <button type="button" onClick={() => void deny(v.id)}
                 style={{ minHeight: 44, padding: "5px 12px", borderRadius: 8, border: "1px solid color-mix(in srgb,var(--wl-text) 16%,transparent)", background: "transparent", color: "var(--wl-muted)", fontFamily: "var(--mono)", fontSize: 11, cursor: "pointer" }}>{t("invDeny")}</button>
             </div>

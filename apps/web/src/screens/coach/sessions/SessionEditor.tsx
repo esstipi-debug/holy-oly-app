@@ -4,6 +4,7 @@ import { getMovement, resolveTargetKg, PrescribedExercisesSchema, type Prescribe
 import { BottomSheet } from "../../../ui/BottomSheet";
 import { MovementPicker } from "./MovementPicker";
 import { ComplexAnalysis } from "./ComplexAnalysis";
+import { useMovementName } from "../../../i18n/useMovementName";
 
 interface Draft { movementId: string; movementName: string; sets: number; reps: number; pct?: number; kgOverride?: number; }
 
@@ -39,6 +40,7 @@ export function SessionEditor({ open, week, sessionIdx, exercises, rms, onClose,
   onClose: () => void; onSave: (exercises: PrescribedExercise[]) => Promise<void> | void;
 }) {
   const { t } = useTranslation(["coach", "common"]);
+  const mvName = useMovementName();
   const [rows, setRows] = useState<Draft[]>(() =>
     exercises.map((e) => ({ movementId: e.movementId, movementName: e.movementName, sets: e.sets, reps: e.reps, pct: e.pct, kgOverride: e.kgOverride })));
   // Selector unificado: "add" agrega una fila; un número cambia el movimiento de esa fila (cualquiera
@@ -75,26 +77,27 @@ export function SessionEditor({ open, week, sessionIdx, exercises, rms, onClose,
           const ex = { movementId: r.movementId, sets: r.sets, reps: r.reps, pct: r.pct, kgOverride: r.kgOverride };
           const effKg = rms ? resolveTargetKg(ex, rms) : undefined;
           const derivedKg = rms ? resolveTargetKg({ ...ex, kgOverride: undefined }, rms) : undefined;
+          const labelName = mvName(r.movementId, r.movementName);
           return (
             <div key={i} style={{ background: "var(--wl-surface)", borderRadius: 10, padding: "8px 10px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{ flex: 1, fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 14, color: "var(--wl-text)" }}>{r.movementName}</span>
-                <button type="button" style={mini} aria-label={t("sesEditorChange", { name: r.movementName })} onClick={() => setPickerFor(i)}>⇄</button>
-                <button type="button" style={mini} aria-label={t("sesEditorMoveUp", { name: r.movementName })} onClick={() => move(i, -1)}>↑</button>
-                <button type="button" style={mini} aria-label={t("sesEditorMoveDown", { name: r.movementName })} onClick={() => move(i, 1)}>↓</button>
-                <button type="button" style={{ ...mini, color: "var(--wl-danger)" }} aria-label={t("sesEditorRemove", { name: r.movementName })} onClick={() => remove(i)}>✕</button>
+                <span style={{ flex: 1, fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 14, color: "var(--wl-text)" }}>{labelName}</span>
+                <button type="button" style={mini} aria-label={t("sesEditorChange", { name: labelName })} onClick={() => setPickerFor(i)}>⇄</button>
+                <button type="button" style={mini} aria-label={t("sesEditorMoveUp", { name: labelName })} onClick={() => move(i, -1)}>↑</button>
+                <button type="button" style={mini} aria-label={t("sesEditorMoveDown", { name: labelName })} onClick={() => move(i, 1)}>↓</button>
+                <button type="button" style={{ ...mini, color: "var(--wl-danger)" }} aria-label={t("sesEditorRemove", { name: labelName })} onClick={() => remove(i)}>✕</button>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 6, flexWrap: "wrap", fontFamily: "var(--mono)", fontSize: 11, color: "var(--wl-muted)" }}>
-                <input style={num} type="number" min={1} aria-label={t("sesEditorSets", { name: r.movementName })} value={r.sets} onChange={(e) => patch(i, { sets: Number(e.target.value) })} />×
-                <input style={num} type="number" min={1} aria-label={t("sesEditorReps", { name: r.movementName })} value={r.reps} onChange={(e) => patch(i, { reps: Number(e.target.value) })} />
-                {r.pct != null && <>@<input style={num} type="number" aria-label={t("sesEditorPct", { name: r.movementName })} value={r.pct} onChange={(e) => patch(i, { pct: Number(e.target.value) })} />%</>}
+                <input style={num} type="number" min={1} aria-label={t("sesEditorSets", { name: labelName })} value={r.sets} onChange={(e) => patch(i, { sets: Number(e.target.value) })} />×
+                <input style={num} type="number" min={1} aria-label={t("sesEditorReps", { name: labelName })} value={r.reps} onChange={(e) => patch(i, { reps: Number(e.target.value) })} />
+                {r.pct != null && <>@<input style={num} type="number" aria-label={t("sesEditorPct", { name: labelName })} value={r.pct} onChange={(e) => patch(i, { pct: Number(e.target.value) })} />%</>}
                 {/* Peso derivado del % (lo que el atleta carga). "(fijo)" cuando hay override manual. */}
                 {r.pct != null && rms && (
-                  <span aria-label={t("sesEditorWeight", { name: r.movementName })} style={{ fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 13, whiteSpace: "nowrap", color: r.kgOverride != null ? "var(--wl-accent)" : "var(--wl-text)" }}>
+                  <span aria-label={t("sesEditorWeight", { name: labelName })} style={{ fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 13, whiteSpace: "nowrap", color: r.kgOverride != null ? "var(--wl-accent)" : "var(--wl-text)" }}>
                     = {effKg != null ? `${effKg} kg` : "—"}{r.kgOverride != null ? ` ${t("sesEditorFixed")}` : ""}
                   </span>
                 )}
-                <input style={{ ...num, width: 64 }} type="number" placeholder={derivedKg != null ? `${derivedKg}` : "kg"} aria-label={t("sesEditorKg", { name: r.movementName })} value={r.kgOverride ?? ""} onChange={(e) => patch(i, { kgOverride: e.target.value ? Number(e.target.value) : undefined })} />
+                <input style={{ ...num, width: 64 }} type="number" placeholder={derivedKg != null ? `${derivedKg}` : "kg"} aria-label={t("sesEditorKg", { name: labelName })} value={r.kgOverride ?? ""} onChange={(e) => patch(i, { kgOverride: e.target.value ? Number(e.target.value) : undefined })} />
               </div>
               <ComplexAnalysis movementId={r.movementId} rms={rms} />
             </div>
@@ -105,7 +108,7 @@ export function SessionEditor({ open, week, sessionIdx, exercises, rms, onClose,
         style={{ width: "100%", marginTop: 10, padding: 10, borderRadius: 10, border: "1px dashed color-mix(in srgb,var(--wl-text) 24%,transparent)", background: "transparent", color: "var(--wl-muted)", fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>{t("sesEditorAdd")}</button>
       {error && <div role="alert" style={{ marginTop: 8, color: "var(--wl-danger)", fontFamily: "var(--mono)", fontSize: 11 }}>{error}</div>}
       <button type="button" disabled={busy} onClick={() => void save()}
-        style={{ width: "100%", marginTop: 12, padding: 13, borderRadius: 12, border: 0, cursor: busy ? "default" : "pointer", opacity: busy ? 0.6 : 1, background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 15 }}>
+        style={{ width: "100%", marginTop: 12, padding: 13, borderRadius: 12, border: 0, cursor: busy ? "default" : "pointer", opacity: busy ? 0.6 : 1, background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 15 }}>
         {busy ? t("common:saving") : t("sesEditorSave")}
       </button>
       {/* Un solo selector para AGREGAR y para CAMBIAR (cualquier movimiento de la librería). */}

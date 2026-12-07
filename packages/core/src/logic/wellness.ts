@@ -18,8 +18,8 @@ export function goodness(val: number, highBad: boolean): number {
 }
 
 /** Composite wellness 0-100: each answered item normalized to "good" (1-5 → 0-1), averaged ×100.
- *  All-good → 100, all-bad → 0. Missing/non-finite items are skipped; no items → 0. */
-export function wellnessScore(answers: Partial<WellnessAnswers>): number {
+ *  All-good → 100, all-bad → 0. Missing/non-finite items are skipped; no items → null (honest no-data). */
+export function wellnessScore(answers: Partial<WellnessAnswers>): number | null {
   const goods: number[] = [];
   for (const item of WELLNESS_ITEMS) {
     const v = answers[item.field];
@@ -27,6 +27,6 @@ export function wellnessScore(answers: Partial<WellnessAnswers>): number {
     const bounded = Math.max(1, Math.min(5, v));
     goods.push((goodness(bounded, item.highBad) - 1) / 4); // 0..1
   }
-  if (goods.length === 0) return 0;
+  if (goods.length === 0) return null;
   return Math.round((goods.reduce((a, b) => a + b, 0) / goods.length) * 100);
 }

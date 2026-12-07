@@ -32,7 +32,7 @@ export function CycleTimeline({ view }: { view: CycleView }) {
         <div style={{ display: "flex", marginTop: 4 }}>
           {segments.map((s) => (
             <div key={`l-${s.phase}`} style={{ width: `${pct(s.endDay) - pct(s.startDay)}%`, textAlign: "center", fontFamily: "var(--mono)", fontSize: 8, color: "var(--wl-muted)", whiteSpace: "nowrap", overflow: "hidden" }}>
-              {phaseLabel(s.phase)}
+              {phaseLabel(s.phase, t)}
             </div>
           ))}
         </div>
@@ -41,7 +41,7 @@ export function CycleTimeline({ view }: { view: CycleView }) {
         <Trans
           t={t}
           i18nKey="ctlSummary"
-          values={{ day: dayInCycle + 1, total: lengthDays, phase: phaseLabel(phaseToday) }}
+          values={{ day: dayInCycle + 1, total: lengthDays, phase: phaseLabel(phaseToday, t) }}
           components={{ strong: <span style={strong} /> }}
         />
         {nextWindow && (

@@ -38,10 +38,10 @@ export function LeadCaptureButton({
   };
 
   const triggerStyle: CSSProperties = variant === "primary"
-    ? { minHeight: 44, width: "100%", marginTop: 12, borderRadius: 9, border: 0, background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }
+    ? { minHeight: 44, width: "100%", marginTop: 12, borderRadius: 9, border: 0, background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }
     : { minHeight: 28, padding: "4px 10px", borderRadius: 8, border: "1px solid color-mix(in srgb,var(--wl-accent) 45%,transparent)", background: "color-mix(in srgb,var(--wl-accent) 10%,transparent)", color: "var(--wl-text)", fontFamily: "var(--mono)", fontSize: 10, cursor: "pointer" };
 
-  const primaryBtn: CSSProperties = { minHeight: 44, width: "100%", marginTop: 14, borderRadius: 9, border: 0, color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 13.5 };
+  const primaryBtn: CSSProperties = { minHeight: 44, width: "100%", marginTop: 14, borderRadius: 9, border: 0, color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 700, fontSize: 13.5 };
 
   return (
     <>

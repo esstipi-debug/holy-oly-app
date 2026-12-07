@@ -86,3 +86,21 @@ test("sin startDate → sin overlay (sin fechas no hay verdad)", async () => {
   await waitFor(() => expect(screen.getAllByRole("button").length).toBeGreaterThan(20));
   expect(screen.queryByRole("button", { name: /período \(proy\.\)/i })).toBeNull();
 });
+
+test("descanso intermedio y doble sesión agrupan sesiones por day en PlanMapSection", async () => {
+  const me = {
+    ...client(CYCLE_OK),
+    getMeSessions: async () => [
+      { week: 1, sessionIdx: 0, day: 1, exercises: [{ movementId: "arranque", movementName: "Arranque", sets: 3, reps: 2, pct: 75, targetKg: 60 }] },
+      { week: 1, sessionIdx: 1, day: 3, exercises: [{ movementId: "envion", movementName: "Envión", sets: 3, reps: 2, pct: 80, targetKg: 88 }] },
+      { week: 1, sessionIdx: 2, day: 3, exercises: [{ movementId: "tiron", movementName: "Tirón", sets: 3, reps: 3, pct: 90, targetKg: 99 }] },
+    ],
+  };
+  render(<PlanMapSection plan={{ ...PLAN, startDate: "2026-03-02" }} client={me} sexo="F" />);
+  const wed = await screen.findByRole("button", { name: /^Semana 1 Mié$/ });
+  fireEvent.click(wed);
+  expect(await screen.findByText("Envión")).toBeInTheDocument();
+  expect(screen.getByText("88 kg")).toBeInTheDocument();
+  expect(screen.getByText("Tirón")).toBeInTheDocument();
+  expect(screen.getByText("99 kg")).toBeInTheDocument();
+});

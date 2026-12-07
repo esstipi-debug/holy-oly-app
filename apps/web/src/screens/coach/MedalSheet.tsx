@@ -92,13 +92,13 @@ export function MedalSheet({
       </div>
 
       <div style={{ marginTop: 14, fontFamily: "var(--wl-display)", fontSize: 14, color: "var(--wl-muted)" }}>
-        {t("medalTotal")} <b style={{ color: "var(--wl-text)", fontSize: 18 }}>{total}</b> kg
+        {t("medalTotal")} <b style={{ color: "var(--wl-text)", fontSize: 18 }}>{total}</b>{" kg"}
       </div>
       {error && <div role="alert" style={{ marginTop: 10, color: "var(--wl-danger)", fontFamily: "var(--mono)", fontSize: 11 }}>{error}</div>}
 
       <button type="button" onClick={() => void save()} disabled={busy}
         style={{ width: "100%", marginTop: 14, padding: 12, borderRadius: 12, border: 0, cursor: busy ? "default" : "pointer",
-          background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 15, opacity: busy ? 0.6 : 1 }}>
+          background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 15, opacity: busy ? 0.6 : 1 }}>
         {busy ? "..." : t("medalSave")}
       </button>
       <button type="button" onClick={onClose}

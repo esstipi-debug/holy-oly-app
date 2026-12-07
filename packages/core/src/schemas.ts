@@ -57,8 +57,11 @@ export const MedalsSchema = z.array(MedalSchema);
 export const IsoDateSchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "fecha ISO YYYY-MM-DD")
-  // El regex acepta "2026-99-99"; el parser ISO la rechaza (NaN) → fecha de calendario real o nada.
-  .refine((s) => !Number.isNaN(new Date(`${s}T00:00:00Z`).getTime()), "fecha de calendario inválida");
+  // Check exact UTC calendar round-trip so JS rollover dates like 2027-02-31 are rejected cleanly.
+  .refine((s) => {
+    const d = new Date(`${s}T00:00:00Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+  }, "fecha de calendario inválida");
 export const CompetenciaSchema = z.object({
   name: z.string().max(120),
   week: z.number().int().min(1).max(104),
@@ -257,6 +260,8 @@ export const PrescriptionRowSchema = PrescribedExerciseSchema.extend({
   week: z.number().int().min(1).max(104),
   sessionIdx: z.number().int().min(0).max(13),
   order: z.number().int().min(0).max(20),
+  phaseKey: z.string().max(40).optional(),
+  coachEdited: z.boolean().optional(),
 });
 export const PrescriptionRowsSchema = z.array(PrescriptionRowSchema).max(2000);
 

@@ -54,7 +54,7 @@ export function ExerciseHero({
 
         <div className="et-hero__mid">
           <div className="et-hero__weight">
-            <div className="et-hero__kg">{targetKg != null ? targetKg : "—"}<span className="et-hero__kgu">kg</span></div>
+            <div className="et-hero__kg">{targetKg != null ? targetKg : "—"}<span className="et-hero__kgu">{"kg"}</span></div>
             {targetKg != null && <div className="et-hero__discs"><DiscRow kg={targetKg} barKg={barKg} size={44} /></div>}
           </div>
           {pct != null && <IntensityMeter pct={pct} />}

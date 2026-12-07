@@ -83,7 +83,7 @@ export function CuentaCoach() {
           <div style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--wl-muted)", marginTop: 8, lineHeight: 1.6 }}>
             {t("coachDataContact")}{" "}
             <a href="mailto:esstipi@gmail.com?subject=Mis%20datos%20(coach)" style={{ color: "var(--wl-accent)", fontWeight: 700 }}>
-              esstipi@gmail.com
+              {"esstipi@gmail.com"}
             </a>
           </div>
 

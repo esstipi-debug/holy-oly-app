@@ -67,7 +67,7 @@ export function AcoplarSheet({ open, onClose, roster, yaAcoplados, onAcoplar }: 
                 <button type="button" role="checkbox" aria-checked={picked} aria-label={t("acoplarCheckAria", { name: a.nombre })} onClick={() => toggle(a.id)}
                   style={{ width: 24, height: 24, flex: "0 0 auto", borderRadius: 7, cursor: "pointer",
                     border: `1.5px solid ${picked ? "var(--wl-accent)" : "color-mix(in srgb,var(--wl-text) 22%,transparent)"}`,
-                    background: picked ? "var(--wl-accent)" : "transparent", color: "var(--wl-bg)", fontWeight: 900, fontSize: 14, lineHeight: 1 }}>
+                    background: picked ? "var(--wl-accent)" : "transparent", color: "var(--wl-on-accent, var(--wl-bg))", fontWeight: 900, fontSize: 14, lineHeight: 1 }}>
                   {picked ? "✓" : ""}
                 </button>
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -87,7 +87,7 @@ export function AcoplarSheet({ open, onClose, roster, yaAcoplados, onAcoplar }: 
 
       <button type="button" disabled={busy || entries.length === 0} onClick={() => void submit()}
         style={{ width: "100%", marginTop: 14, padding: 12, borderRadius: 12, border: 0, cursor: busy || entries.length === 0 ? "default" : "pointer",
-          background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 14, opacity: busy || entries.length === 0 ? 0.6 : 1 }}>
+          background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 14, opacity: busy || entries.length === 0 ? 0.6 : 1 }}>
         {busy ? "..." : entries.length === 0 ? t("acoplarBtnEmpty") : t("acoplarBtnCount", { count: entries.length })}
       </button>
       <button type="button" onClick={onClose}

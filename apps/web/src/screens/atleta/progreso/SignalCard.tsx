@@ -5,18 +5,19 @@
  */
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import type { CellState } from "@holy-oly/core";
 import { Card } from "../../../ui/Card";
 import { BottomSheet } from "../../../ui/BottomSheet";
 import { ChartExplainSheet, type Explain } from "../../../ui/charts/chartkit";
-import { STATUS } from "../../../ui/status";
 import type { SignalDisplay, SignalDelta, SignalStat } from "./signalData";
 
 const GLYPH: Record<SignalDelta["dir"], string> = { up: "▲", down: "▼", flat: "■" };
+const stateVar = (s: CellState): string => (s === "none" ? "var(--wl-muted)" : `var(--${s})`);
 
 function DeltaChip({ delta }: { delta: SignalDelta }) {
-  const c = STATUS[delta.state];
+  const c = stateVar(delta.state);
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: c, border: `1px solid ${c}55`, background: `${c}1f`, fontFamily: "var(--mono)", fontSize: 11, fontWeight: 700, padding: "4px 9px", borderRadius: 99, whiteSpace: "nowrap" }}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: c, border: `1px solid color-mix(in srgb, ${c} 38%, transparent)`, background: `color-mix(in srgb, ${c} 14%, transparent)`, fontFamily: "var(--mono)", fontSize: 11, fontWeight: 700, padding: "4px 9px", borderRadius: 99, whiteSpace: "nowrap" }}>
       <span aria-hidden style={{ fontSize: 9 }}>{GLYPH[delta.dir]}</span>
       <span>{delta.text}</span>
       <em style={{ fontStyle: "normal", fontWeight: 500, opacity: 0.8 }}>{delta.note}</em>
@@ -25,7 +26,7 @@ function DeltaChip({ delta }: { delta: SignalDelta }) {
 }
 
 function StatTile({ s }: { s: SignalStat }) {
-  const c = s.state ? STATUS[s.state] : "var(--wl-text)";
+  const c = s.state ? stateVar(s.state) : "var(--wl-text)";
   return (
     <div style={{ flex: 1, minWidth: 0 }}>
       <div style={{ fontFamily: "var(--mono)", fontSize: 8.5, textTransform: "uppercase", letterSpacing: ".04em", color: "var(--wl-muted)" }}>{s.label}</div>

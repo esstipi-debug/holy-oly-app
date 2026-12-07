@@ -3,7 +3,6 @@
    `--st-*` del mock → tokens semánticos de producción (--ok/--warn/--alert de theme.css). */
 
 .cel-root {
-  --ok:#1bc98a; --warn:#ffab2e; --alert:#ff3b46;
   --ease-out:cubic-bezier(.2,.7,.3,1);
   --ease-spring:cubic-bezier(.34,1.56,.64,1);
   position:relative; display:flex; flex-direction:column; gap:13px;
@@ -63,7 +62,7 @@
 @media (prefers-reduced-motion: reduce){ .cel-xp__fill{ animation:none; } }
 
 /* ── CTA ── */
-.cel-cta{ width:100%; padding:14px; border-radius:14px; cursor:pointer; border:none; background:var(--wl-accent); color:var(--wl-bg); font-family:var(--wl-display); font-weight:800; font-size:15px; letter-spacing:.02em; }
+.cel-cta{ width:100%; padding:14px; border-radius:14px; cursor:pointer; border:none; background:var(--wl-accent); color:var(--wl-on-accent, var(--wl-bg)); font-family:var(--wl-display); font-weight:800; font-size:15px; letter-spacing:.02em; }
 .wl--neon .cel-cta, .wl--bloomnight .cel-cta{ text-transform:uppercase; box-shadow:0 0 22px color-mix(in srgb,var(--wl-accent) 35%,transparent); }
 .wl--chalk .cel-cta{ border-radius:0; border:3px solid var(--wl-ink); box-shadow:5px 5px 0 var(--wl-ink); }
 
@@ -129,5 +128,5 @@
 .cel-rotator{ display:flex; align-items:center; justify-content:center; gap:4px; padding:4px; border-radius:99px; background:color-mix(in srgb,var(--wl-text) 5%,transparent); border:1px solid color-mix(in srgb,var(--wl-text) 10%,transparent); align-self:center; }
 .cel-rotator__tab{ display:flex; flex-direction:column; align-items:center; gap:1px; border:0; background:transparent; cursor:pointer; padding:8px 16px; border-radius:99px; color:var(--wl-muted); font-family:var(--wl-display); font-weight:700; font-size:13px; letter-spacing:.03em; transition:background .18s,color .18s; }
 .cel-rotator__tab small{ font-family:var(--mono); font-size:8px; font-weight:400; opacity:.7; letter-spacing:0; }
-.cel-rotator__tab.on{ background:var(--wl-accent); color:var(--wl-bg); }
+.cel-rotator__tab.on{ background:var(--wl-accent); color:var(--wl-on-accent, var(--wl-bg)); }
 .wl--chalk .cel-rotator, .wl--chalk .cel-rotator__tab.on{ border-radius:0; }

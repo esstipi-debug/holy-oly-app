@@ -1,15 +1,19 @@
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import type { CellState, CoachRisk } from "@holy-oly/core";
 import type { RosterRow } from "../roster";
 import { STATUS } from "../../../ui/status";
 import { LEGEND_NOISE } from "./legendNoise";
+import { localizeMetodo } from "../rosterMetodo";
 
 export const ITEM_SHORT: Record<string, string> = {
   sueno: "Sueño", estres: "Estrés", fatiga: "Fatiga", dolor: "Dolor", motivacion: "Motiv.",
 };
 
-function riskLabel(r: CoachRisk): string {
-  return r.loadNote === "sobrecarga" ? "Riesgo sobrecarga" : `${ITEM_SHORT[r.item] ?? r.item} ${r.days}d`;
+function riskLabel(r: CoachRisk, t: TFunction): string {
+  if (r.loadNote === "sobrecarga") return t("riskOverloadChip");
+  const item = t(`itemShort.${r.item}`, { defaultValue: ITEM_SHORT[r.item] ?? r.item });
+  return t("riskItemDaysChip", { item, days: r.days });
 }
 
 /** Tendencia de readiness (Δ vs. semana previa, signo+valor): ▲ sube · ▼ baja · → estable.
@@ -33,6 +37,8 @@ function TrendChip({ trend }: { trend: number | undefined }) {
   );
 }
 
+const stateVar = (k: CellState): string => (k === "none" ? "var(--wl-muted)" : `var(--${k})`);
+
 function HeatStrip({ history }: { history: CellState[] }) {
   const last7 = history.slice(-7);
   return (
@@ -40,8 +46,8 @@ function HeatStrip({ history }: { history: CellState[] }) {
       {last7.map((k, i) => (
         <div key={i} style={{
           width: 11, height: 11, borderRadius: 3,
-          background: k === "none" ? "transparent" : STATUS[k],
-          border: k === "none" ? `1px dashed ${STATUS.none}` : "none",
+          background: k === "none" ? "transparent" : stateVar(k),
+          border: k === "none" ? "1px dashed var(--wl-muted)" : "none",
         }} />
       ))}
     </div>
@@ -49,11 +55,12 @@ function HeatStrip({ history }: { history: CellState[] }) {
 }
 
 /** Mini-card de atleta (estilo FUT): initials + readiness + nombre + heat-strip. Tap → drill-down.
- *  El color de la barra/initials sale del estado (STATUS); sin-dato → "—" (nunca un número inventado). */
+ *  El color de la barra/initials sale del estado; sin-dato → "—" (nunca un número inventado). */
 export function AtletaMiniCard({ row, onPick }: { row: RosterRow; onPick: (id: string) => void }) {
-  const { t } = useTranslation(["roster", "common"]);
+  const { t } = useTranslation(["roster", "common", "domain"]);
   const nd = row.cell === "none";
-  const st = STATUS[row.cell];
+  const st = stateVar(row.cell);
+  const metodo = localizeMetodo(t, row.metodo, row.macroId);
   return (
     <button type="button" onClick={() => onPick(row.id)}
       aria-label={t("miniAria", { name: row.nombre, readiness: nd ? t("miniNoData") : row.readiness })}
@@ -73,7 +80,7 @@ export function AtletaMiniCard({ row, onPick }: { row: RosterRow; onPick: (id: s
       </div>
       <div style={{ position: "relative", marginTop: 10 }}>
         <div style={{ fontFamily: "var(--wl-cond, var(--wl-display))", fontWeight: 700, fontSize: 17, letterSpacing: .2, textTransform: "uppercase", lineHeight: 1, color: "var(--wl-text)" }}>{row.nombre}</div>
-        <div style={{ fontFamily: "var(--mono)", fontSize: 8.5, color: "var(--wl-muted)", textTransform: "uppercase", marginTop: 3 }}>{row.metodo}{row.cat ? ` · ${row.cat}` : ""}</div>
+        <div style={{ fontFamily: "var(--mono)", fontSize: 8.5, color: "var(--wl-muted)", textTransform: "uppercase", marginTop: 3 }}>{metodo}{row.cat ? ` · ${row.cat}` : ""}</div>
       </div>
       {/* Alerta: sin RM no se puede prescribir. El coach lo ve sin entrar al drill-down. */}
       {row.needsRm && (
@@ -93,12 +100,12 @@ export function AtletaMiniCard({ row, onPick }: { row: RosterRow; onPick: (id: s
         <div style={{ position: "relative", marginTop: 8 }}>
           <span style={{
             display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 8px", borderRadius: 99,
-            background: `color-mix(in srgb, ${STATUS[row.risk.severity === "alert" ? "alert" : "warn"]} 16%, transparent)`,
-            border: `1px solid color-mix(in srgb, ${STATUS[row.risk.severity === "alert" ? "alert" : "warn"]} 50%, transparent)`,
-            color: STATUS[row.risk.severity === "alert" ? "alert" : "warn"],
+            background: `color-mix(in srgb, ${stateVar(row.risk.severity === "alert" ? "alert" : "warn")} 16%, transparent)`,
+            border: `1px solid color-mix(in srgb, ${stateVar(row.risk.severity === "alert" ? "alert" : "warn")} 50%, transparent)`,
+            color: stateVar(row.risk.severity === "alert" ? "alert" : "warn"),
             fontFamily: "var(--mono)", fontSize: 9, fontWeight: 700, letterSpacing: ".04em", textTransform: "uppercase",
           }}>
-            <span aria-hidden="true">⚠</span> {riskLabel(row.risk)}
+            <span aria-hidden="true">⚠</span> {riskLabel(row.risk, t)}
           </span>
         </div>
       )}

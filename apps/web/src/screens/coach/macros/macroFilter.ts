@@ -21,13 +21,17 @@ function matchesDays(m: Macrocycle, days: string): boolean {
 }
 
 /** Pure catalog filter: family AND days AND free text (name/family, accent-insensitive). */
-export function macroFilter(list: Macrocycle[], { family, days, query }: MacroFilters): Macrocycle[] {
+export function macroFilter(
+  list: Macrocycle[],
+  { family, days, query }: MacroFilters,
+  extraText?: (m: Macrocycle) => string,
+): Macrocycle[] {
   const q = norm(query.trim());
   return list.filter(
     (m) =>
       (family === "Todos" || m.family === family) &&
       matchesDays(m, days) &&
-      (q === "" || norm(m.name).includes(q) || norm(m.family).includes(q)),
+      (q === "" || norm(m.name).includes(q) || norm(m.family).includes(q) || (extraText ? norm(extraText(m)).includes(q) : false)),
   );
 }
 
@@ -37,17 +41,22 @@ export function deriveRecovery(m: Macrocycle): number {
 }
 
 /** One-word focus label, derived from the load profile (ports the mockup's `focusW`). */
-export function focusTag(m: Macrocycle): string {
-  if (m.volume >= 5) return "volumen";
-  if (m.peaks && m.intensity >= 5) return "peaking";
-  if (m.intensity >= 5) return "intensidad";
-  if (m.intensity >= 4) return "fuerza";
-  return "técnico";
+export function focusTag(m: Macrocycle, t?: (key: string) => string): string {
+  const key = m.volume >= 5
+    ? "volumen"
+    : m.peaks && m.intensity >= 5
+      ? "peaking"
+      : m.intensity >= 5
+        ? "intensidad"
+        : m.intensity >= 4
+          ? "fuerza"
+          : "tecnico";
+  return t ? t(`macros:mcFocus.${key}`) : (key === "tecnico" ? "técnico" : key);
 }
 
 const LEVEL_LABEL: Record<MacrocycleLevel, string> = {
   beginner: "Principiante", intermediate: "Intermedio", advanced: "Avanzado", elite: "Elite",
 };
-export function levelLabel(level: MacrocycleLevel): string {
-  return LEVEL_LABEL[level];
+export function levelLabel(level: MacrocycleLevel, t?: (key: string) => string): string {
+  return t ? t(`macros:mcLevel.${level}`) : LEVEL_LABEL[level];
 }

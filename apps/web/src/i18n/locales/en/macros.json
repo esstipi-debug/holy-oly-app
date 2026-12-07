@@ -55,5 +55,35 @@
   "asAdjustNote": "the school’s plan adjusts to peak on the date.",
   "asRmsLabel": "1RMs (kg)",
   "asAssigning": "Assigning…",
-  "asAssignError": "Couldn’t assign"
+  "asAssignError": "Couldn’t assign",
+  "mcDurationWeeks": "{count, plural, one {# week} other {# weeks}}",
+  "mcFreqDays": "{count}d/wk",
+  "mcPeakBadge": "▲ W{week}",
+  "mcLevel": {
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced",
+    "elite": "Elite"
+  },
+  "mcFocus": {
+    "volumen": "volume",
+    "peaking": "peaking",
+    "intensidad": "intensity",
+    "fuerza": "strength",
+    "tecnico": "technical"
+  },
+  "compSlot": {
+    "olimpico": "Lifts",
+    "complejo": "Complexes",
+    "tiron": "Pulls",
+    "rodilla": "Squats",
+    "empuje": "Presses / jerk",
+    "bisagra": "Posterior chain",
+    "metabolico": "Functional accessory"
+  },
+  "compBiasHigh": "Works at the ceiling of each phase’s band",
+  "compBiasLow": "Moderate percentages — quality and bar speed per set",
+  "compBiasMid": "Mid-range percentages of each phase’s band",
+  "compSinglesEarly": " · heavy singles early on",
+  "compSinglesPeak": " · singles in the peak"
 }

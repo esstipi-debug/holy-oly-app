@@ -39,7 +39,7 @@ export function RmFaltanteBanner({ rows, onPick }: { rows: RosterRow[]; onPick: 
             style={{
               minHeight: 30, display: "inline-flex", alignItems: "center", gap: 5, padding: "5px 10px", borderRadius: 99,
               border: "1px solid color-mix(in srgb, var(--wl-accent) 55%, transparent)",
-              background: "color-mix(in srgb, var(--wl-accent) 14%, transparent)",
+              background: "var(--wl-surface)",
               color: "var(--wl-text)", fontFamily: "var(--wl-cond, var(--wl-display))", fontWeight: 700, fontSize: 12, letterSpacing: .2, cursor: "pointer",
             }}
           >

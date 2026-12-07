@@ -7,6 +7,7 @@ import { SessionEditor } from "./SessionEditor";
 import { ComplexAnalysis } from "./ComplexAnalysis";
 import { RetryButton } from "../../../ui/RetryButton";
 import { Loading } from "../../../ui/Loading";
+import { useMovementName } from "../../../i18n/useMovementName";
 
 const sec: CSSProperties = { fontFamily: "var(--wl-display)", fontSize: 11, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--wl-muted)", margin: "22px 0 10px" };
 const card: CSSProperties = { background: "var(--wl-surface)", borderRadius: "var(--wl-radius)", padding: "10px 12px", marginTop: 8 };
@@ -26,6 +27,7 @@ function load(targetKg: number | undefined): string {
 export function SessionsSection({ athleteId, hoyWeek, totalWeeks }: { athleteId: string; hoyWeek: number; totalWeeks: number }) {
   const repo = useRepository();
   const { t } = useTranslation("coach");
+  const mvName = useMovementName();
   const [week, setWeek] = useState(Math.min(Math.max(hoyWeek, 1), totalWeeks));
   const [sessions, setSessions] = useState<SessionView[] | null>(null);
   // RMs vigentes del plan — base del eslabón débil del complejo (sin plan → sin kg, oculto honesto).
@@ -101,15 +103,15 @@ export function SessionsSection({ athleteId, hoyWeek, totalWeeks }: { athleteId:
               return (
                 <div key={i} style={{ marginTop: 4 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", fontFamily: "var(--mono)", fontSize: 11, color: "var(--wl-muted)" }}>
-                    <span style={{ color: "var(--wl-text)" }}>{e.movementName}</span>
+                    <span style={{ color: "var(--wl-text)" }}>{mvName(e.movementId, e.movementName)}</span>
                     <span>
                       {e.sets}×{e.reps} · {load(e.targetKg)}
                       {e.actual?.desfasado ? (
-                        <span style={{ color: "var(--wl-muted)" }}>{" · ⚠ "}{t("sesDesfasado")}{" "}{e.actual.movementName}{e.actual.kg != null ? ` ${e.actual.kg} kg` : ""}</span>
+                        <span style={{ color: "var(--wl-muted)" }}>{" · ⚠ "}{t("sesDesfasado")}{" "}{mvName(e.actual.movementId, e.actual.movementName)}{e.actual.kg != null ? ` ${e.actual.kg} kg` : ""}</span>
                       ) : e.actual?.substituted ? (
-                        <span style={{ color: "var(--wl-accent)" }}>{" · "}{t("sesReal")}{" "}{e.actual.movementName}{e.actual.kg != null ? ` ${e.actual.kg} kg` : ""}{" "}{t("sesSubstituted")}</span>
+                        <span style={{ color: "var(--wl-accent)" }}>{" · "}{t("sesReal")}{" "}{mvName(e.actual.movementId, e.actual.movementName)}{e.actual.kg != null ? ` ${e.actual.kg} kg` : ""}{" "}{t("sesSubstituted")}</span>
                       ) : e.actual?.done && e.actual.kg != null ? (
-                        <span style={{ color: "var(--wl-accent)" }}>{" · "}{t("sesReal")} {e.actual.kg} kg {marker}</span>
+                        <span style={{ color: "var(--wl-accent)" }}>{" · "}{t("sesReal")}{" "}{e.actual.kg}{" kg "}{marker}</span>
                       ) : e.actual && !e.actual.done ? (
                         <span style={{ color: "var(--wl-muted)" }}>{" · "}{t("sesNotDone")}</span>
                       ) : null}

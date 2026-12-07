@@ -12,7 +12,7 @@ export function Chip({
   const on: React.CSSProperties = selected
     ? {
         background: "var(--wl-accent)",
-        color: "var(--wl-bg)",
+        color: "var(--wl-on-accent, var(--wl-bg))",
         borderColor: "var(--wl-accent)",
         fontWeight: 700,
       }

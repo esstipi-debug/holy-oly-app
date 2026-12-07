@@ -101,4 +101,19 @@ describe("PlanCalendar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
     expect(await screen.findByRole("button", { name: /^Semana 1 Lun$/ })).toBeInTheDocument();
   });
+
+  it("descanso entre semana + doble sesión en el mismo día mapean por day calendario", async () => {
+    const heatWithWed = makeHeat(12);
+    const nonSeqViews = async (): Promise<SessionView[]> => [
+      { week: 1, sessionIdx: 0, day: 1, exercises: [{ movementId: "arranque", movementName: "Arranque", sets: 4, reps: 2, pct: 75, targetKg: 60 }] },
+      { week: 1, sessionIdx: 1, day: 3, exercises: [{ movementId: "envion", movementName: "Envión", sets: 4, reps: 2, pct: 80, targetKg: 82 }] },
+      { week: 1, sessionIdx: 2, day: 3, exercises: [{ movementId: "sentadilla", movementName: "Sentadilla", sets: 3, reps: 3, pct: 85, targetKg: 95 }] },
+    ];
+    render(<PlanCalendar {...base} loadHeat={async () => heatWithWed} loadWeek={nonSeqViews} />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Semana 1 Mié$/ }));
+    expect(await screen.findByText("Envión")).toBeInTheDocument();
+    expect(screen.getByText("82 kg")).toBeInTheDocument();
+    expect(screen.getByText("Sentadilla")).toBeInTheDocument();
+    expect(screen.getByText("95 kg")).toBeInTheDocument();
+  });
 });

@@ -61,9 +61,9 @@ export function Equipo() {
         <h1 style={{ margin: 0, fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 24, letterSpacing: -.4 }}>{t("title")}</h1>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 3 }}>
           <span style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--wl-muted)" }}>{t("countAthletes", { count: rows.length })}</span>
-          <Link to="/coach/competencias" style={{ fontFamily: "var(--mono)", fontSize: 10.5, color: "var(--wl-accent)", textDecoration: "none" }}>{t("linkComps")}</Link>
+          <Link to="/coach/competencias" style={{ fontFamily: "var(--mono)", fontSize: 10.5, color: "var(--wl-accent)", textDecoration: "none", display: "inline-flex", alignItems: "center", minHeight: 24 }}>{t("linkComps")}</Link>
           {API_ENABLED && (
-            <Link to="/coach/invitaciones" style={{ fontFamily: "var(--mono)", fontSize: 10.5, color: "var(--wl-accent)", textDecoration: "none" }}>{t("linkInvites")}</Link>
+            <Link to="/coach/invitaciones" style={{ fontFamily: "var(--mono)", fontSize: 10.5, color: "var(--wl-accent)", textDecoration: "none", display: "inline-flex", alignItems: "center", minHeight: 24 }}>{t("linkInvites")}</Link>
           )}
           {!API_ENABLED && (
             <>
@@ -94,7 +94,7 @@ export function Equipo() {
           <div style={{ fontFamily: "var(--mono)", fontSize: 11.5, color: "var(--wl-muted)", marginTop: 8, lineHeight: 1.5 }}>
             {t("emptyBody")}
           </div>
-          <Link to="/coach/invitaciones" style={{ display: "inline-block", marginTop: 16, padding: "11px 18px", borderRadius: 12, background: "var(--wl-accent)", color: "var(--wl-bg)", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 14, textDecoration: "none" }}>
+          <Link to="/coach/invitaciones" style={{ display: "inline-block", marginTop: 16, padding: "11px 18px", borderRadius: 12, background: "var(--wl-accent)", color: "var(--wl-on-accent, var(--wl-bg))", fontFamily: "var(--wl-display)", fontWeight: 800, fontSize: 14, textDecoration: "none" }}>
             {t("emptyCta")}
           </Link>
         </div>

@@ -118,23 +118,25 @@ export const PlanHeatMap = memo(function PlanHeatMap({ heat, hoy, selected, onSe
     // Semanas = columnas (izq→der), días = filas. El borde de color de fase pasa a un underline
     // bajo el header de cada semana → cinta de fases continua a lo largo del macro.
     return (
-      <div data-orientation="horizontal" style={{ display: "grid", gridTemplateColumns: `22px repeat(${heat.length}, 22px)`, gap: 0, justifyContent: "center", overflowX: "auto" }}>
-        <span />
-        {heat.map((w) => {
-          const comp = comps.get(w.week);
-          const weekIsCompNoDay = comp != null && comp.day == null;
-          return (
-            <span key={`wh${w.week}`} style={{
-              fontFamily: "var(--mono)", fontSize: 8.5, textAlign: "center", lineHeight: "13px", height: 16,
-              color: weekIsCompNoDay ? GOLD : "var(--wl-muted)", whiteSpace: "nowrap",
-              borderBottom: `3px solid ${phaseColor(phaseIndexFor(w.week))}`,
-            }}>{isMilestone(w.week) ? `S${w.week}` : weekIsCompNoDay ? "🚩" : ""}</span>
-          );
-        })}
-        {heads.map((d, vp) => [
-          <span key={`dl${vp}`} style={{ fontFamily: "var(--mono)", fontSize: 9.5, color: "var(--wl-muted)", textAlign: "center", lineHeight: "22px" }}>{d}</span>,
-          ...heat.map((w) => cell(w, dayOrder[vp]!)),
-        ])}
+      <div style={{ overflowX: "auto", maxWidth: "100%", width: "100%" }}>
+        <div data-orientation="horizontal" style={{ display: "grid", gridTemplateColumns: `22px repeat(${heat.length}, 22px)`, gap: 0, width: "max-content", margin: "0 auto" }}>
+          <span />
+          {heat.map((w) => {
+            const comp = comps.get(w.week);
+            const weekIsCompNoDay = comp != null && comp.day == null;
+            return (
+              <span key={`wh${w.week}`} style={{
+                fontFamily: "var(--mono)", fontSize: 8.5, textAlign: "center", lineHeight: "13px", height: 16,
+                color: weekIsCompNoDay ? GOLD : "var(--wl-muted)", whiteSpace: "nowrap",
+                borderBottom: `3px solid ${phaseColor(phaseIndexFor(w.week))}`,
+              }}>{isMilestone(w.week) ? `S${w.week}` : weekIsCompNoDay ? "🚩" : ""}</span>
+            );
+          })}
+          {heads.map((d, vp) => [
+            <span key={`dl${vp}`} style={{ fontFamily: "var(--mono)", fontSize: 9.5, color: "var(--wl-muted)", textAlign: "center", lineHeight: "22px" }}>{d}</span>,
+            ...heat.map((w) => cell(w, dayOrder[vp]!)),
+          ])}
+        </div>
       </div>
     );
   }

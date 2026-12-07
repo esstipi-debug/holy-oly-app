@@ -12,11 +12,13 @@ import { FechaSheet } from "./entreno/FechaSheet";
 import { ResumenDia } from "./entreno/ResumenDia";
 import { SessionAccordion, type PlayerRow } from "./entreno/SessionAccordion";
 import type { SetRow } from "./entreno/WorkSetsSection";
+import { useMovementName } from "../../i18n/useMovementName";
 
 export function EntrenoScreen() {
   const { week: weekP, idx: idxP } = useParams();
   const navigate = useNavigate();
   const { t } = useTranslation(["atleta", "common"]);
+  const mvName = useMovementName();
   const week = Number(weekP);
   const idx = Number(idxP);
   const [rows, setRows] = useState<PlayerRow[] | null>(null);
@@ -190,7 +192,7 @@ export function EntrenoScreen() {
       ) : !started ? (
         <div style={{ marginTop: 12 }}>
           <ResumenDia
-            rows={rows.map((r) => ({ movementName: r.movementName, sets: r.sets, reps: r.reps, kg: r.series[0]?.kg ?? r.targetKg, pct: r.pct }))}
+            rows={rows.map((r) => ({ movementName: mvName(r.movementId, r.movementName), sets: r.sets, reps: r.reps, kg: r.series[0]?.kg ?? r.targetKg, pct: r.pct }))}
             barKg={barKg}
             fecha={fecha ?? hoy}
             onFechaTap={() => setFechaSheet("editar")}
